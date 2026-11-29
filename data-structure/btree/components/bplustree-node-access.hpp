@@ -30,43 +30,63 @@ struct NodeAccess {
   }
 
   static Node& get(id_type id) {
-    return with(id, [](auto& node) -> Node& { return node; });
+    return with(id, [](auto& node) -> Node& {
+      return node;
+    });
   }
 
   static void materialize(id_type id) {
-    with(id, [](auto& node) { node.materialize(); });
+    with(id, [](auto& node) {
+      node.materialize();
+    });
   }
 
   static void refresh(id_type id) {
-    with(id, [](auto& node) { node.refresh(); });
+    with(id, [](auto& node) {
+      node.refresh();
+    });
   }
 
   static void refresh_metadata(id_type id) {
-    with(id, [](auto& node) { node.refresh_metadata(); });
+    with(id, [](auto& node) {
+      node.refresh_metadata();
+    });
   }
 
   static void push_reverse(id_type id) {
-    with(id, [](auto& node) { node.push_reverse(); });
+    with(id, [](auto& node) {
+      node.push_reverse();
+    });
   }
 
   static void integrate(id_type id) {
-    with(id, [](auto& node) { node.integrate(); });
+    with(id, [](auto& node) {
+      node.integrate();
+    });
   }
 
   static bool insert(id_type id, id_type child, pos_type index) {
-    return with(id, [&](auto& node) { return node.insert(child, index); });
+    return with(id, [&](auto& node) {
+      return node.insert(child, index);
+    });
   }
 
   static id_type split(id_type id, pos_type index) {
-    return with(id, [&](auto& node) { return node.split(index); });
+    return with(id, [&](auto& node) {
+      return node.split(index);
+    });
   }
 
   static bool erase(id_type id, pos_type index) {
-    return with(id, [&](auto& node) { return node.erase(index); });
+    return with(id, [&](auto& node) {
+      return node.erase(index);
+    });
   }
 
   static std::size_t child_size(id_type id, pos_type index) {
-    return with(id, [&](auto& node) { return node.child_size(index); });
+    return with(id, [&](auto& node) {
+      return node.child_size(index);
+    });
   }
 
   template <bool WithLazy = false>
@@ -74,6 +94,12 @@ struct NodeAccess {
                         bool* value_clean = nullptr) {
     return with(id, [&](auto& node) -> id_type {
       return node.template locate<WithLazy>(index, value_clean);
+    });
+  }
+
+  static void sync_parent(id_type id) {
+    return with(id, [&](auto& node) {
+      return node.sync_parent();
     });
   }
 };

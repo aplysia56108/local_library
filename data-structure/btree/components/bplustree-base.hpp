@@ -130,7 +130,7 @@ class Base {
       auto& node = get_node(root);
       Access::materialize(root);
       const id_type child = node.children[0];
-      Pools::recycle<false>(root);
+      Pools::template recycle<false>(root);
       root = child;
       get_node(root).parent = null_id;
       get_node(root).position = 0;
@@ -213,7 +213,7 @@ class Base {
     }
 
     if (node.parent != null_id)
-      Pools::get<NodeType::Upper>(node.parent).children[node.position] =
+      Pools::template get<NodeType::Upper>(node.parent).sizes[node.position] =
           node.size;
   }
 
@@ -246,6 +246,7 @@ class Base {
         const id_type upper_id = parent.parent;
         const pos_type upper_pos = parent.position;
         const id_type right_id = Access::split(parent_id, Traits::kNodeHalf);
+        Access::sync_parent(parent_id);
         if (upper_id != null_id) {
           // 左子の変化量と新しい右子の挿入量を足して祖先へ伝える。
           return insert_recursive(
@@ -253,7 +254,8 @@ class Base {
               size_delta(old_size, get_node(parent_id).size));
         }
         return right_id;
-      }
+      } else
+        Access::sync_parent(parent_id);
     } else {
       Access::refresh(parent_id);
     }
@@ -347,6 +349,7 @@ class Base {
       assert(parent.size >= removed_from_boundary);
       parent.size -= removed_from_boundary;
       const id_type next = Access::split(parent_id, position);
+      Access::sync_parent(parent_id);
       if (right != null_id) {
         if (get_node(right).count)
           Access::insert(next, right, 0);

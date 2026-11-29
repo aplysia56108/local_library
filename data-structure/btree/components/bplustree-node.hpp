@@ -173,6 +173,13 @@ struct NodeCRTP : Traits::Node {
   }
 
  public:
+  void sync_parent() {
+    if (this->parent == null_id) return;
+    auto& parent = Pools::template get<NodeType::Upper>(this->parent);
+    parent.sizes[this->position] = this->size;
+    parent.counts[this->position] = this->count;
+  };
+
   template <NodeType Type>
   auto& get_child(pos_type index) const {
     assert(index < this->count);
@@ -199,6 +206,7 @@ struct NodeCRTP : Traits::Node {
     } else {
       if (this->level == 1) return get_child<NodeType::Bottom>(index).count;
       return get_child<NodeType::Upper>(index).count;
+      //  return self().sizes[index];
     }
   }
 
@@ -330,12 +338,10 @@ struct NodeCRTP : Traits::Node {
     for (pos_type i = index + 1; i < this->count; ++i)
       this->template move_child<false>(i - 1, this->children[i]);
     --this->count;
+    sync_parent();
     // count 0のnodeではrefreshを呼ばないことを要請する。
     if (this->count == 0) return true;
     refresh();
-    if (this->parent != null_id)
-      Pools::get<NodeType::Upper>(this->parent).sizes[this->position] =
-          this->size;
     return false;
   }
 
@@ -406,6 +412,7 @@ struct BottomNode : Traits::BottomCRTP {
   using CRTP::push_reverse;
   using CRTP::refresh;
   using CRTP::split;
+  using CRTP::sync_parent;
 };
 
 template <class Traits>
@@ -443,6 +450,7 @@ struct UpperNode : Traits::UpperCRTP {
   using CRTP::push_reverse;
   using CRTP::refresh;
   using CRTP::split;
+  using CRTP::sync_parent;
 
   void integrate_child(pos_type index) {
     assert(this->level > 0 && index < this->count);
@@ -475,6 +483,8 @@ struct UpperNode : Traits::UpperCRTP {
         }
         right.refresh();
       }
+      left.sync_parent();
+      right.sync_parent();
     };
 
     const std::size_t left_count = index ? child_count(index - 1) : 1000;
@@ -490,8 +500,6 @@ struct UpperNode : Traits::UpperCRTP {
         auto& left = this->template get_child<NodeType::Upper>(index - 1);
         auto& right = this->template get_child<NodeType::Upper>(index);
         f(left, right, left_count, middle_count, true);
-        sizes[index - 1] = left.size;
-        counts[index - 1] = left.count;
       }
     } else if (middle_count + right_count < static_cast<std::size_t>(NodeCap)) {
       if (this->level == 1) {
