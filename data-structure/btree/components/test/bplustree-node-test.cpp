@@ -70,9 +70,37 @@ void node_subtree_test() {
   std::cerr << "node subtree tests all passed!\n";
 }
 
+/** @brief 最小容量4での分割結果と両側の余裕を確認する。 */
+void minimum_capacity_split_test() {
+  using Traits = Bplustree::Traits<long long, 4>;
+  using Pools = Bplustree::NodePools<Traits>;
+  static_assert(Traits::kNodeCapacity == 4);
+  static_assert(Bplustree::Traits<long long, 255>::kNodeCapacity == 255);
+
+  const auto left_id = Pools::make_internal(0);
+  for (std::size_t i = 0; i < 4; ++i) {
+    const auto leaf_id = Pools::make_leaf(static_cast<long long>(i));
+    const bool full = Pools::internals()[left_id].insert(leaf_id, i);
+    assert(full == (i == 3));
+  }
+  const auto right_id = Pools::internals()[left_id].split();
+  const auto& left = Pools::internals()[left_id];
+  const auto& right = Pools::internals()[right_id];
+  assert(left.count == 2 && left.size == 2);
+  assert(right.count == 2 && right.size == 2);
+  for (std::size_t i = 0; i < 2; ++i) {
+    assert(Pools::leaves()[left.children[i]].get() == static_cast<long long>(i));
+    assert(Pools::leaves()[right.children[i]].get() == static_cast<long long>(i + 2));
+  }
+  Pools::recycle(left_id, false);
+  Pools::recycle(right_id, false);
+  std::cerr << "minimum capacity split test passed!\n";
+}
+
 int main() {
   node_structure_test<4>();
   node_structure_test<8>();
   node_subtree_test();
+  minimum_capacity_split_test();
   std::cerr << "All node test cases passed!\n";
 }

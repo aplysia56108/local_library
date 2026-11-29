@@ -24,11 +24,12 @@ struct Internal;
 /**
  * @brief 位置操作だけを行う基本 Traits。遅延作用・独自集約値を持たない。
  * @tparam value_type 実要素の型。
- * @tparam Capacity Internal の子 ID 配列容量（3～255）。
+ * @tparam Capacity Internal の子 ID 配列容量（4～255）。
  */
 template <class value_type, std::size_t Capacity = 32>
 struct Traits {
-  static_assert(3 <= Capacity && Capacity <= 255);
+  static_assert(4 <= Capacity && Capacity <= 255,
+                "B+tree node capacity must be between 4 and 255");
   using T = value_type;
   static constexpr bool lazy = false;
   static constexpr pos_type kNodeCapacity = Capacity;
