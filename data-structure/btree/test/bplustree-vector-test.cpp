@@ -78,10 +78,33 @@ void structural_tests() {
             << Capacity << ")\n";
 }
 
+/** @brief 最小容量で両端に連続挿入しても、高さが線形に増えない。 */
+void minimum_capacity_insert_test() {
+  struct Tree : Bplustree_Vector<long long, 4> {
+    std::size_t height() const {
+      return this->get_node(this->root_).level + 1;
+    }
+  };
+  constexpr std::size_t n = 300;
+  Tree front, back;
+  for (std::size_t i = 0; i < n; ++i) {
+    front.push_front(static_cast<long long>(i));
+    back.push_back(static_cast<long long>(i));
+  }
+  assert(front.size() == n && back.size() == n);
+  assert(front.height() <= 16 && back.height() <= 16);
+  for (std::size_t i = 0; i < n; ++i) {
+    assert(front[i] == static_cast<long long>(n - 1 - i));
+    assert(back[i] == static_cast<long long>(i));
+  }
+  std::cerr << "vector minimum capacity insert test passed!\n";
+}
+
 int main() {
   sequence_tests<4>();
   sequence_tests<8>();
   structural_tests<4>();
   structural_tests<8>();
+  minimum_capacity_insert_test();
   std::cerr << "All B+tree vector test cases passed!\n";
 }
