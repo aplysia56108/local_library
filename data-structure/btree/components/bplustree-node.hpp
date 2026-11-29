@@ -204,9 +204,9 @@ struct NodeCRTP : Traits::Node {
     if constexpr (IsBottom) {
       return 1;
     } else {
-      if (this->level == 1) return get_child<NodeType::Bottom>(index).count;
-      return get_child<NodeType::Upper>(index).count;
-      //  return self().sizes[index];
+      // if (this->level == 1) return get_child<NodeType::Bottom>(index).count;
+      // return get_child<NodeType::Upper>(index).count;
+      return self().counts[index];
     }
   }
 
