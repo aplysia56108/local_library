@@ -1,3 +1,10 @@
+// 提出時はassertを無効化する。
+// 意図的にREを発生させたい場合はstd::abort()を使う。
+// 例: if (i < 100) std::abort();
+#if !defined(LOCAL) && !defined(NDEBUG)
+#define NDEBUG
+#endif
+
 #include <bits/stdc++.h>
 
 #define private public
