@@ -25,8 +25,7 @@ struct NodeAccess {
   using pos_type = typename Pools::pos_type;
 
   template <class Callback>
-  [[gnu::always_inline]] static decltype(auto) with(id_type id,
-                                                    Callback&& callback) {
+  static decltype(auto) with(id_type id, Callback&& callback) {
     return Pools::with_node(id, std::forward<Callback>(callback));
   }
 
