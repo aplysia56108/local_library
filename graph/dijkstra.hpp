@@ -187,12 +187,12 @@ struct Dijkstra {
     for (long long s : starts) {
       if (dist[s] != INF) continue;
       dist[s] = ZERO;
-      pq.emplace(ZERO, s);
+      pq.emplace_back(ZERO, s);
     }
 
     while (!pq.empty()) {
       auto [d, v] = pq.front();
-      pq.pop();
+      pq.pop_front();
 
       if (d > dist[v]) continue;
 
