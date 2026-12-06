@@ -99,15 +99,26 @@ struct Dijkstra {
  private:
   enum class Type { BFS, BFS_01, DIJKSTRA };
   Type type_check() {
-    std::set<T> st;
-    for (auto& v : g) {
-      for (auto& e : v) {
-        st.insert(e);
-        if (st.size() > 2) return Type::DIJKSTRA;
-        if (st.size() == 2 && *st.begin() != ZERO) return Type::DIJKSTRA;
+    bool has_zero = false;
+    bool has_nonzero = false;
+    T nonzero{};
+
+    for (const auto& adj : g.G) {
+      for (const auto& e : adj) {
+        const T w = e.cost;
+
+        if (w == ZERO) {
+          has_zero = true;
+        } else if (!has_nonzero) {
+          has_nonzero = true;
+          nonzero = w;
+        } else if (w != nonzero) {
+          return Type::DIJKSTRA;
+        }
       }
     }
-    if (st.size() == 1) return Type::BFS;
+
+    if (!has_zero || !has_nonzero) return Type::BFS;
     return Type::BFS_01;
   }
 
