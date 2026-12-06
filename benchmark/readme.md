@@ -1,4 +1,4 @@
-# B+tree Performance Benchmarks
+# Performance Benchmarks
 
 B+tree の代表的な処理を固定 seed の入力で実行し、**処理時間と結果の正しさ**を調べる。通常の test / verify とは分離し、GitHub Actions の `Performance benchmarks` から手動でのみ実行する。
 
@@ -163,3 +163,28 @@ runs: 5
 
 
 ピークRSSはプロセスの生存期間全体での最大値であり、B+treeの内部確保容量や、操作区間だけのメモリ使用量を測っているものではない。ノードのみの容量比較が必要になった場合は、別途専用の測定を追加する。
+
+
+## Graph / shortest path
+
+`--target graph` で以下4ケースを実行する。各ケースはノード容量に依存しないため
+`--caps` に関係なく1種類だけ測定する。B+tree の既存ケース名・フラグは変更しない。
+
+| ケース | 頂点数 | 無向辺数 | 重み |
+| --- | ---: | ---: | --- |
+| graph/grid_bfs | 1,000,000 | 1,998,000 | 1 |
+| graph/grid_01_bfs | 1,000,000 | 1,998,000 | 0/1 (約25%が0) |
+| graph/sparse_bfs | 100,000 | 100,000 | 1 |
+| graph/sparse_dijkstra | 100,000 | 100,000 | 1〜1000 |
+
+グリッドは上下左右移動、疎グラフは固定seedのランダム再帰木に1辺を追加し、
+全頂点を始点0から到達可能にする。固定seedの独立したヒープ版Dijkstraで
+全頂点の距離を生成・照合する。フィクスチャは実行時生成し、コミットしない。
+計測区間は Dijkstra の構築全体（適合性判定・距離/経路配列の初期化を含む）。
+Graph構築と出力は時間計測外、Peak RSSはプロセス全体。
+
+```bash
+python3 benchmark/run.py --target graph --runs 5
+```
+
+A/B比較はこの定義をmainにマージ後、targetをgraphにして旧・新コミットを指定する。
