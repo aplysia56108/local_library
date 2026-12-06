@@ -67,6 +67,29 @@ class Base {
   static Node& get_node(const id_type& id) {
     return Access::get(id);
   }
+  /**
+   * @brief 単一の構造変更で発生し得る Internal の追加確保を先行して行う。
+   * @details 各階層で最大1個の分割ノードと、新しい根1個を見込む。
+   * 参照取得前に呼び出し、その操作中に Pool が再確保されないようにする。
+   * ### 計算量
+   * 容量が足りる場合 O(1)、再確保時は Pool の格納要素数に比例する。
+   */
+  static void reserve_for_insert(id_type root, size_type leaves_needed = 0) {
+    const size_type height = static_cast<size_type>(get_node(root).level) + 1;
+    Pools::reserve_for_operation(leaves_needed, 1, height + 1);
+  }
+
+  /**
+   * @brief 分割・結合の複合操作に必要な Internal 容量を確保する。
+   * @details divide と unite が複数回連続するため、各階層に
+   * 複数の新規ノードを許容する保守的な上限を使用する。
+   */
+  static void reserve_for_restructure(id_type root, size_type leaves_needed = 0) {
+    const size_type height = static_cast<size_type>(get_node(root).level) + 1;
+    const size_type buffer = 8 * (height + 2);
+    Pools::reserve_for_operation(leaves_needed, buffer, buffer);
+  }
+
   static T init_value() {
     if constexpr (requires { Traits::identity(); })
       return Traits::identity();
@@ -118,6 +141,7 @@ class Base {
   void init() {
     if (get_leaf(bbegin_).parent != null_id) bbegin_pos() = null_id;
     if (get_leaf(end_).parent != null_id) end_pos() = null_id;
+    Pools::reserve_for_operation(0, 1, 0);
     const id_type new_root = make_new_root(bbegin_, end_);
     Pools::recycle(root_);
     root_ = new_root;
@@ -149,6 +173,11 @@ class Base {
     bbegin_pos() = null_id;
     end_pos() = null_id;
     Pools::recycle(root_);
+
+    // 一括構築中のノード生成は、既存ノードの参照を保持する前に確保する。
+    Pools::reserve_for_operation(values.size(),
+                                 (values.size() + 2 + NodeCap - 2) / (NodeCap - 1),
+                                 (values.size() + 2) / (NodeCap - 1));
 
     constexpr size_type MaxCount = NodeCap - 1;
 
@@ -572,6 +601,7 @@ class Base {
     materialize_path(leaf.parent);
     const id_type parent = leaf.parent;
     const pos_type position = leaf.position;
+    reserve_for_insert(root_, 1);
     const id_type child = Pools::make_leaf(value);
     insert(parent, position, child, root_);
     Epoch::invalidate_all();
@@ -612,6 +642,7 @@ class Base {
   /** @brief 半開区間 [first,last) を削除し、削除直後の iterator を返す。 */
   iterator erase(iterator first, iterator last) {
     if (first == last) return last;
+    reserve_for_restructure(root_);
     const id_type right = devide(root_, last.leaf_id_);
     const id_type removed = devide(root_, first.leaf_id_);
     root_ = unite(root_, right);
@@ -673,6 +704,7 @@ class Base {
       swap(*this, right);
       return right;
     }
+    reserve_for_restructure(root_);
     const id_type old_right_root = right.root_;
     right.root_ = devide(root_, pos.leaf_id_);
     get_node(old_right_root).count = 0;
@@ -706,6 +738,7 @@ class Base {
       swap(*this, right);
       return;
     }
+    reserve_for_restructure(root_);
     root_ = unite(root_, right.root_);
     swap_end(end_, right.end_);
     for (auto end : {right.end_, right.bbegin_}) {
@@ -739,6 +772,7 @@ class Base {
   /** @brief iterator で指定した半開区間 [first,last) を反転する。 */
   void reverse(iterator first, iterator last) {
     if (first == last) return;
+    reserve_for_restructure(root_);
     auto right = devide(root_, last.leaf_id_);
     auto middle = devide(root_, first.leaf_id_);
     Access::push_reverse(middle);

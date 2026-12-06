@@ -47,7 +47,11 @@ class ObjectPool {
   /** @brief 再利用可能スロットと未使用容量の合計が buffer
    * 以上になるよう確保する。 */
   void reserve_buffer(std::size_t buffer = 8) {
-    const std::size_t required = size() + buffer;
+    // free_ids_ のスロットは再利用できる。生存要素数だけでなく、
+    // vector の実サイズを基準に未使用容量を計算する。
+    const std::size_t reusable = free_ids_.size();
+    const std::size_t additional = buffer > reusable ? buffer - reusable : 0;
+    const std::size_t required = pool_.size() + additional;
     if (pool_.capacity() >= required) return;
 
     reserve(std::max(required, pool_.capacity() * 2));

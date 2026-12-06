@@ -122,6 +122,20 @@ class NodePools {
     bottoms().reserve_buffer(node_buffer);
   }
 
+  /**
+   * @brief 操作開始時に Pool 再確保を防ぐための容量を確保する。
+   * @details 参照を取得する前に呼び出すこと。各 Pool の空きスロットも考慮する。
+   * ### 計算量
+   * 再確保が不要なら O(1)、再確保時は Pool 内の要素数に比例する。
+   */
+  static void reserve_for_operation(std::size_t leaves_needed,
+                                    std::size_t bottoms_needed,
+                                    std::size_t uppers_needed) {
+    leaves().reserve_buffer(leaves_needed);
+    bottoms().reserve_buffer(bottoms_needed);
+    uppers().reserve_buffer(uppers_needed);
+  }
+
   /** @brief Leaf を確保し、その ID を返す。 */
   template <class... Args>
   static id_type make_leaf(Args&&... args) {
