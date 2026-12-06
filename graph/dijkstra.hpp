@@ -9,7 +9,7 @@
  * @brief ダイクストラ法（単一始点 / 多始点 最短経路アルゴリズム）
  * @tparam T 辺の重み（コスト）の型 (デフォルト: long long)
  */
-template <typename T = long long, T Inf = library_inf, T Zero = T{}>
+template <typename T = long long, T Inf = T{library_inf}, T Zero = T{}>
 struct Dijkstra {
   /// 未到達判定用の無限大（int へキャストされてもオーバーフローしない定数）
   static constexpr T INF = Inf;
