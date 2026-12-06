@@ -199,9 +199,8 @@ def main():
         relative_dir = source.parent.relative_to(benchmark.BENCHMARKS)
         input_bytes, expected = benchmark.load_fixtures(source, fixture_cache)
         fixture_sha = hashlib.sha256(input_bytes + b"\0" + expected).hexdigest()
-        for cap in benchmark.parse_caps(args.caps):
-            case = relative_dir.as_posix() + f"/cap{cap}"
-            flags = [*benchmark.FLAGS, f"-DNODE_CAP={cap}"]
+        for cap in benchmark.case_caps(source, benchmark.parse_caps(args.caps)):
+            case, flags = benchmark.case_name_flags(source, cap)
             executables = {}
             for variant, root in (("base", base_library_root), ("dev", dev_root)):
                 exe = build / (variant + "_" + case.replace("/", "_") + ".exe")

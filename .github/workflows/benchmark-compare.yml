@@ -18,6 +18,11 @@ on:
         type: choice
         options:
           - all
+          - graph
+          - graph/grid_bfs
+          - graph/grid_01_bfs
+          - graph/sparse_bfs
+          - graph/sparse_dijkstra
           - btree/set
           - btree/vector
           - btree/segtree
