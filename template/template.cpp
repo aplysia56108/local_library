@@ -1,10 +1,6 @@
 #include <bits/stdc++.h>
 
-#define private public
-#define protected public
-#include <atcoder/all>
-#undef private
-#undef protected
+#include "utility/public-acl.hpp"
 
 using namespace atcoder;
 #include "utility/io.hpp"
@@ -51,14 +47,14 @@ inline Binomial<mint> C;
 inline ModPowTable<mint> mtwo(2), mten(10);
 
 inline void yes() {
-  cout << "Yes" << endl;
-  // cout << "Alice" << endl;
-  // cout << "Takahashi" << endl;
+  out("Yes");
+  // out("Alice");
+  // out("Takahashi");
 }
 inline void no() {
-  cout << "No" << endl;
-  // cout << "Bob" << endl;
-  // cout << "Aoki" << endl;
+  out("No");
+  // out("Bob");
+  // out("Aoki");
 }
 inline void yesno(bool x) {
   if (x)
@@ -67,7 +63,7 @@ inline void yesno(bool x) {
     no();
 }
 inline void err() {
-  cout << -1 << endl;
+  out(-1);
 }
 
 inline const long long dx[] = {1, 0, -1, 0, 1, -1, 1, -1};
@@ -87,7 +83,8 @@ inline const long long dy4r[] = {0, -1, 0, 1};
 inline const long long dx4l[] = {1, 0, -1, 0};
 inline const long long dy4l[] = {0, 1, 0, -1};
 
-inline const long long inf = (1LL << 30) + (1LL << 60) - 2;
+inline const long long inf = (1LL << 30) + (1LL << 61) - 1;
+inline const LL Linf = (LL{1} << 30) + (LL{1} << 61) + (LL{1} << 125) - 1;
 inline const double eps = 1e-9;
 ////////////////////////////////////////////////////////////////////////////////
 #include "prime/prime.hpp"
