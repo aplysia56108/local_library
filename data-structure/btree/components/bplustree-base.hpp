@@ -175,9 +175,17 @@ class Base {
     Pools::recycle(root_);
 
     // 一括構築中のノード生成は、既存ノードの参照を保持する前に確保する。
-    Pools::reserve_for_operation(values.size(),
-                                 (values.size() + 2 + NodeCap - 2) / (NodeCap - 1),
-                                 (values.size() + 2) / (NodeCap - 1));
+    // 最下層は ceil((N+2)/(NodeCap-1)) 個、上位層はその等比級数。
+    const size_type leaf_count = values.size() + 2;
+    const size_type fanout = NodeCap - 1;
+    size_type remaining = (leaf_count + fanout - 1) / fanout;
+    size_type bottom_count = remaining;
+    size_type upper_count = 0;
+    while (remaining > 1) {
+      remaining = (remaining + fanout - 1) / fanout;
+      upper_count += remaining;
+    }
+    Pools::reserve_for_operation(values.size(), bottom_count, upper_count);
 
     constexpr size_type MaxCount = NodeCap - 1;
 
