@@ -134,8 +134,9 @@ struct Dijkstra {
     std::priority_queue<P, std::vector<P>, std::greater<P>> pq;
 
     for (long long s : starts) {
-      dist[s] = 0;
-      pq.emplace(0, s);
+      if (dist[s] != INF) continue;
+      dist[s] = ZERO;
+      pq.emplace(ZERO, s);
     }
 
     while (!pq.empty()) {
@@ -159,15 +160,14 @@ struct Dijkstra {
     std::queue<long long> pq;
 
     for (long long s : starts) {
-      dist[s] = 0;
+      if (dist[s] != INF) continue;
+      dist[s] = ZERO;
       pq.emplace(s);
     }
 
     while (!pq.empty()) {
       auto v = pq.front();
       pq.pop();
-
-      if (dist[v] < INF) continue;
 
       for (const auto& e : g[v]) {
         if (dist[e.to] == INF) {
@@ -185,8 +185,9 @@ struct Dijkstra {
     std::deque<P> pq;
 
     for (long long s : starts) {
-      dist[s] = 0;
-      pq.emplace(0, s);
+      if (dist[s] != INF) continue;
+      dist[s] = ZERO;
+      pq.emplace(ZERO, s);
     }
 
     while (!pq.empty()) {
