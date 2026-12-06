@@ -145,26 +145,25 @@ struct Dijkstra {
   }
 
   void build_bfs(const std::vector<long long>& starts) {
-    using P = std::pair<T, long long>;  // {cost, v}
-    std::queue<P> pq;
+    std::queue<long long> pq;
 
     for (long long s : starts) {
       dist[s] = 0;
-      pq.emplace(0, s);
+      pq.emplace(s);
     }
 
     while (!pq.empty()) {
-      auto [d, v] = pq.front();
+      auto v = pq.front();
       pq.pop();
 
-      if (d > dist[v]) continue;
+      if (dist[v] < INF) continue;
 
       for (const auto& e : g[v]) {
-        if (dist[e.to] > dist[v] + e.cost) {
+        if (dist[e.to] == INF) {
           dist[e.to] = dist[v] + e.cost;
           parent[e.to] = v;
           parent_edge[e.to] = e;
-          pq.emplace(dist[e.to], e.to);
+          pq.emplace(e.to);
         }
       }
     }
