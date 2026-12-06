@@ -86,6 +86,8 @@ class Base {
    */
   static void reserve_for_restructure(id_type root, size_type leaves_needed = 0) {
     const size_type height = static_cast<size_type>(get_node(root).level) + 1;
+    // 高さ h の木を2回分割して再結合するケースを含め、各階層で
+    // 新しい右側部分木が複数作られることを見込む。
     const size_type buffer = 8 * (height + 2);
     Pools::reserve_for_operation(leaves_needed, buffer, buffer);
   }
