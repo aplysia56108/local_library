@@ -84,22 +84,20 @@ struct AggregateNodeCRTP : NodeCRTP<Traits, Derived, IsBottom> {
                                  Pools::leaves()[this->children[i - 1]].get());
       }
     } else {
-      for (std::size_t i = 0; i < this->count; ++i)
-        this->forward =
-            M::op(this->forward,
-                  Pools::with_node(this->children[i], [](const auto& child) {
-                    return child.forward;
-                  }));
-      if constexpr (R) {
-        this->backward = this->forward;
-      } else {
-        for (std::size_t i = this->count; i > 0; --i)
-          this->backward = M::op(
-              this->backward,
-              Pools::with_node(this->children[i - 1], [](const auto& child) {
-                return child.backward;
-              }));
-      }
+      auto fold = [&]<NodeType Type>() {
+        for (std::size_t i = 0; i < this->count; ++i)
+          this->forward = M::op(this->forward,
+              Pools::template get<Type>(this->children[i]).forward);
+        if constexpr (R) {
+          this->backward = this->forward;
+        } else {
+          for (std::size_t i = this->count; i > 0; --i)
+            this->backward = M::op(this->backward,
+                Pools::template get<Type>(this->children[i - 1]).backward);
+        }
+      };
+      if (this->level == 1) fold.template operator()<NodeType::Bottom>();
+      else fold.template operator()<NodeType::Upper>();
     }
 
     if constexpr (!R) {
@@ -150,10 +148,12 @@ struct AggregateNodeCRTP : NodeCRTP<Traits, Derived, IsBottom> {
         for (std::size_t i = 0; i < this->count; ++i)
           Pools::leaves()[this->children[i]].push_lazy(f);
       } else {
-        for (std::size_t i = 0; i < this->count; ++i)
-          Pools::with_node(this->children[i], [&](auto& child) {
-            child.push_lazy(f);
-          });
+        auto propagate = [&]<NodeType Type>() {
+          for (std::size_t i = 0; i < this->count; ++i)
+            Pools::template get<Type>(this->children[i]).push_lazy(f);
+        };
+        if (this->level == 1) propagate.template operator()<NodeType::Bottom>();
+        else propagate.template operator()<NodeType::Upper>();
       }
     }
   }
