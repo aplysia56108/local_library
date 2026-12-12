@@ -11,7 +11,7 @@
  */
 class Doubling {
  protected:
-  long long N;
+  long long N;  // 内部では頂点Nを終端番兵として扱う。
   std::vector<std::vector<long long>> table;
 
  public:
@@ -21,22 +21,20 @@ class Doubling {
    * @param d 移動回数を表現するビット数
    *
    * ### 計算量
-   * O(Nd)
+   * O((N + 1)d)
    */
   explicit Doubling(const std::vector<long long>& next, long long d = 64)
       : N(next.size()) {
     assert(d > 0);
-    for (auto v : next) {
-      assert(-1 <= v && v < N);
+    table.resize(d, std::vector<long long>(N + 1, N));
+    for (long long j = 0; j < N; ++j) {
+      assert(-1 <= next[j] && next[j] < N);
+      table[0][j] = next[j] == -1 ? N : next[j];
     }
-    table.resize(d, std::vector<long long>(N));
-    table[0] = next;
 
     for (long long i = 1; i < d; ++i)
-      for (long long j = 0; j < N; ++j) {
-        const auto mid = table[i - 1][j];
-        table[i][j] = mid == -1 ? -1 : table[i - 1][mid];
-      }
+      for (long long j = 0; j < N; ++j)
+        table[i][j] = table[i - 1][table[i - 1][j]];
   }
 
   /**
@@ -53,14 +51,15 @@ class Doubling {
     assert(-1 <= s && s < N);
     assert(move_cnt >= 0);
 
+    if (s == -1) s = N;
     long long d = 0;
     while (move_cnt) {
       assert(d < static_cast<long long>(table.size()));
-      if ((move_cnt & 1) && s != -1) s = table[d][s];
+      if (move_cnt & 1) s = table[d][s];
       ++d;
       move_cnt >>= 1;
     }
-    return s;
+    return s == N ? -1 : s;
   }
 };
 
@@ -85,22 +84,20 @@ class DoublingMonoid : public Doubling {
    * @param d 移動回数を表現するビット数
    *
    * ### 計算量
-   * O(Nd)
+   * O((N + 1)d)
    */
   DoublingMonoid(const std::vector<long long>& next,
                  const std::vector<S>& value, long long d = 64)
       : Doubling(next, d) {
     assert(value.size() == next.size());
-    products.resize(d, std::vector<S>(N, e()));
+    products.resize(d, std::vector<S>(N + 1, e()));
     for (long long j = 0; j < N; ++j)
       if (next[j] != -1) products[0][j] = value[j];
 
     for (long long i = 1; i < d; ++i)
       for (long long j = 0; j < N; ++j) {
         const auto mid = table[i - 1][j];
-        products[i][j] = products[i - 1][j];
-        if (mid != -1)
-          products[i][j] = op(products[i][j], products[i - 1][mid]);
+        products[i][j] = op(products[i - 1][j], products[i - 1][mid]);
       }
   }
 
@@ -118,10 +115,11 @@ class DoublingMonoid : public Doubling {
     assert(-1 <= s && s < N);
     assert(move_cnt >= 0);
     S res = e();
+    if (s == -1) s = N;
     long long d = 0;
     while (move_cnt) {
       assert(d < static_cast<long long>(table.size()));
-      if ((move_cnt & 1) && s != -1) {
+      if (move_cnt & 1) {
         res = op(res, products[d][s]);
         s = table[d][s];
       }
@@ -159,7 +157,7 @@ class DoublingMonoid : public Doubling {
     T count = 0;
     for (long long i = bits; i-- > 0;) {
       const T step = T{1} << i;
-      if (step > limit - count || table[i][s] == -1) continue;
+      if (step > limit - count || table[i][s] == N) continue;
       S candidate = op(res, products[i][s]);
       if (f(candidate)) {
         res = candidate;
