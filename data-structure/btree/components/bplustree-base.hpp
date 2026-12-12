@@ -235,9 +235,10 @@ class Base {
   }
 
   static void materialize_path(id_type node_id) {
-    auto& node = get_node(node_id);
-    if (node.parent != null_id) materialize_path(node.parent);
-    Access::materialize(node_id);
+    Access::with(node_id, [&](auto& node) {
+      if (node.parent != null_id) materialize_path(node.parent);
+      node.materialize();
+    });
   }
 
   /** @brief 下位の構造変更に伴う要素数の増減を祖先へ伝える。 */
@@ -266,10 +267,11 @@ class Base {
    * @details delta==0 ならサイズは変えず refresh_metadata のみ再計算する。
    */
   static void refresh_recursive(id_type node_id, difference_type delta = 0) {
-    auto& node = get_node(node_id);
-    add_size_delta(node, delta);
-    Access::refresh(node_id);
-    if (node.parent != null_id) refresh_recursive(node.parent, delta);
+    Access::with(node_id, [&](auto& node) {
+      add_size_delta(node, delta);
+      node.refresh();
+      if (node.parent != null_id) refresh_recursive(node.parent, delta);
+    });
   }
 
   static id_type insert_recursive(id_type parent_id, pos_type index,
@@ -310,14 +312,14 @@ class Base {
     nodes.reserve(get_node(root).level + 1);
     id_type current_id = root;
     while (true) {
-      auto& current = get_node(current_id);
-      Access::materialize(current_id);
       nodes.push_back(current_id);
-      if (current.level == 0) break;
-      if constexpr (Left)
-        current_id = current.children[0];
-      else
-        current_id = current.children[current.count - 1];
+      current_id = Access::with(current_id, [](auto& current) -> id_type {
+        current.materialize();
+        if (current.level == 0) return null_id;
+        if constexpr (Left) return current.children[0];
+        else return current.children[current.count - 1];
+      });
+      if (current_id == null_id) break;
     }
     return nodes;
   }
@@ -384,21 +386,24 @@ class Base {
     while (parent_id != null_id) {
       // 下位で分離した右半分は、上位のsizeにはまだ含まれている。
       // syncせずに済むよう、上位をsplitする前に差し引く。
-      auto& parent = get_node(parent_id);
-      assert(parent.size >= removed_from_boundary);
-      parent.size -= removed_from_boundary;
-      const id_type next = Access::split(parent_id, position);
-      Access::sync_parent(parent_id);
-      if (right != null_id) {
-        if (get_node(right).count)
-          Access::insert(next, right, 0);
-        else
-          Pools::recycle(right);
-      }
-      right = next;
-      removed_from_boundary = get_node(right).size;
-      position = get_node(parent_id).position + 1;
-      parent_id = get_node(parent_id).parent;
+      Access::with(parent_id, [&](auto& parent) {
+        assert(parent.size >= removed_from_boundary);
+        parent.size -= removed_from_boundary;
+        const id_type next = parent.template split<true>(position);
+        parent.sync_parent();
+        Access::with(next, [&](auto& next_node) {
+          if (right != null_id) {
+            if (get_node(right).count)
+              next_node.insert(right, 0);
+            else
+              Pools::recycle(right);
+          }
+          removed_from_boundary = next_node.size;
+        });
+        right = next;
+        position = parent.position + 1;
+        parent_id = parent.parent;
+      });
     }
     cut_root(root);
     cut_zero_node(root);
@@ -611,8 +616,9 @@ class Base {
     materialize_path(leaf.parent);
     const id_type parent = leaf.parent;
     const pos_type position = leaf.position;
+    const T saved_value = value;
     reserve_for_insert(root_, 1);
-    const id_type child = Pools::make_leaf(value);
+    const id_type child = Pools::make_leaf(saved_value);
     insert(parent, position, child, root_);
     Epoch::invalidate_all();
     return iterator{child};
@@ -748,7 +754,8 @@ class Base {
       swap(*this, right);
       return;
     }
-    reserve_for_restructure(root_);
+    reserve_for_restructure(get_node(root_).level >= get_node(right.root_).level
+                                ? root_ : right.root_);
     root_ = unite(root_, right.root_);
     swap_end(end_, right.end_);
     for (auto end : {right.end_, right.bbegin_}) {

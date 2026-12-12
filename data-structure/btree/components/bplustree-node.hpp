@@ -294,6 +294,7 @@ struct NodeCRTP : Traits::Node {
     return false;
   }
 
+  template <bool Reserved = false>
   id_type split(pos_type left_count = NodeCap / 2) {
     assert(this->count <= NodeCap && left_count <= this->count);
     assert(left_count < NodeCap && this->count - left_count < NodeCap);
@@ -314,12 +315,18 @@ struct NodeCRTP : Traits::Node {
     id_type right_id;
     if constexpr (IsBottom) {
       right_id = Pools::make_bottom();
-      auto& left = Pools::template get<NodeType::Bottom>(left_id);
+      auto& left = [&]() -> Derived& {
+        if constexpr (Reserved) return self();
+        else return Pools::template get<NodeType::Bottom>(left_id);
+      }();
       auto& right = Pools::template get<NodeType::Bottom>(right_id);
       f(left, right, right_id);
     } else {
       right_id = Pools::make_upper(current_level);
-      auto& left = Pools::template get<NodeType::Upper>(left_id);
+      auto& left = [&]() -> Derived& {
+        if constexpr (Reserved) return self();
+        else return Pools::template get<NodeType::Upper>(left_id);
+      }();
       auto& right = Pools::template get<NodeType::Upper>(right_id);
       f(left, right, right_id);
     }
