@@ -253,6 +253,23 @@ struct NodeCRTP : Traits::Node {
     }
   }
 
+  // 同一親内の移動では既存のサイズ・個数キャッシュを再利用する。
+  void shift_child(pos_type to, pos_type from) {
+    const auto child_id = this->children[from];
+    this->children[to] = child_id;
+    if (to >= this->count) this->count = to + 1;
+    if constexpr (IsBottom) {
+      Pools::template get<NodeType::Leaf>(child_id).position = to;
+    } else {
+      self().sizes[to] = self().sizes[from];
+      self().counts[to] = self().counts[from];
+      if (this->level == 1)
+        Pools::template get<NodeType::Bottom>(child_id).position = to;
+      else
+        Pools::template get<NodeType::Upper>(child_id).position = to;
+    }
+  }
+
   void refresh() {
     self().refresh_metadata();
   }
@@ -261,18 +278,21 @@ struct NodeCRTP : Traits::Node {
     if (!this->is_reversed) return;
     std::reverse(this->children.begin(), this->children.begin() + this->count);
     this->is_reversed = false;
+    if constexpr (!IsBottom) {
+      std::reverse(self().sizes.begin(), self().sizes.begin() + this->count);
+      std::reverse(self().counts.begin(), self().counts.begin() + this->count);
+    }
 
     for (pos_type i = 0; i < this->count; ++i) {
-      const id_type child_id = this->children[i];
       if constexpr (IsBottom) {
-        move_child_ref<false>(i, child_id, get_child<NodeType::Leaf>(i));
+        get_child<NodeType::Leaf>(i).position = i;
       } else if (this->level == 1) {
         auto& child = get_child<NodeType::Bottom>(i);
-        move_child_ref<false>(i, child_id, child);
+        child.position = i;
         child.push_reverse();
       } else {
         auto& child = get_child<NodeType::Upper>(i);
-        move_child_ref<false>(i, child_id, child);
+        child.position = i;
         child.push_reverse();
       }
     }
@@ -293,7 +313,7 @@ struct NodeCRTP : Traits::Node {
     // move_child により count が増えるので、ループ上限を退避する。
     const pos_type old_count = this->count;
     for (pos_type i = old_count; i > index; --i)
-      move_child<false>(i, this->children[i - 1]);
+      shift_child(i, i - 1);
     move_child<true, false>(index, child);
     if (this->count == NodeCap) return true;
     refresh();
@@ -349,7 +369,7 @@ struct NodeCRTP : Traits::Node {
       Pools::template recycle<Recursive>(this->children[index]);
 
     for (pos_type i = index + 1; i < this->count; ++i)
-      this->template move_child<false>(i - 1, this->children[i]);
+      shift_child(i - 1, i);
     --this->count;
     sync_parent();
     // count 0のnodeではrefreshを呼ばないことを要請する。
@@ -488,7 +508,7 @@ struct UpperNode : Traits::UpperCRTP {
         const id_type right_id = right.id();
         for (pos_type i = right_count; i > 0;) {
           --i;
-          right.template move_child<false>(left_count + i, right.children[i]);
+          right.shift_child(left_count + i, i);
         }
         for (pos_type i = left_count; i > 0;) {
           --i;
