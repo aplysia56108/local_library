@@ -6,12 +6,8 @@
 
 #include "graph/doubling.hpp"
 
-inline long long sum_op(long long a, long long b) { return a + b; }
-inline long long sum_e() { return 0; }
 inline std::string concat(std::string a, std::string b) { return a + b; }
 inline std::string empty_string() { return {}; }
-
-using SumDoubling = DoublingMonoid<long long, sum_op, sum_e>;
 
 void test_terminal() {
   const Doubling db({1, 2, -1, -1}, 4);
@@ -38,7 +34,7 @@ void test_terminal() {
 }
 
 void test_noncommutative() {
-  const DoublingMonoid<std::string, concat, empty_string> db(
+  const DoublingWithOp<std::string, concat, empty_string> db(
       {1, 2, 0}, {"a", "b", "c"}, 5);
   assert(db.prod(1, 0).empty());
   assert(db.prod(1, 7) == "bcabcab");
@@ -111,7 +107,25 @@ void test_random() {
   }
 }
 
+void test_common_monoid() {
+  const DoublingMonoid<SumMonoid> sum({1, 0}, {3, 5}, 4);
+  assert(sum.prod(0, 3) == 11);
+  const MinDoubling min({1, 0}, {3, 5}, 4);
+  assert(min.prod(1, 3) == 3);
+  const MaxDoubling max({1, 0}, {3, 5}, 4);
+  assert(max.prod(0, 3) == 5);
+  const GcdDoubling gcd({1, 0}, {6, 9}, 4);
+  assert(gcd.prod(0, 3) == 3);
+
+  const DoublingWithOp<long long,
+                       [](long long a, long long b) { return a + b; },
+                       [] { return 0LL; }> custom({1, -1}, {7, 99}, 4);
+  assert(custom.prod(0, 15) == 7);
+  assert(custom.max_right(0, [](long long x) { return x <= 7; }) == 1);
+}
+
 int main() {
+  test_common_monoid();
   test_terminal();
   test_noncommutative();
   test_limits();
