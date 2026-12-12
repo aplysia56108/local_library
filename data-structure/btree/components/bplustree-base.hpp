@@ -272,10 +272,19 @@ class Base {
    */
   template <class N>
   static void refresh_recursive_node(N& node, difference_type delta) {
-    add_size_delta(node, delta);
+    if (delta >= 0) {
+      node.size += static_cast<size_type>(delta);
+    } else {
+      const size_type removed = static_cast<size_type>(-delta);
+      assert(node.size >= removed);
+      node.size -= removed;
+    }
     node.refresh();
-    if (node.parent != null_id)
-      refresh_recursive_node(node.get_parent(), delta);
+    if (node.parent != null_id) {
+      auto& parent = node.get_parent();
+      if (delta != 0) parent.sizes[node.position] = node.size;
+      refresh_recursive_node(parent, delta);
+    }
   }
 
   static void refresh_recursive(id_type node_id, difference_type delta = 0) {
