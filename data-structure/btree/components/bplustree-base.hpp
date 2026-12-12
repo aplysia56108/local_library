@@ -11,9 +11,9 @@
 #include <iostream>
 
 #include "data-structure/btree/components/bplustree-node.hpp"
+#include "data-structure/btree/components/bplustree-node-access.hpp"
 #include "data-structure/btree/components/bplustree-iterator.hpp"
 #include "data-structure/btree/components/bplustree-setter.hpp"
-
 #include "data-structure/btree/components/bplustree-node-pools.hpp"
 
 namespace Bplustree {
@@ -46,15 +46,13 @@ class Base {
   using Pools = NodePools<Traits>;
   using Epoch = IteratorEpoch<Traits>;
   using id_type = typename Pools::id_type;
-  using leaf_pool_type = ObjectPool<typename Traits::Leaf>;
-  using internal_pool_type = ObjectPool<typename Traits::Internal>;
   static constexpr id_type null_id = Pools::null_id;
 
  protected:
   using T = value_type;
   using Node = typename Traits::Node;
   using Leaf = typename Traits::Leaf;
-  using Internal = typename Traits::Internal;
+  using Access = NodeAccess<Traits>;
   static constexpr size_type NodeCap = Traits::kNodeCapacity;
   static_assert(NodeCap >= 4, "B+tree node capacity must be at least 4");
 
@@ -66,9 +64,34 @@ class Base {
   static Leaf& get_leaf(const id_type& id) {
     return Pools::leaves()[id];
   }
-  static Internal& get_node(const id_type& id) {
-    return Pools::internals()[id];
+  static Node& get_node(const id_type& id) {
+    return Access::get(id);
   }
+  /**
+   * @brief 単一の構造変更で発生し得る Internal の追加確保を先行して行う。
+   * @details 各階層で最大1個の分割ノードと、新しい根1個を見込む。
+   * 参照取得前に呼び出し、その操作中に Pool が再確保されないようにする。
+   * ### 計算量
+   * 容量が足りる場合 O(1)、再確保時は Pool の格納要素数に比例する。
+   */
+  static void reserve_for_insert(id_type root, size_type leaves_needed = 0) {
+    const size_type height = static_cast<size_type>(get_node(root).level) + 1;
+    Pools::reserve_for_operation(leaves_needed, 1, height + 1);
+  }
+
+  /**
+   * @brief 分割・結合の複合操作に必要な Internal 容量を確保する。
+   * @details divide と unite が複数回連続するため、各階層に
+   * 複数の新規ノードを許容する保守的な上限を使用する。
+   */
+  static void reserve_for_restructure(id_type root, size_type leaves_needed = 0) {
+    const size_type height = static_cast<size_type>(get_node(root).level) + 1;
+    // 高さ h の木を2回分割して再結合するケースを含め、各階層で
+    // 新しい右側部分木が複数作られることを見込む。
+    const size_type buffer = 8 * (height + 2);
+    Pools::reserve_for_operation(leaves_needed, buffer, buffer);
+  }
+
   static T init_value() {
     if constexpr (requires { Traits::identity(); })
       return Traits::identity();
@@ -120,6 +143,7 @@ class Base {
   void init() {
     if (get_leaf(bbegin_).parent != null_id) bbegin_pos() = null_id;
     if (get_leaf(end_).parent != null_id) end_pos() = null_id;
+    Pools::reserve_for_operation(0, 1, 0);
     const id_type new_root = make_new_root(bbegin_, end_);
     Pools::recycle(root_);
     root_ = new_root;
@@ -128,18 +152,16 @@ class Base {
 
   /** @brief 子が1つだけの根を縮め、古い Internal を回収する。 */
   static void cut_root(id_type& root) {
-    while (get_node(root).count == 1 && get_node(root).level) {
-      auto& node = get_node(root);
+    while (!Pools::is_bottom(root)) {
+      auto& node = Pools::template get<NodeType::Upper>(root);
+      if (node.count != 1) break;
       node.materialize();
       const id_type child = node.children[0];
-      // 根の昇格は子の親を null にする特別な所有権移動。
-      // 回収時に子まで解放されないよう、旧根の count を先に0にする。
-      node.count = 0;
-      node.size = 0;
-      Pools::recycle(root);
+      Pools::template recycle<false>(root);
       root = child;
-      get_node(root).parent = null_id;
-      get_node(root).position = 0;
+      auto& next = get_node(root);
+      next.parent = null_id;
+      next.position = 0;
     }
   }
 
@@ -156,6 +178,19 @@ class Base {
     end_pos() = null_id;
     Pools::recycle(root_);
 
+    // 一括構築中のノード生成は、既存ノードの参照を保持する前に確保する。
+    // 最下層は ceil((N+2)/(NodeCap-1)) 個、上位層はその等比級数。
+    const size_type leaf_count = values.size() + 2;
+    const size_type fanout = NodeCap - 1;
+    size_type remaining = (leaf_count + fanout - 1) / fanout;
+    size_type bottom_count = remaining;
+    size_type upper_count = 0;
+    while (remaining > 1) {
+      remaining = (remaining + fanout - 1) / fanout;
+      upper_count += remaining;
+    }
+    Pools::reserve_for_operation(values.size(), bottom_count, upper_count);
+
     constexpr size_type MaxCount = NodeCap - 1;
 
     std::vector<id_type> nodes;
@@ -169,12 +204,15 @@ class Base {
       std::vector<id_type> next;
       next.reserve((nodes.size() + MaxCount - 1) / MaxCount);
       for (size_type i = 0; i < nodes.size();) {
-        const id_type parent_id = Pools::make_internal(current_level);
-        auto& parent = get_node(parent_id);
-        while (parent.count < MaxCount && i < nodes.size())
-          parent.template move_child<true, false>(parent.count, nodes[i++],
-                                                  parent_id);
-        parent.refresh();
+        const id_type parent_id = current_level == 0
+                                      ? Pools::make_bottom()
+                                      : Pools::make_upper(current_level);
+        Access::with(parent_id, [&](auto& parent) {
+          while (parent.count < MaxCount && i < nodes.size())
+            parent.template move_child<true, false>(parent.count, nodes[i++],
+                                                    parent_id);
+          parent.refresh();
+        });
         next.push_back(parent_id);
       }
       nodes = std::move(next);
@@ -187,29 +225,40 @@ class Base {
 
   static id_type make_new_root(id_type left, id_type right,
                                pos_type level = 0) {
-    const id_type parent_id = Pools::make_internal(level);
-    auto& parent = get_node(parent_id);
-    parent.template move_child<true, false>(0, left, parent_id);
-    parent.template move_child<true, false>(1, right, parent_id);
-    parent.refresh();
+    const id_type parent_id =
+        level == 0 ? Pools::make_bottom() : Pools::make_upper(level);
+    Access::with(parent_id, [&](auto& node) {
+      node.template move_child<true, false>(0, left, parent_id);
+      node.template move_child<true, false>(1, right, parent_id);
+      node.refresh();
+    });
     return parent_id;
   }
 
-  static void materialize_path(id_type node_id) {
-    auto& node = get_node(node_id);
-    if (node.parent != null_id) materialize_path(node.parent);
+  template <class N>
+  static void materialize_path_node(N& node) {
+    if (node.parent != null_id) materialize_path_node(node.get_parent());
     node.materialize();
   }
 
+  static void materialize_path(id_type node_id) {
+    Access::with(node_id, [](auto& node) { materialize_path_node(node); });
+  }
+
   /** @brief 下位の構造変更に伴う要素数の増減を祖先へ伝える。 */
-  static void add_size_delta(Internal& node, difference_type delta) {
-    if (delta >= 0) {
+  static void add_size_delta(Node& node, difference_type delta) {
+    if (delta == 0) return;
+    if (delta > 0) {
       node.size += static_cast<size_type>(delta);
     } else {
       const size_type removed = static_cast<size_type>(-delta);
       assert(node.size >= removed);
       node.size -= removed;
     }
+
+    if (node.parent != null_id)
+      Pools::template get<NodeType::Upper>(node.parent).sizes[node.position] =
+          node.size;
   }
 
   static difference_type size_delta(size_type before, size_type after) {
@@ -221,40 +270,59 @@ class Base {
    * @brief node_id から根までサイズ差分と派生メタデータを反映する。
    * @details delta==0 ならサイズは変えず refresh_metadata のみ再計算する。
    */
-  static void refresh_recursive(id_type node_id, difference_type delta = 0) {
-    auto& node = get_node(node_id);
-    add_size_delta(node, delta);
+  template <class N>
+  static void refresh_recursive_node(N& node, difference_type delta) {
+    if (delta >= 0) {
+      node.size += static_cast<size_type>(delta);
+    } else {
+      const size_type removed = static_cast<size_type>(-delta);
+      assert(node.size >= removed);
+      node.size -= removed;
+    }
     node.refresh();
-    if (node.parent != null_id) refresh_recursive(node.parent, delta);
+    if (node.parent != null_id) {
+      auto& parent = node.get_parent();
+      if (delta != 0) parent.sizes[node.position] = node.size;
+      refresh_recursive_node(parent, delta);
+    }
+  }
+
+  static void refresh_recursive(id_type node_id, difference_type delta = 0) {
+    Access::with(node_id, [&](auto& node) {
+      refresh_recursive_node(node, delta);
+    });
+  }
+
+  template <class N>
+  static id_type insert_recursive_node(N& parent, pos_type index,
+                                       id_type child, difference_type delta) {
+    const size_type old_size = parent.size;
+    add_size_delta(parent, delta);
+    if (child != null_id) {
+      if (parent.insert(child, index)) {
+        const id_type right_id = parent.template split<true>(Traits::kNodeHalf);
+        parent.sync_parent();
+        if (parent.parent != null_id)
+          return insert_recursive_node(parent.get_parent(), parent.position + 1,
+                                       right_id, size_delta(old_size, parent.size));
+        return right_id;
+      }
+      parent.sync_parent();
+    } else {
+      parent.refresh();
+    }
+    if (parent.parent != null_id)
+      refresh_recursive_node(parent.get_parent(), size_delta(old_size, parent.size));
+    return null_id;
   }
 
   static id_type insert_recursive(id_type parent_id, pos_type index,
                                   id_type child = null_id,
                                   difference_type delta = 0) {
     if (parent_id == null_id) return null_id;
-    auto& parent = get_node(parent_id);
-    const size_type old_size = parent.size;
-    // 下位の分割により既存の左子のサイズが変化している分を先に補正する。
-    add_size_delta(parent, delta);
-    if (child != null_id) {
-      if (parent.insert(child, index)) {
-        const id_type upper_id = parent.parent;
-        const pos_type upper_pos = parent.position;
-        const id_type right_id = parent.split();
-        if (upper_id != null_id) {
-          // 左子の変化量と新しい右子の挿入量を足して祖先へ伝える。
-          return insert_recursive(
-              upper_id, upper_pos + 1, right_id,
-              size_delta(old_size, get_node(parent_id).size));
-        }
-        return right_id;
-      }
-    } else {
-      parent.refresh();
-    }
-    if (parent.parent != null_id)
-      refresh_recursive(parent.parent, size_delta(old_size, parent.size));
-    return null_id;
+    return Access::with(parent_id, [&](auto& parent) {
+      return insert_recursive_node(parent, index, child, delta);
+    });
   }
 
   /** @brief 左端 / 右端の Internal 経路を取得し、反転・Lazy を伝搬する。 */
@@ -264,14 +332,14 @@ class Base {
     nodes.reserve(get_node(root).level + 1);
     id_type current_id = root;
     while (true) {
-      auto& current = get_node(current_id);
-      current.materialize();
       nodes.push_back(current_id);
-      if (current.level == 0) break;
-      if constexpr (Left)
-        current_id = current.children[0];
-      else
-        current_id = current.children[current.count - 1];
+      current_id = Access::with(current_id, [](auto& current) -> id_type {
+        current.materialize();
+        if (current.level == 0) return null_id;
+        if constexpr (Left) return current.children[0];
+        else return current.children[current.count - 1];
+      });
+      if (current_id == null_id) break;
     }
     return nodes;
   }
@@ -281,14 +349,17 @@ class Base {
       id_type node_id = root;
 
       while (true) {
-        auto& node = get_node(node_id);
-        node.materialize();
-        if (node.size == 0 && node.parent != null_id) {
-          erase(node.parent, node.position, root);
-          break;
-        }
-        if (node.level == 0) break;
-        node_id = node.children[left ? 0 : node.count - 1];
+        const id_type next = Access::with(node_id, [&](auto& node) -> id_type {
+          node.materialize();
+          if (node.size == 0 && node.parent != null_id) {
+            erase(node.parent, node.position, root);
+            return null_id;
+          }
+          if (node.level == 0) return null_id;
+          return node.children[left ? 0 : node.count - 1];
+        });
+        if (next == null_id) break;
+        node_id = next;
       }
     }
   }
@@ -302,21 +373,28 @@ class Base {
     }
   }
 
-  static void erase_recursive(id_type parent_id, pos_type index,
-                              difference_type delta = 0) {
-    auto& parent = get_node(parent_id);
+  template <class N>
+  static void erase_recursive_node(N& parent, pos_type index,
+                                   difference_type delta) {
     const size_type old_size = parent.size;
     const id_type upper = parent.parent;
     const pos_type upper_pos = parent.position;
-    // 空の子を回収するときも、下位で失った分のsizeを反映させる。
     add_size_delta(parent, delta);
     const bool empty = parent.erase(index);
     const difference_type change = size_delta(old_size, parent.size);
-    if (empty) {
-      if (upper != null_id) erase_recursive(upper, upper_pos, change);
-    } else if (upper != null_id) {
-      refresh_recursive(upper, change);
-    }
+    if (upper == null_id) return;
+    auto& ancestor = Pools::template get<NodeType::Upper>(upper);
+    if (empty)
+      erase_recursive_node(ancestor, upper_pos, change);
+    else
+      refresh_recursive_node(ancestor, change);
+  }
+
+  static void erase_recursive(id_type parent_id, pos_type index,
+                              difference_type delta = 0) {
+    Access::with(parent_id, [&](auto& parent) {
+      erase_recursive_node(parent, index, delta);
+    });
   }
 
   static void erase(id_type parent_id, pos_type index, id_type& root) {
@@ -338,27 +416,31 @@ class Base {
     while (parent_id != null_id) {
       // 下位で分離した右半分は、上位のsizeにはまだ含まれている。
       // syncせずに済むよう、上位をsplitする前に差し引く。
-      auto& parent = get_node(parent_id);
-      assert(parent.size >= removed_from_boundary);
-      parent.size -= removed_from_boundary;
-      const id_type next = parent.split(position);
-      if (right != null_id) {
-        if (get_node(right).count)
-          get_node(next).insert(right, 0);
-        else
-          Pools::recycle(right);
-      }
-      right = next;
-      removed_from_boundary = get_node(right).size;
-      position = get_node(parent_id).position + 1;
-      parent_id = get_node(parent_id).parent;
+      Access::with(parent_id, [&](auto& parent) {
+        assert(parent.size >= removed_from_boundary);
+        parent.size -= removed_from_boundary;
+        const id_type next = parent.template split<true>(position);
+        parent.sync_parent();
+        Access::with(next, [&](auto& next_node) {
+          if (right != null_id) {
+            if (get_node(right).count)
+              next_node.insert(right, 0);
+            else
+              Pools::recycle(right);
+          }
+          removed_from_boundary = next_node.size;
+        });
+        right = next;
+        position = parent.position + 1;
+        parent_id = parent.parent;
+      });
     }
     cut_root(root);
     cut_zero_node(root);
-    for (id_type id : end_nodes<false>(root)) get_node(id).integrate();
+    for (id_type id : end_nodes<false>(root)) Access::integrate(id);
     cut_root(right);
     cut_zero_node(right);
-    for (id_type id : end_nodes<true>(right)) get_node(id).integrate();
+    for (id_type id : end_nodes<true>(right)) Access::integrate(id);
     return right;
   }
 
@@ -377,47 +459,45 @@ class Base {
     for (id_type id : end_nodes<true>(right_id)) integrate_nodes.push_back(id);
     if (left.level == right.level) {
       id_type root = make_new_root(left_id, right_id, left.level + 1);
-      for (id_type id : integrate_nodes) get_node(id).integrate();
+      for (id_type id : integrate_nodes) Access::integrate(id);
       cut_root(root);
       return root;
     }
-    if (left.level < right.level) {
-      auto target_id = right_id;
-      while (left.level + 1 < get_node(target_id).level) {
-        get_node(target_id).materialize();
-        target_id = get_node(target_id).children[0];
-      }
-      get_node(target_id).materialize();
-      insert(target_id, 0, left_id, right_id);
-      for (id_type id : integrate_nodes) get_node(id).integrate();
-      return right_id;
-    }
-    auto target_id = left_id;
-    while (right.level + 1 < get_node(target_id).level) {
-      auto& target = get_node(target_id);
+    const bool to_left = left.level < right.level;
+    id_type& taller = to_left ? right_id : left_id;
+    const id_type shorter = to_left ? left_id : right_id;
+    const pos_type target_level = get_node(shorter).level + 1;
+    id_type target_id = taller;
+    while (true) {
+      auto& target = Pools::template get<NodeType::Upper>(target_id);
       target.materialize();
-      target_id = target.children[target.count - 1];
+      if (target.level == target_level) {
+        const id_type split_id = insert_recursive_node(
+            target, to_left ? 0 : target.count, shorter, 0);
+        if (split_id != null_id)
+          taller = make_new_root(taller, split_id, get_node(split_id).level + 1);
+        break;
+      }
+      target_id = target.children[to_left ? 0 : target.count - 1];
     }
-    get_node(target_id).materialize();
-    insert(target_id, get_node(target_id).count, right_id, left_id);
-    for (id_type id : integrate_nodes) get_node(id).integrate();
-    return left_id;
+    for (id_type id : integrate_nodes) Access::integrate(id);
+    return taller;
   }
 
   template <bool WithLazy = false>
   id_type locate(size_type index) const {
     assert(index <= size());
     ++index;
-    return get_node(root_).template locate<WithLazy>(index);
+    return Access::template locate<WithLazy>(root_, index);
   }
 
-  /** @brief locate で検証した position / value epoch を iterator に引き継ぐ。 */
+  /** @brief locate で検証した position / value epoch を iterator に引き継ぐ。
+   */
   template <bool WithLazy = false>
   iterator locate_iterator(size_type index) const {
-    return iterator{
-        locate<WithLazy>(index),
-        WithLazy ? iterator::Validation::Value
-                 : iterator::Validation::Position};
+    return iterator{locate<WithLazy>(index),
+                    WithLazy ? iterator::Validation::Value
+                             : iterator::Validation::Position};
   }
 
   static iterator mutable_iterator(const const_iterator& it) {
@@ -564,7 +644,9 @@ class Base {
     materialize_path(leaf.parent);
     const id_type parent = leaf.parent;
     const pos_type position = leaf.position;
-    const id_type child = Pools::make_leaf(value);
+    const T saved_value = value;
+    reserve_for_insert(root_, 1);
+    const id_type child = Pools::make_leaf(saved_value);
     insert(parent, position, child, root_);
     Epoch::invalidate_all();
     return iterator{child};
@@ -604,6 +686,7 @@ class Base {
   /** @brief 半開区間 [first,last) を削除し、削除直後の iterator を返す。 */
   iterator erase(iterator first, iterator last) {
     if (first == last) return last;
+    reserve_for_restructure(root_);
     const id_type right = devide(root_, last.leaf_id_);
     const id_type removed = devide(root_, first.leaf_id_);
     root_ = unite(root_, right);
@@ -618,18 +701,23 @@ class Base {
   void pop_front() {
     erase(0);
   }
-  /** @brief 全実要素を削除する。番兵は再利用し、旧要素の iterator は失効する。 */
+  /** @brief 全実要素を削除する。番兵は再利用し、旧要素の iterator は失効する。
+   */
   void clear() {
     init();
   }
   void resize(size_type count, const T& value = T{}) {
     if (empty()) return assign(count, value);
     if (count < size()) erase(count, size());
-    while (size() < count) push_back(value);
+    if (size() < count) {
+      const T saved_value = value;
+      while (size() < count) push_back(saved_value);
+    }
   }
   /**
    * @brief 現在の要素を一括構築し直す。
-   * @details 実要素 Leaf ID を作り直すため、保持済み実要素 iterator は失効する。
+   * @details 実要素 Leaf ID を作り直すため、保持済み実要素 iterator
+   * は失効する。
    */
   void rebuild() {
     assign(begin(), end());
@@ -663,17 +751,18 @@ class Base {
       swap(*this, right);
       return right;
     }
+    reserve_for_restructure(root_);
     const id_type old_right_root = right.root_;
     right.root_ = devide(root_, pos.leaf_id_);
     get_node(old_right_root).count = 0;
     Pools::recycle(old_right_root);
     {
-      const id_type end_leaf = get_node(root_).locate(get_node(root_).size - 1);
+      const id_type end_leaf = Access::locate(root_, get_node(root_).size - 1);
       const id_type end_parent = get_leaf(end_leaf).parent;
       insert(end_parent, get_node(end_parent).count, right.end_, root_);
     }
     {
-      const id_type bbegin_leaf = get_node(right.root_).locate(0);
+      const id_type bbegin_leaf = Access::locate(right.root_, 0);
       const id_type bbegin_parent = get_leaf(bbegin_leaf).parent;
       insert(bbegin_parent, 0, right.bbegin_, right.root_);
     }
@@ -696,6 +785,8 @@ class Base {
       swap(*this, right);
       return;
     }
+    reserve_for_restructure(get_node(root_).level >= get_node(right.root_).level
+                                ? root_ : right.root_);
     root_ = unite(root_, right.root_);
     swap_end(end_, right.end_);
     for (auto end : {right.end_, right.bbegin_}) {
@@ -714,11 +805,12 @@ class Base {
    * 番兵の祖先のメタデータ更新で O(木の高さ) が加わる。
    */
   void reverse() {
-    get_node(root_).push_reverse();
+    Access::push_reverse(root_);
     swap_end(bbegin_, end_);
     Epoch::invalidate_position();
   }
-  /** @brief 半開区間 [first,last) を反転する。通常 O(NodeCapacity * 木の高さ)。 */
+  /** @brief 半開区間 [first,last) を反転する。通常 O(NodeCapacity * 木の高さ)。
+   */
   void reverse(size_type first, size_type last) {
     assert(first <= last && last <= size());
     if (last - first < 2) return;
@@ -728,9 +820,10 @@ class Base {
   /** @brief iterator で指定した半開区間 [first,last) を反転する。 */
   void reverse(iterator first, iterator last) {
     if (first == last) return;
+    reserve_for_restructure(root_);
     auto right = devide(root_, last.leaf_id_);
     auto middle = devide(root_, first.leaf_id_);
-    get_node(middle).push_reverse();
+    Access::push_reverse(middle);
     root_ = unite(root_, middle);
     root_ = unite(root_, right);
     // 部分反転はsplit/mergeでLazy経路も再構成するため両方を無効化。
