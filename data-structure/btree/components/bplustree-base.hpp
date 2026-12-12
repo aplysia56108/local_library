@@ -152,14 +152,16 @@ class Base {
 
   /** @brief 子が1つだけの根を縮め、古い Internal を回収する。 */
   static void cut_root(id_type& root) {
-    while (get_node(root).count == 1 && get_node(root).level) {
-      auto& node = get_node(root);
-      Access::materialize(root);
+    while (!Pools::is_bottom(root)) {
+      auto& node = Pools::template get<NodeType::Upper>(root);
+      if (node.count != 1) break;
+      node.materialize();
       const id_type child = node.children[0];
       Pools::template recycle<false>(root);
       root = child;
-      get_node(root).parent = null_id;
-      get_node(root).position = 0;
+      auto& next = get_node(root);
+      next.parent = null_id;
+      next.position = 0;
     }
   }
 
@@ -205,13 +207,12 @@ class Base {
         const id_type parent_id = current_level == 0
                                       ? Pools::make_bottom()
                                       : Pools::make_upper(current_level);
-        auto& parent = get_node(parent_id);
-        while (parent.count < MaxCount && i < nodes.size())
-          Access::with(parent_id, [&](auto& node) {
-            node.template move_child<true, false>(node.count, nodes[i++],
-                                                  parent_id);
-          });
-        Access::refresh(parent_id);
+        Access::with(parent_id, [&](auto& parent) {
+          while (parent.count < MaxCount && i < nodes.size())
+            parent.template move_child<true, false>(parent.count, nodes[i++],
+                                                    parent_id);
+          parent.refresh();
+        });
         next.push_back(parent_id);
       }
       nodes = std::move(next);
@@ -234,11 +235,14 @@ class Base {
     return parent_id;
   }
 
+  template <class N>
+  static void materialize_path_node(N& node) {
+    if (node.parent != null_id) materialize_path_node(node.get_parent());
+    node.materialize();
+  }
+
   static void materialize_path(id_type node_id) {
-    Access::with(node_id, [&](auto& node) {
-      if (node.parent != null_id) materialize_path(node.parent);
-      node.materialize();
-    });
+    Access::with(node_id, [](auto& node) { materialize_path_node(node); });
   }
 
   /** @brief 下位の構造変更に伴う要素数の増減を祖先へ伝える。 */
@@ -266,43 +270,50 @@ class Base {
    * @brief node_id から根までサイズ差分と派生メタデータを反映する。
    * @details delta==0 ならサイズは変えず refresh_metadata のみ再計算する。
    */
+  template <class N>
+  static void refresh_recursive_node(N& node, difference_type delta) {
+    add_size_delta(node, delta);
+    node.refresh();
+    if (node.parent != null_id)
+      refresh_recursive_node(node.get_parent(), delta);
+  }
+
   static void refresh_recursive(id_type node_id, difference_type delta = 0) {
     Access::with(node_id, [&](auto& node) {
-      add_size_delta(node, delta);
-      node.refresh();
-      if (node.parent != null_id) refresh_recursive(node.parent, delta);
+      refresh_recursive_node(node, delta);
     });
+  }
+
+  template <class N>
+  static id_type insert_recursive_node(N& parent, pos_type index,
+                                       id_type child, difference_type delta) {
+    const size_type old_size = parent.size;
+    add_size_delta(parent, delta);
+    if (child != null_id) {
+      if (parent.insert(child, index)) {
+        const id_type right_id = parent.template split<true>(Traits::kNodeHalf);
+        parent.sync_parent();
+        if (parent.parent != null_id)
+          return insert_recursive_node(parent.get_parent(), parent.position + 1,
+                                       right_id, size_delta(old_size, parent.size));
+        return right_id;
+      }
+      parent.sync_parent();
+    } else {
+      parent.refresh();
+    }
+    if (parent.parent != null_id)
+      refresh_recursive_node(parent.get_parent(), size_delta(old_size, parent.size));
+    return null_id;
   }
 
   static id_type insert_recursive(id_type parent_id, pos_type index,
                                   id_type child = null_id,
                                   difference_type delta = 0) {
     if (parent_id == null_id) return null_id;
-    auto& parent = get_node(parent_id);
-    const size_type old_size = parent.size;
-    // 下位の分割により既存の左子のサイズが変化している分を先に補正する。
-    add_size_delta(parent, delta);
-    if (child != null_id) {
-      if (Access::insert(parent_id, child, index)) {
-        const id_type upper_id = parent.parent;
-        const pos_type upper_pos = parent.position;
-        const id_type right_id = Access::split(parent_id, Traits::kNodeHalf);
-        Access::sync_parent(parent_id);
-        if (upper_id != null_id) {
-          // 左子の変化量と新しい右子の挿入量を足して祖先へ伝える。
-          return insert_recursive(
-              upper_id, upper_pos + 1, right_id,
-              size_delta(old_size, get_node(parent_id).size));
-        }
-        return right_id;
-      } else
-        Access::sync_parent(parent_id);
-    } else {
-      Access::refresh(parent_id);
-    }
-    if (parent.parent != null_id)
-      refresh_recursive(parent.parent, size_delta(old_size, parent.size));
-    return null_id;
+    return Access::with(parent_id, [&](auto& parent) {
+      return insert_recursive_node(parent, index, child, delta);
+    });
   }
 
   /** @brief 左端 / 右端の Internal 経路を取得し、反転・Lazy を伝搬する。 */
@@ -329,14 +340,17 @@ class Base {
       id_type node_id = root;
 
       while (true) {
-        auto& node = get_node(node_id);
-        Access::materialize(node_id);
-        if (node.size == 0 && node.parent != null_id) {
-          erase(node.parent, node.position, root);
-          break;
-        }
-        if (node.level == 0) break;
-        node_id = node.children[left ? 0 : node.count - 1];
+        const id_type next = Access::with(node_id, [&](auto& node) -> id_type {
+          node.materialize();
+          if (node.size == 0 && node.parent != null_id) {
+            erase(node.parent, node.position, root);
+            return null_id;
+          }
+          if (node.level == 0) return null_id;
+          return node.children[left ? 0 : node.count - 1];
+        });
+        if (next == null_id) break;
+        node_id = next;
       }
     }
   }
@@ -350,21 +364,28 @@ class Base {
     }
   }
 
-  static void erase_recursive(id_type parent_id, pos_type index,
-                              difference_type delta = 0) {
-    auto& parent = get_node(parent_id);
+  template <class N>
+  static void erase_recursive_node(N& parent, pos_type index,
+                                   difference_type delta) {
     const size_type old_size = parent.size;
     const id_type upper = parent.parent;
     const pos_type upper_pos = parent.position;
-    // 空の子を回収するときも、下位で失った分のsizeを反映させる。
     add_size_delta(parent, delta);
-    const bool empty = Access::erase(parent_id, index);
+    const bool empty = parent.erase(index);
     const difference_type change = size_delta(old_size, parent.size);
-    if (empty) {
-      if (upper != null_id) erase_recursive(upper, upper_pos, change);
-    } else if (upper != null_id) {
-      refresh_recursive(upper, change);
-    }
+    if (upper == null_id) return;
+    auto& ancestor = Pools::template get<NodeType::Upper>(upper);
+    if (empty)
+      erase_recursive_node(ancestor, upper_pos, change);
+    else
+      refresh_recursive_node(ancestor, change);
+  }
+
+  static void erase_recursive(id_type parent_id, pos_type index,
+                              difference_type delta = 0) {
+    Access::with(parent_id, [&](auto& parent) {
+      erase_recursive_node(parent, index, delta);
+    });
   }
 
   static void erase(id_type parent_id, pos_type index, id_type& root) {
@@ -433,27 +454,25 @@ class Base {
       cut_root(root);
       return root;
     }
-    if (left.level < right.level) {
-      auto target_id = right_id;
-      while (left.level + 1 < get_node(target_id).level) {
-        Access::materialize(target_id);
-        target_id = get_node(target_id).children[0];
+    const bool to_left = left.level < right.level;
+    id_type& taller = to_left ? right_id : left_id;
+    const id_type shorter = to_left ? left_id : right_id;
+    const pos_type target_level = get_node(shorter).level + 1;
+    id_type target_id = taller;
+    while (true) {
+      auto& target = Pools::template get<NodeType::Upper>(target_id);
+      target.materialize();
+      if (target.level == target_level) {
+        const id_type split_id = insert_recursive_node(
+            target, to_left ? 0 : target.count, shorter, 0);
+        if (split_id != null_id)
+          taller = make_new_root(taller, split_id, get_node(split_id).level + 1);
+        break;
       }
-      Access::materialize(target_id);
-      insert(target_id, 0, left_id, right_id);
-      for (id_type id : integrate_nodes) Access::integrate(id);
-      return right_id;
+      target_id = target.children[to_left ? 0 : target.count - 1];
     }
-    auto target_id = left_id;
-    while (right.level + 1 < get_node(target_id).level) {
-      auto& target = get_node(target_id);
-      Access::materialize(target_id);
-      target_id = target.children[target.count - 1];
-    }
-    Access::materialize(target_id);
-    insert(target_id, get_node(target_id).count, right_id, left_id);
     for (id_type id : integrate_nodes) Access::integrate(id);
-    return left_id;
+    return taller;
   }
 
   template <bool WithLazy = false>
@@ -681,7 +700,10 @@ class Base {
   void resize(size_type count, const T& value = T{}) {
     if (empty()) return assign(count, value);
     if (count < size()) erase(count, size());
-    while (size() < count) push_back(value);
+    if (size() < count) {
+      const T saved_value = value;
+      while (size() < count) push_back(saved_value);
+    }
   }
   /**
    * @brief 現在の要素を一括構築し直す。

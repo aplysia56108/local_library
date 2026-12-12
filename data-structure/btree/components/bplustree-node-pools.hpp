@@ -167,14 +167,14 @@ class NodePools {
       leaves().erase(id_);
     } else if (type == NodeType::Bottom) {
       if constexpr (Recursive) {
-        const auto bottom = bottoms()[id_];
+        const auto& bottom = bottoms()[id_];
         for (pos_type i = 0; i < bottom.count; ++i)
           recycle<false>(bottom.children[i]);
       }
       bottoms().erase(id_);
     } else {
       if constexpr (Recursive) {
-        const auto upper = uppers()[id_];
+        const auto& upper = uppers()[id_];
         for (pos_type i = 0; i < upper.count; ++i)
           recycle<true>(upper.children[i]);
       }

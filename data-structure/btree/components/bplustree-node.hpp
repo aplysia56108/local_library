@@ -214,41 +214,42 @@ struct NodeCRTP : Traits::Node {
     return Pools::id(self());
   }
 
-  template <bool FromOther = true, bool ConsiderOtherSync = true>
-  void move_child(pos_type index, id_type child_id,
-                  id_type self_id = Pools::null_id) {
+  template <bool FromOther = true, bool ConsiderOtherSync = true, class Child>
+  void move_child_ref(pos_type index, id_type child_id, Child& child,
+                      id_type self_id = Pools::null_id) {
     assert(index < NodeCap && child_id != null_id);
     this->children[index] = child_id;
     if (index >= this->count) this->count = index + 1;
-
-    auto f = [this, index, self_id](auto& child) -> void {
-      if constexpr (FromOther) {
-        this->size += child.size;
-        if constexpr (ConsiderOtherSync) {
-          assert(child.parent != null_id);
-          auto& other = child.get_parent();
-          assert(&other != this && other.size >= child.size);
-          other.size -= child.size;
-          if (child.position < other.count) other.count = child.position;
-        }
-        child.parent = self_id == null_id ? id() : self_id;
+    if constexpr (!IsBottom) {
+      self().sizes[index] = child.size;
+      self().counts[index] = child.count;
+    }
+    if constexpr (FromOther) {
+      this->size += child.size;
+      if constexpr (ConsiderOtherSync) {
+        assert(child.parent != null_id);
+        auto& other = child.get_parent();
+        assert(&other != this && other.size >= child.size);
+        other.size -= child.size;
+        if (child.position < other.count) other.count = child.position;
       }
-      child.position = index;
-    };
+      child.parent = self_id == null_id ? id() : self_id;
+    }
+    child.position = index;
+  }
 
+  template <bool FromOther = true, bool ConsiderOtherSync = true>
+  void move_child(pos_type index, id_type child_id,
+                  id_type self_id = Pools::null_id) {
     if constexpr (IsBottom) {
-      auto& child = Pools::template get<NodeType::Leaf>(child_id);
-      f(child);
+      move_child_ref<FromOther, ConsiderOtherSync>(
+          index, child_id, Pools::template get<NodeType::Leaf>(child_id), self_id);
     } else if (this->level == 1) {
-      auto& child = Pools::template get<NodeType::Bottom>(child_id);
-      self().sizes[index] = child.size;
-      self().counts[index] = child.count;
-      f(child);
+      move_child_ref<FromOther, ConsiderOtherSync>(
+          index, child_id, Pools::template get<NodeType::Bottom>(child_id), self_id);
     } else {
-      auto& child = Pools::template get<NodeType::Upper>(child_id);
-      self().sizes[index] = child.size;
-      self().counts[index] = child.count;
-      f(child);
+      move_child_ref<FromOther, ConsiderOtherSync>(
+          index, child_id, Pools::template get<NodeType::Upper>(child_id), self_id);
     }
   }
 
@@ -262,12 +263,17 @@ struct NodeCRTP : Traits::Node {
     this->is_reversed = false;
 
     for (pos_type i = 0; i < this->count; ++i) {
-      move_child<false>(i, this->children[i]);
-      if constexpr (!IsBottom) {
-        if (this->level == 1)
-          get_child<NodeType::Bottom>(i).push_reverse();
-        else
-          get_child<NodeType::Upper>(i).push_reverse();
+      const id_type child_id = this->children[i];
+      if constexpr (IsBottom) {
+        move_child_ref<false>(i, child_id, get_child<NodeType::Leaf>(i));
+      } else if (this->level == 1) {
+        auto& child = get_child<NodeType::Bottom>(i);
+        move_child_ref<false>(i, child_id, child);
+        child.push_reverse();
+      } else {
+        auto& child = get_child<NodeType::Upper>(i);
+        move_child_ref<false>(i, child_id, child);
+        child.push_reverse();
       }
     }
   }
