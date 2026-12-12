@@ -1,0 +1,16 @@
+# Comment-triggered A/B benchmark
+
+After merging, create a dedicated issue and set repository Actions variable `BENCHMARK_COMMAND_ISSUE` to its issue number (Settings > Secrets and variables > Actions > Variables). Until configured the job is disabled. Only the repository owner's numeric user ID can trigger it; bot identities and other collaborators are rejected. Verify the connector posts as the owner before relying on it.
+
+Post a new comment (not a code fence):
+
+```text
+/benchmark
+base: main
+dev: refactor/bplustree-reference-based-api
+target: all
+cap: all
+runs: 5
+```
+
+Options match the manual A/B workflow. Ref names are restricted to ASCII letters, digits, dots, underscores, slashes and hyphens, beginning with an alphanumeric character. Full lowercase commit SHAs are accepted. Results are uploaded as benchmark-ab-results. Successful comparisons whose base is the workflow main commit publish improvements in a separate write-enabled runner. Candidate JSON is validated and merged without replacing or deleting existing records. Manual workflow is unchanged. The benchmark executes selected C++ code on a GitHub-hosted runner with read-only repository permissions and no persisted checkout credentials or explicitly supplied secrets; this is not a sandbox for arbitrary untrusted code. Only use trusted refs. The public repository can be fetched without credentials. Invalid commands fail before comparison. Runs are serialized and limited to 180 minutes.
