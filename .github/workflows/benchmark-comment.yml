@@ -8,9 +8,9 @@ on:
 permissions:
   contents: read
 
-# Serialize comment-triggered runs; never publish records.
+# Serialize with manual workflows that publish main bests.
 concurrency:
-  group: benchmark-issue-command
+  group: benchmark-records
   cancel-in-progress: false
 
 jobs:
@@ -24,7 +24,9 @@ jobs:
       startsWith(github.event.comment.body, '/benchmark')
     runs-on: ubuntu-24.04
     container: gcc:15.2
-    timeout-minutes: 90
+    timeout-minutes: 180
+    outputs:
+      base_is_main: ${{ steps.comparison_refs.outputs.base_is_main }}
     steps:
       - name: Checkout main
         uses: actions/checkout@v4
@@ -180,3 +182,46 @@ jobs:
           name: benchmark-ab-results
           path: out/benchmark/compare/
           retention-days: 14
+
+      - name: Upload candidate main records
+        if: success() && steps.comparison_refs.outputs.base_is_main == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: candidate-main-records
+          path: out/benchmark/best-updated.json
+          if-no-files-found: error
+          retention-days: 1
+
+  publish:
+    needs: compare
+    if: needs.compare.result == 'success' && needs.compare.outputs.base_is_main == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout trusted workflow revision
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - name: Download candidate records
+        uses: actions/download-artifact@v4
+        with:
+          name: candidate-main-records
+          path: ${{ runner.temp }}/candidate-main-records
+      - name: Load current records
+        shell: bash
+        run: |
+          mkdir -p out/benchmark
+          if [[ -n "$(git ls-remote --heads origin refs/heads/benchmark-records)" ]]; then
+            git fetch origin benchmark-records:refs/remotes/origin/benchmark-records
+            git show refs/remotes/origin/benchmark-records:best.json > out/benchmark/best.json
+          else
+            printf '{"schema":1,"records":{}}\n' > out/benchmark/best.json
+          fi
+      - name: Validate and merge improvements only
+        env:
+          CANDIDATE: ${{ runner.temp }}/candidate-main-records/best-updated.json
+        run: python3 benchmark/merge_comment_records.py
+      - name: Publish main best records
+        uses: ./.github/actions/push-benchmark-records
