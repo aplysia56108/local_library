@@ -25,3 +25,15 @@ ref: refactor/bplustree-reference-based-api
 ```
 
 A full lowercase commit SHA is also accepted. The ref is resolved once and both existing Linux test jobs use that exact commit. Tests retain assertions and GCC 15.2, and run independently of benchmark concurrency. No checkout credentials are persisted. Only use trusted refs; selected test code executes on GitHub-hosted runners. Existing pull request and manual triggers remain available.
+
+## Assembly comparison
+
+```text
+/assembly
+base: main
+dev: refactor/bplustree-reference-based-api
+target: btree/segtree/erase
+cap: 64
+```
+
+Select one exact benchmark operation; cap accepts 8, 16, 32, 64 or all. Uses main benchmark sources and the same GCC 15.2 optimization flags as A/B. The assembly-comparison artifact contains assembly, inline reports, optimized IR, symbol sizes, disassembly and raw diffs. Summary lists the largest symbol-size changes (not runtime measurements). Owner-only, read-only, no persisted credentials, no benchmark-records updates.
