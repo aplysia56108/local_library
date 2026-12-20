@@ -685,7 +685,7 @@ class Base {
    * @brief pos の実要素を削除し、その次の iterator を返す。
    * @details 削除した Leaf ID を指す iterator は失効する。
    */
-  iterator erase(iterator pos) {
+  [[gnu::noinline]] iterator erase(iterator pos) {
     iterator res = pos + 1;
     auto& leaf = get_leaf(pos.leaf_id_);
     materialize_path(leaf.parent);
