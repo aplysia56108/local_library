@@ -1,6 +1,8 @@
 #pragma once
 
 #include <algorithm>
+#include <array>
+#include <limits>
 #include <cassert>
 #include <concepts>
 #include <initializer_list>
@@ -326,10 +328,21 @@ class Base {
   }
 
   /** @brief 左端 / 右端の Internal 経路を取得し、反転・Lazy を伝搬する。 */
+  struct EndNodes {
+    // level は pos_type。最大 level + 1 個の内部ノードを保持する。
+    std::array<id_type, std::size_t{std::numeric_limits<pos_type>::max()} + 1> ids;
+    std::size_t count = 0;
+    void push_back(id_type id) {
+      assert(count < ids.size());
+      ids[count++] = id;
+    }
+    const id_type* begin() const { return ids.data(); }
+    const id_type* end() const { return ids.data() + count; }
+  };
+
   template <bool Left>
-  static std::vector<id_type> end_nodes(id_type root) {
-    std::vector<id_type> nodes;
-    nodes.reserve(get_node(root).level + 1);
+  static EndNodes end_nodes(id_type root) {
+    EndNodes nodes;
     id_type current_id = root;
     while (true) {
       nodes.push_back(current_id);
@@ -455,11 +468,15 @@ class Base {
       Pools::recycle(left_id);
       return right_id;
     }
-    auto integrate_nodes = end_nodes<false>(left_id);
-    for (id_type id : end_nodes<true>(right_id)) integrate_nodes.push_back(id);
+    const auto left_nodes = end_nodes<false>(left_id);
+    const auto right_nodes = end_nodes<true>(right_id);
+    auto integrate = [&] {
+      for (id_type id : left_nodes) Access::integrate(id);
+      for (id_type id : right_nodes) Access::integrate(id);
+    };
     if (left.level == right.level) {
       id_type root = make_new_root(left_id, right_id, left.level + 1);
-      for (id_type id : integrate_nodes) Access::integrate(id);
+      integrate();
       cut_root(root);
       return root;
     }
@@ -480,7 +497,7 @@ class Base {
       }
       target_id = target.children[to_left ? 0 : target.count - 1];
     }
-    for (id_type id : integrate_nodes) Access::integrate(id);
+    integrate();
     return taller;
   }
 

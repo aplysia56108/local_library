@@ -270,32 +270,77 @@ struct NodeCRTP : Traits::Node {
     }
   }
 
+  /** @brief 移動元の末尾区間を一括移動する。子の実サイズを使用する。
+   * ### 計算量
+   * O(移動する子の個数)。
+   */
+  void move_children(Derived& source, pos_type from, pos_type to,
+                     pos_type length, id_type self_id) {
+    assert(&source != &self() && from + length == source.count);
+    assert(to + length <= NodeCap);
+    if (!length) return;
+    std::size_t moved = 0;
+    auto transfer = [&]<NodeType Type>() {
+      for (std::size_t i = 0; i < length; ++i) {
+        const auto child_id = source.children[from + i];
+        auto& child = Pools::template get<Type>(child_id);
+        this->children[to + i] = child_id;
+        if constexpr (!IsBottom) {
+          self().sizes[to + i] = child.size;
+          self().counts[to + i] = child.count;
+          moved += child.size;
+        }
+        child.parent = self_id;
+        child.position = static_cast<pos_type>(to + i);
+      }
+    };
+    if constexpr (IsBottom) {
+      transfer.template operator()<NodeType::Leaf>();
+      moved = length;
+    } else if (this->level == 1) {
+      transfer.template operator()<NodeType::Bottom>();
+    } else {
+      transfer.template operator()<NodeType::Upper>();
+    }
+    assert(source.size >= moved);
+    source.size -= moved;
+    source.count = from;
+    this->size += moved;
+    this->count = std::max(this->count, static_cast<pos_type>(to + length));
+  }
+
   void refresh() {
     self().refresh_metadata();
   }
 
   void apply_reverse() {
     if (!this->is_reversed) return;
-    std::reverse(this->children.begin(), this->children.begin() + this->count);
     this->is_reversed = false;
-    if constexpr (!IsBottom) {
-      std::reverse(self().sizes.begin(), self().sizes.begin() + this->count);
-      std::reverse(self().counts.begin(), self().counts.begin() + this->count);
-    }
-
-    for (pos_type i = 0; i < this->count; ++i) {
-      if constexpr (IsBottom) {
-        get_child<NodeType::Leaf>(i).position = i;
-      } else if (this->level == 1) {
-        auto& child = get_child<NodeType::Bottom>(i);
-        child.position = i;
-        child.push_reverse();
-      } else {
-        auto& child = get_child<NodeType::Upper>(i);
-        child.position = i;
-        child.push_reverse();
+    auto reverse_children = [&]<NodeType Type>() {
+      auto update = [&](std::size_t i) {
+        auto& child = Pools::template get<Type>(this->children[i]);
+        child.position = static_cast<pos_type>(i);
+        if constexpr (!IsBottom) child.push_reverse();
+      };
+      const std::size_t count = this->count;
+      for (std::size_t i = 0; i < count / 2; ++i) {
+        const std::size_t j = count - 1 - i;
+        std::swap(this->children[i], this->children[j]);
+        if constexpr (!IsBottom) {
+          std::swap(self().sizes[i], self().sizes[j]);
+          std::swap(self().counts[i], self().counts[j]);
+        }
+        update(i);
+        update(j);
       }
-    }
+      if (count % 2) update(count / 2);
+    };
+    if constexpr (IsBottom)
+      reverse_children.template operator()<NodeType::Leaf>();
+    else if (this->level == 1)
+      reverse_children.template operator()<NodeType::Bottom>();
+    else
+      reverse_children.template operator()<NodeType::Upper>();
   }
 
   void push_reverse() {
@@ -332,9 +377,7 @@ struct NodeCRTP : Traits::Node {
 
     auto f = [right_count, left_count](auto& left, auto& right,
                                        const id_type& right_id) -> void {
-      for (pos_type i = 0; i < right_count; ++i) {
-        right.move_child(i, left.children[left_count + i], right_id);
-      }
+      right.move_children(left, left_count, 0, right_count, right_id);
       if (left_count) left.refresh();
       if (right_count) right.refresh();
     };
@@ -499,10 +542,7 @@ struct UpperNode : Traits::UpperCRTP {
       // 右側のcountが移動ごとに縮むので、開始時の個数を保存する。
       if (to_left) {
         const id_type left_id = left.id();
-        for (pos_type i = right_count; i > 0;) {
-          --i;
-          left.move_child(left_count + i, right.children[i], left_id);
-        }
+        left.move_children(right, 0, left_count, right_count, left_id);
         left.refresh();
       } else {
         const id_type right_id = right.id();
@@ -510,14 +550,13 @@ struct UpperNode : Traits::UpperCRTP {
           --i;
           right.shift_child(left_count + i, i);
         }
-        for (pos_type i = left_count; i > 0;) {
-          --i;
-          right.move_child(i, left.children[i], right_id);
-        }
+        right.move_children(left, 0, 0, left_count, right_id);
         right.refresh();
       }
-      left.sync_parent();
-      right.sync_parent();
+      this->sizes[left.position] = left.size;
+      this->counts[left.position] = left.count;
+      this->sizes[right.position] = right.size;
+      this->counts[right.position] = right.count;
     };
 
     const std::size_t left_count = index ? child_count(index - 1) : 1000;
