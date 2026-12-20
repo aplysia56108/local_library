@@ -199,6 +199,61 @@ class Iterator {
     }
   }
 
+  /**
+   * @brief 隣接 Leaf へ移動する。
+   * @details Lazy なしでは兄弟部分木の端を直接探索する。
+   * Lazy ありでは既存の advance により値 epoch を維持する。
+   * ### 計算量
+   * 同一 BottomNode 内は O(1)、境界では O(木の高さ)。
+   * 未伝搬の反転の処理時間を除く。
+   */
+  template <bool Forward>
+  void step() {
+    if constexpr (HasLazy) {
+      advance(Forward ? 1 : -1);
+    } else {
+      assert(leaf_id_ != null_id);
+      ensure_position_path();
+      const auto& leaf = this_leaf();
+      auto& bottom = leaf.get_parent();
+      auto next_position = [](const auto& node, std::size_t count) {
+        if constexpr (Forward)
+          return std::size_t(node.position) + 1;
+        else
+          return node.position ? std::size_t(node.position) - 1 : count;
+      };
+      auto index = next_position(leaf, bottom.count);
+      if (index < bottom.count) {
+        leaf_id_ = bottom.children[index];
+        return;
+      }
+
+      id_type parent_id = bottom.parent;
+      auto position = bottom.position;
+      while (parent_id != null_id) {
+        auto& parent = Pools::template get<NodeType::Upper>(parent_id);
+        const auto sibling = Forward ? std::size_t(position) + 1
+                                     : (position ? std::size_t(position) - 1
+                                                 : std::size_t(parent.count));
+        if (sibling < parent.count) {
+          auto child_id = parent.children[sibling];
+          while (!Pools::is_bottom(child_id)) {
+            auto& child = Pools::template get<NodeType::Upper>(child_id);
+            child.apply_reverse();
+            child_id = child.children[Forward ? 0 : child.count - 1];
+          }
+          auto& child = Pools::template get<NodeType::Bottom>(child_id);
+          child.apply_reverse();
+          leaf_id_ = child.children[Forward ? 0 : child.count - 1];
+          return;
+        }
+        position = parent.position;
+        parent_id = parent.parent;
+      }
+      assert(false && "iterator step out of range");
+    }
+  }
+
  public:
   using iterator_concept = std::random_access_iterator_tag;
   using iterator_category = std::random_access_iterator_tag;
@@ -259,7 +314,7 @@ class Iterator {
   }
 
   Iterator& operator++() {
-    advance(1);
+    step<true>();
     return *this;
   }
 
@@ -270,7 +325,7 @@ class Iterator {
   }
 
   Iterator& operator--() {
-    advance(-1);
+    step<false>();
     return *this;
   }
 
@@ -281,7 +336,9 @@ class Iterator {
   }
 
   Iterator& operator+=(std::ptrdiff_t offset) {
-    advance(offset);
+    if (offset == 1) step<true>();
+    else if (offset == -1) step<false>();
+    else advance(offset);
     return *this;
   }
 
