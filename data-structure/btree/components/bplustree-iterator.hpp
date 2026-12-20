@@ -98,28 +98,26 @@ class Iterator {
     return get_leaf(leaf_id_);
   }
 
-  static void reverse_path(id_type node_id) {
-    auto& node = get_node(node_id);
-    if (node.parent != null_id) reverse_path(node.parent);
-    Access::with(node_id, [](auto& concrete) {
-      concrete.apply_reverse();
-    });
+  template <class N>
+  static void reverse_path(N& node) {
+    if (node.parent != null_id) reverse_path(node.get_parent());
+    node.apply_reverse();
   }
 
-  static void materialize_path(id_type node_id) {
-    auto& node = get_node(node_id);
-    if (node.parent != null_id) materialize_path(node.parent);
-    Access::materialize(node_id);
+  template <class N>
+  static void materialize_path(N& node) {
+    if (node.parent != null_id) materialize_path(node.get_parent());
+    node.materialize();
   }
 
   void materialize_path() const {
-    materialize_path(this_leaf().parent);
+    materialize_path(this_leaf().get_parent());
   }
 
   /** @brief position 世代が古ければ、根からの経路にある反転のみ伝搬する。 */
   void ensure_position_path() const {
     if (validated_position_epoch_ != Epoch::position) {
-      reverse_path(this_leaf().parent);
+      reverse_path(this_leaf().get_parent());
       validated_position_epoch_ = Epoch::position;
     }
   }
@@ -138,14 +136,14 @@ class Iterator {
     }
   }
 
-  static void refresh_path(id_type node_id) {
-    auto& node = get_node(node_id);
-    Access::refresh_metadata(node_id);
-    if (node.parent != null_id) refresh_path(node.parent);
+  template <class N>
+  static void refresh_path(N& node) {
+    node.refresh_metadata();
+    if (node.parent != null_id) refresh_path(node.get_parent());
   }
 
   void refresh_path() const {
-    refresh_path(this_leaf().parent);
+    refresh_path(this_leaf().get_parent());
   }
 
   /**
@@ -167,7 +165,7 @@ class Iterator {
       // Leafの親は必ず最下層Internal（level == 0）。
       // positionを確定した後、同じ親の中なら汎用locateを使わずに
       // 子IDを直接取得できる。位置epochはすでに検証済み。
-      auto& bottom = get_node(node_id);
+      auto& bottom = leaf.get_parent();
       if (0 <= to_index &&
           to_index < static_cast<std::ptrdiff_t>(bottom.count)) {
         leaf_id_ = bottom.children[static_cast<std::size_t>(to_index)];
@@ -193,8 +191,9 @@ class Iterator {
         return;
       }
       assert(node.parent != null_id);
+      const auto& parent = node.get_parent();
       for (std::size_t i = 0; i < node.position; ++i) {
-        to_index += Access::child_size(node.parent, i);
+        to_index += parent.sizes[i];
       }
       node_id = node.parent;
     }
@@ -319,10 +318,12 @@ class Iterator {
       auto& l_node = get_node(l_node_id);
       auto& r_node = get_node(r_node_id);
       assert(l_node.parent != null_id && r_node.parent != null_id);
+      const auto& l_parent = l_node.get_parent();
+      const auto& r_parent = r_node.get_parent();
       for (std::size_t i = 0; i < l_node.position; ++i)
-        l_index += Access::child_size(l_node.parent, i);
+        l_index += l_parent.sizes[i];
       for (std::size_t i = 0; i < r_node.position; ++i)
-        r_index += Access::child_size(r_node.parent, i);
+        r_index += r_parent.sizes[i];
 
       l_node_id = l_node.parent;
       r_node_id = r_node.parent;
