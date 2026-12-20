@@ -315,7 +315,37 @@ struct NodeCRTP : Traits::Node {
     self().refresh_metadata();
   }
 
-  void apply_reverse() {
+  [[gnu::noinline]] void apply_reverse() requires (!IsBottom) {
+    if (!this->is_reversed) return;
+    this->is_reversed = false;
+    auto reverse_children = [&]<NodeType Type>() {
+      auto update = [&](std::size_t i) {
+        auto& child = Pools::template get<Type>(this->children[i]);
+        child.position = static_cast<pos_type>(i);
+        if constexpr (!IsBottom) child.push_reverse();
+      };
+      const std::size_t count = this->count;
+      for (std::size_t i = 0; i < count / 2; ++i) {
+        const std::size_t j = count - 1 - i;
+        std::swap(this->children[i], this->children[j]);
+        if constexpr (!IsBottom) {
+          std::swap(self().sizes[i], self().sizes[j]);
+          std::swap(self().counts[i], self().counts[j]);
+        }
+        update(i);
+        update(j);
+      }
+      if (count % 2) update(count / 2);
+    };
+    if constexpr (IsBottom)
+      reverse_children.template operator()<NodeType::Leaf>();
+    else if (this->level == 1)
+      reverse_children.template operator()<NodeType::Bottom>();
+    else
+      reverse_children.template operator()<NodeType::Upper>();
+  }
+
+  void apply_reverse() requires (!(!IsBottom)) {
     if (!this->is_reversed) return;
     this->is_reversed = false;
     auto reverse_children = [&]<NodeType Type>() {
