@@ -307,11 +307,11 @@ class Bplustree_Set
   }
   /** @brief 比較器順で key より前の最大要素。なければ bbegin()。 */
   iterator max_lt(const Key& key) const {
-    return iterator{max_l<false>(this->root_, key)};
+    return iterator{max_l<false>(this->root_, key), iterator::Validation::Position};
   }
   /** @brief 比較器順で key 以下の最大要素。なければ bbegin()。 */
   iterator max_le(const Key& key) const {
-    return iterator{max_l<true>(this->root_, key)};
+    return iterator{max_l<true>(this->root_, key), iterator::Validation::Position};
   }
 
   iterator find(const Key& key) const {
