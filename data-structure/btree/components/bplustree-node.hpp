@@ -311,33 +311,6 @@ struct NodeCRTP : Traits::Node {
     this->count = std::max(this->count, static_cast<pos_type>(to + length));
   }
 
-  /** @brief 同一親内の連続区間を移動し、子の位置を更新する。 */
-  void shift_children(pos_type to, pos_type from, pos_type length) {
-    if (!length || to == from) return;
-    assert(from + length <= this->count && to + length <= NodeCap);
-    auto shift = [&](auto& values) {
-      if (to > from)
-        std::copy_backward(values.begin() + from, values.begin() + from + length,
-                           values.begin() + to + length);
-      else
-        std::copy_n(values.begin() + from, length, values.begin() + to);
-    };
-    shift(this->children);
-    if constexpr (!IsBottom) {
-      shift(self().sizes);
-      shift(self().counts);
-    }
-    auto update = [&]<NodeType Type>() {
-      for (std::size_t i = to; i < std::size_t(to) + length; ++i)
-        Pools::template get<Type>(this->children[i]).position =
-            static_cast<pos_type>(i);
-    };
-    if constexpr (IsBottom) update.template operator()<NodeType::Leaf>();
-    else if (this->level == 1) update.template operator()<NodeType::Bottom>();
-    else update.template operator()<NodeType::Upper>();
-    this->count = std::max(this->count, static_cast<pos_type>(to + length));
-  }
-
   void refresh() {
     self().refresh_metadata();
   }
@@ -386,7 +359,8 @@ struct NodeCRTP : Traits::Node {
     assert(child != null_id && index <= this->count && this->count < NodeCap);
     // move_child により count が増えるので、ループ上限を退避する。
     const pos_type old_count = this->count;
-    shift_children(index + 1, index, old_count - index);
+    for (pos_type i = old_count; i > index; --i)
+      shift_child(i, i - 1);
     move_child<true, false>(index, child);
     if (this->count == NodeCap) return true;
     refresh();
@@ -439,7 +413,8 @@ struct NodeCRTP : Traits::Node {
     else
       Pools::template recycle<Recursive>(this->children[index]);
 
-    shift_children(index, index + 1, this->count - index - 1);
+    for (pos_type i = index + 1; i < this->count; ++i)
+      shift_child(i - 1, i);
     --this->count;
     sync_parent();
     // count 0のnodeではrefreshを呼ばないことを要請する。
@@ -573,7 +548,10 @@ struct UpperNode : Traits::UpperCRTP {
         left.refresh();
       } else {
         const id_type right_id = right.id();
-        right.shift_children(left_count, 0, right_count);
+        for (pos_type i = right_count; i > 0;) {
+          --i;
+          right.shift_child(left_count + i, i);
+        }
         right.move_children(left, 0, 0, left_count, right_id);
         right.refresh();
       }
