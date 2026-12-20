@@ -313,7 +313,7 @@ struct NodeCRTP : Traits::Node {
     self().refresh_metadata();
   }
 
-  void apply_reverse() {
+  [[gnu::noinline]] void apply_reverse() {
     if (!this->is_reversed) return;
     this->is_reversed = false;
     auto reverse_children = [&]<NodeType Type>() {
