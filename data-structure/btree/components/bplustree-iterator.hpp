@@ -154,7 +154,7 @@ class Iterator {
    * Lazy なしの同一最下層 Internal 内移動は O(1)。
    * 範囲外への移動は未定義（assert による部分的な検出のみ）。
    */
-  void advance(std::ptrdiff_t offset) {
+  [[gnu::noinline]] void advance(std::ptrdiff_t offset) {
     assert(leaf_id_ != null_id);
     // 移動時はReverseだけ確定し、値を読まない要素のLazyは保持する。
     ensure_position_path();
