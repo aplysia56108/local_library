@@ -14,3 +14,14 @@ runs: 5
 ```
 
 Options match the manual A/B workflow. Ref names are restricted to ASCII letters, digits, dots, underscores, slashes and hyphens, beginning with an alphanumeric character. Full lowercase commit SHAs are accepted. Results are uploaded as benchmark-ab-results. Successful comparisons whose base is the workflow main commit publish improvements in a separate write-enabled runner. Candidate JSON is validated and merged without replacing or deleting existing records. Manual workflow is unchanged. The benchmark executes selected C++ code on a GitHub-hosted runner with read-only repository permissions and no persisted checkout credentials or explicitly supplied secrets; this is not a sandbox for arbitrary untrusted code. Only use trusted refs. The public repository can be fetched without credentials. Invalid commands fail before comparison. Runs are serialized and limited to 180 minutes.
+
+## Comment-triggered Linux tests
+
+Use the same issue and owner-only authorization:
+
+```text
+/test
+ref: refactor/bplustree-reference-based-api
+```
+
+A full lowercase commit SHA is also accepted. The ref is resolved once and both existing Linux test jobs use that exact commit. Tests retain assertions and GCC 15.2, and run independently of benchmark concurrency. No checkout credentials are persisted. Only use trusted refs; selected test code executes on GitHub-hosted runners. Existing pull request and manual triggers remain available.
