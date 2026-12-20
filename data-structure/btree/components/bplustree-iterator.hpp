@@ -214,7 +214,7 @@ class Iterator {
     } else {
       assert(leaf_id_ != null_id);
       ensure_position_path();
-      const auto& leaf = this_leaf();
+      auto& leaf = this_leaf();
       auto& bottom = leaf.get_parent();
       auto next_position = [](const auto& node, std::size_t count) {
         if constexpr (Forward)
