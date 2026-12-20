@@ -317,6 +317,11 @@ struct NodeCRTP : Traits::Node {
 
   void apply_reverse() {
     if (!this->is_reversed) return;
+    apply_reverse_impl();
+  }
+
+ private:
+  [[gnu::noinline]] void apply_reverse_impl() {
     this->is_reversed = false;
     auto reverse_children = [&]<NodeType Type>() {
       auto update = [&](std::size_t i) {
@@ -345,6 +350,7 @@ struct NodeCRTP : Traits::Node {
       reverse_children.template operator()<NodeType::Upper>();
   }
 
+ public:
   void push_reverse() {
     this->is_reversed ^= true;
     self().push_reverse_impl();
