@@ -315,32 +315,26 @@ struct NodeCRTP : Traits::Node {
 
   void apply_reverse() {
     if (!this->is_reversed) return;
+    std::reverse(this->children.begin(), this->children.begin() + this->count);
     this->is_reversed = false;
-    auto reverse_children = [&]<NodeType Type>() {
-      auto update = [&](std::size_t i) {
-        auto& child = Pools::template get<Type>(this->children[i]);
-        child.position = static_cast<pos_type>(i);
-        if constexpr (!IsBottom) child.push_reverse();
-      };
-      const std::size_t count = this->count;
-      for (std::size_t i = 0; i < count / 2; ++i) {
-        const std::size_t j = count - 1 - i;
-        std::swap(this->children[i], this->children[j]);
-        if constexpr (!IsBottom) {
-          std::swap(self().sizes[i], self().sizes[j]);
-          std::swap(self().counts[i], self().counts[j]);
-        }
-        update(i);
-        update(j);
+    if constexpr (!IsBottom) {
+      std::reverse(self().sizes.begin(), self().sizes.begin() + this->count);
+      std::reverse(self().counts.begin(), self().counts.begin() + this->count);
+    }
+
+    for (pos_type i = 0; i < this->count; ++i) {
+      if constexpr (IsBottom) {
+        get_child<NodeType::Leaf>(i).position = i;
+      } else if (this->level == 1) {
+        auto& child = get_child<NodeType::Bottom>(i);
+        child.position = i;
+        child.push_reverse();
+      } else {
+        auto& child = get_child<NodeType::Upper>(i);
+        child.position = i;
+        child.push_reverse();
       }
-      if (count % 2) update(count / 2);
-    };
-    if constexpr (IsBottom)
-      reverse_children.template operator()<NodeType::Leaf>();
-    else if (this->level == 1)
-      reverse_children.template operator()<NodeType::Bottom>();
-    else
-      reverse_children.template operator()<NodeType::Upper>();
+    }
   }
 
   void push_reverse() {
