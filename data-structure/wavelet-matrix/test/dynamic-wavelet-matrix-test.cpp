@@ -56,8 +56,9 @@ void check_small(const WM& wm, const Values& a) {
     }
 }
 
+template <class WM, class CWM>
 void domain_tests() {
-  DynamicWaveletMatrix full;
+  WM full;
   assert(full.bit_width() == 64);
   check_small(full,{});
   full.push_back(lo64);
@@ -76,7 +77,7 @@ void domain_tests() {
 
   for (auto [lo,hi] : {std::pair{lo64,lo64+10},std::pair{hi64-10,hi64},
                        std::pair{-5LL,5LL},std::pair{lo64,0LL}}) {
-    DynamicWaveletMatrix w({lo,hi,lo},lo,hi);
+    WM w({lo,hi,lo},lo,hi);
     assert(w.bit_width() == (lo == lo64 && hi == 0 ? 64 : 4));
     check_small(w,{lo,hi,lo});
     w.insert(1,hi);
@@ -87,7 +88,7 @@ void domain_tests() {
   }
 
   for (auto x : {lo64,0LL,hi64}) {
-    DynamicWaveletMatrix w({x,x,x},x,x);
+    WM w({x,x,x},x,x);
     assert(w.bit_width() == 0);
     w.insert(1,x);
     assert(w.set(0,x) == x);
@@ -100,7 +101,7 @@ void domain_tests() {
     check_small(w,{x,x});
   }
 
-  CompressedDynamicWaveletMatrix empty;
+  CWM empty;
   assert(!empty.registered(0));
   check_small(empty,{});
   empty.assign({}, {lo64,9,hi64,lo64,9});
@@ -116,7 +117,7 @@ void domain_tests() {
   assert(empty.bit_width() == 0);
   check_small(empty,{0,0});
 
-  CompressedDynamicWaveletMatrix one({-7,-7});
+  CWM one({-7,-7});
   assert(one.bit_width() == 0);
   one.insert(1,-7);
   assert(one.set(2,-7) == -7 && one.erase(0) == -7);
@@ -124,12 +125,13 @@ void domain_tests() {
   std::cerr << "domain tests passed!\n";
 }
 
+template <class WM, class CWM>
 void exhaustive_updates() {
   // 4^4 個の初期列で全位置・全更新値を確認する。
   for (long long mask = 0; mask < 256; ++mask) {
     Values a(4);
     for (long long i = 0; i < 4; ++i) a[i] = (mask >> (2*i)) & 3;
-    DynamicWaveletMatrix w(a,0,3);
+    WM w(a,0,3);
     for (long long p = 0; p < 4; ++p)
       for (long long x = 0; x < 4; ++x) {
         const auto old = a[p];
@@ -208,11 +210,12 @@ void random_test(WM w, Values a, RandomValue random_value, unsigned long long se
   std::cerr << "random update tests passed!\n";
 }
 
+template <class WM, class CWM>
 void packed_build_tests() {
   std::mt19937_64 rng(20261222);
-  DynamicWaveletMatrix w;
+  WM w;
   const Values universe{lo64,-10000,-1,0,1,10000,hi64};
-  CompressedDynamicWaveletMatrix c({},universe);
+  CWM c({},universe);
   for (long long n : {0LL,1LL,63LL,64LL,65LL,127LL,128LL,129LL,
                        3071LL,3072LL,3073LL,4097LL,6143LL,6144LL,6145LL,257LL,0LL}) {
     Values a(n), small(n);
@@ -249,13 +252,14 @@ void packed_build_tests() {
 }
 
 // AVX2で構築時の一時配列が32bit/64bitに切り替わる境界を検査。
+template <class WM, class CWM>
 void construction_width_tests() {
   std::mt19937_64 rng(20261222);
   for (long long bits : {31LL,32LL,33LL}) {
     const long long span = (1LL << bits)-1;
     for (long long lo : {lo64,-span/2,hi64-span}) {
       const long long hi = lo + span;
-      DynamicWaveletMatrix w(lo,hi);
+      WM w(lo,hi);
       for (long long n : {1LL,63LL,64LL,65LL,127LL,128LL,129LL,3073LL}) {
         Values a(n);
         for (auto& x : a) x = lo + static_cast<long long>(rng() & static_cast<std::uint64_t>(span));
@@ -275,12 +279,13 @@ void construction_width_tests() {
   std::cerr << "construction width tests passed!\n";
 }
 
+template <class WM, class CWM>
 void large_layer_tests() {
   std::mt19937_64 rng(999);
   Values a(70000);
   for (auto& x : a) x = rng()%8;
   // 16分岐を超えるLeaf数を持つ層で、構築と更新を確認する。
-  DynamicWaveletMatrix w(a,0,7);
+  WM w(a,0,7);
   for (long long i = 0; i < 1600; ++i) {
     const long long p = rng()%a.size();
     const long long x = rng()%8;
@@ -309,19 +314,25 @@ void large_layer_tests() {
   std::cerr << "large layer tests passed!\n";
 }
 
-signed main() {
-  domain_tests();
-  packed_build_tests();
-  construction_width_tests();
-  exhaustive_updates();
+template <class WM, class CWM>
+void all_tests() {
+  domain_tests<WM,CWM>();
+  packed_build_tests<WM,CWM>();
+  construction_width_tests<WM,CWM>();
+  exhaustive_updates<WM,CWM>();
   auto full = [](auto& rng) { return std::bit_cast<long long>(rng()); };
   auto narrow = [](auto& rng) { return static_cast<long long>(rng()%21)-10; };
   const Values universe{lo64, -1000000000000000000LL, -5, 0, 9, hi64};
   auto compressed = [&](auto& rng) { return universe[rng()%universe.size()]; };
-  random_test(DynamicWaveletMatrix({lo64,0,hi64}),{lo64,0,hi64},full,489);
-  random_test(DynamicWaveletMatrix({0,-10,10},-10,10),{0,-10,10},narrow,490);
-  random_test(CompressedDynamicWaveletMatrix({lo64,0,hi64},universe),
+  random_test(WM({lo64,0,hi64}),{lo64,0,hi64},full,489);
+  random_test(WM({0,-10,10},-10,10),{0,-10,10},narrow,490);
+  random_test(CWM({lo64,0,hi64},universe),
               {lo64,0,hi64},compressed,491);
-  large_layer_tests();
+  large_layer_tests<WM,CWM>();
   std::cerr << "All DynamicWaveletMatrix tests passed!\n";
+}
+
+signed main() {
+  all_tests<DynamicWaveletMatrix, CompressedDynamicWaveletMatrix>();
+  all_tests<DynamicWaveletMatrix32, CompressedDynamicWaveletMatrix32>();
 }
