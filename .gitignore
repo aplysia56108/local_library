@@ -7,3 +7,7 @@ __pycache__/
 *.py[cod]
 
 tmp.cpp
+
+# AI設定
+AGENTS.md
+CODEX_HANDOFF.md
