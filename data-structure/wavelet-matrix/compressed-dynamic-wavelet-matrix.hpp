@@ -1,0 +1,140 @@
+#pragma once
+
+#include <algorithm>
+#include <cassert>
+#include <utility>
+#include <vector>
+
+#include "data-structure/wavelet-matrix/dynamic-wavelet-matrix.hpp"
+
+/**
+ * @brief 将来使うキーを事前に登録する座標圧縮版 Dynamic Wavelet Matrix。
+ * @details 値域は固定された universe の異なる値（昇順）。insert / set する
+ * 値は登録済みであること。クエリのしきい値は未登録でもよい。
+ * 1引数の構築では初期列の値を universe とする。
+ *
+ * ### 計算量
+ * K = 登録キーの個数、B = ceil(log2(K))（K <= 1 なら0）。
+ * 構築 O(M log(M+2)+N(B+1))（M = universe の入力長）、
+ * クエリ・更新 O((B+1) log(N+2)) 償却（値から順位への変換を含む上界）。
+ * 使用中のメモリ O(K) ワード + O((N+1)B+1) ビット。
+ */
+class CompressedDynamicWaveletMatrix {
+  std::vector<long long> values;
+  DynamicWaveletMatrix wm{0, 0};
+
+  static std::vector<long long> normalize(std::vector<long long> a) {
+    std::sort(a.begin(), a.end());
+    a.erase(std::unique(a.begin(), a.end()), a.end());
+    // universe の重複が多い場合も対応表を O(K) ワードにする。
+    return std::vector<long long>(a.begin(), a.end());
+  }
+  long long lower_index(long long x) const {
+    return std::lower_bound(values.begin(), values.end(), x) - values.begin();
+  }
+  long long upper_index(long long x) const {
+    return std::upper_bound(values.begin(), values.end(), x) - values.begin();
+  }
+  long long index_of(long long x) const {
+    const auto p = lower_index(x);
+    assert(p < static_cast<long long>(values.size()) && values[p] == x);
+    return p;
+  }
+  long long last_index() const {
+    return values.empty() ? 0 : static_cast<long long>(values.size()) - 1;
+  }
+  std::vector<long long> compress(const std::vector<long long>& a) const {
+    std::vector<long long> result;
+    result.reserve(a.size());
+    for (auto x : a) result.push_back(index_of(x));
+    return result;
+  }
+  void check_range([[maybe_unused]] long long l,
+                   [[maybe_unused]] long long r) const {
+    assert(0 <= l && l <= r && r <= size());
+  }
+
+ public:
+  CompressedDynamicWaveletMatrix() = default;
+  /** @brief 初期列 a に含まれる値だけを登録して構築する。 */
+  explicit CompressedDynamicWaveletMatrix(const std::vector<long long>& a)
+      : CompressedDynamicWaveletMatrix(a, a) {}
+
+  /** @brief 初期列 a と将来使用する全ての値 universe を指定する。 */
+  CompressedDynamicWaveletMatrix(const std::vector<long long>& a,
+                                 const std::vector<long long>& universe)
+      : values(normalize(universe)), wm(compress(a), 0, last_index()) {}
+
+  CompressedDynamicWaveletMatrix(const CompressedDynamicWaveletMatrix&) = default;
+  CompressedDynamicWaveletMatrix& operator=(const CompressedDynamicWaveletMatrix&) = default;
+  CompressedDynamicWaveletMatrix(CompressedDynamicWaveletMatrix&& other) noexcept
+      : CompressedDynamicWaveletMatrix() {
+    swap(*this, other);
+  }
+  CompressedDynamicWaveletMatrix& operator=(CompressedDynamicWaveletMatrix&& other) noexcept {
+    swap(*this, other);
+    return *this;
+  }
+  friend void swap(CompressedDynamicWaveletMatrix& a,
+                   CompressedDynamicWaveletMatrix& b) noexcept {
+    using std::swap;
+    swap(a.values, b.values);
+    swap(a.wm, b.wm);
+  }
+
+  long long size() const { return wm.size(); }
+  bool empty() const { return wm.empty(); }
+  long long bit_width() const { return wm.bit_width(); }
+
+  /** @brief x が登録された値かを返す。 */
+  bool registered(long long x) const { return std::binary_search(values.begin(), values.end(), x); }
+  /** @brief 登録済みの universe を維持して空列にする。 */
+  void clear() { wm.clear(); }
+  /** @brief universe を維持して再構築する。 */
+  void assign(const std::vector<long long>& a) { wm.assign(compress(a)); }
+  /** @brief universe も指定し直して再構築する。 */
+  void assign(const std::vector<long long>& a, const std::vector<long long>& universe) {
+    CompressedDynamicWaveletMatrix tmp(a, universe);
+    swap(*this, tmp);
+  }
+
+  long long operator[](long long i) const { return values[wm[i]]; }
+  long long kth(long long l, long long r, long long k) const {
+    return values[wm.kth(l, r, k)];
+  }
+  long long kth_largest(long long l, long long r, long long k) const {
+    return values[wm.kth_largest(l, r, k)];
+  }
+  long long min(long long l, long long r) const { return kth(l, r, 0); }
+  long long max(long long l, long long r) const { return kth_largest(l, r, 0); }
+
+  long long count(long long l, long long r, long long x) const {
+    check_range(l, r);
+    if (l == r) return 0;
+    const auto p = lower_index(x);
+    if (p == static_cast<long long>(values.size()) || values[p] != x) return 0;
+    return wm.count(l, r, p);
+  }
+  long long less(long long l, long long r, long long x) const {
+    return wm.less(l, r, lower_index(x));
+  }
+  long long less_equal(long long l, long long r, long long x) const {
+    return wm.less(l, r, upper_index(x));
+  }
+  long long greater(long long l, long long r, long long x) const {
+    return (r - l) - less_equal(l, r, x);
+  }
+  long long greater_equal(long long l, long long r, long long x) const {
+    return (r - l) - less(l, r, x);
+  }
+  long long freq(long long l, long long r, long long x, long long y) const {
+    check_range(l, r);
+    return x < y ? wm.freq(l, r, lower_index(x), lower_index(y)) : 0;
+  }
+
+  void insert(long long pos, long long x) { wm.insert(pos, index_of(x)); }
+  long long erase(long long pos) { return values[wm.erase(pos)]; }
+  long long set(long long pos, long long x) { return values[wm.set(pos, index_of(x))]; }
+  void push_back(long long x) { insert(size(), x); }
+  long long pop_back() { return erase(size() - 1); }
+};

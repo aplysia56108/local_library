@@ -1,0 +1,321 @@
+#pragma once
+
+#include <bit>
+#include <cassert>
+#include <cstdint>
+#include <limits>
+#include <utility>
+#include <vector>
+
+#include "data-structure/bit-vector/dynamic-bit-vector.hpp"
+
+/**
+ * @brief 挿入・削除・点更新に対応する整数列の Wavelet Matrix。
+ * @details 値域 [lo, hi] を構築時に固定する。既定値は long long 全域。
+ * 添字・順位は0-indexed、区間は半開区間 [l,r)。
+ * 値域内の差を符号なし整数で表現し、高位bitから DynamicBitVector で管理する。
+ *
+ * ### 計算量
+ * N = 要素数、B = bit_width(hi-lo)（差は符号なし整数で計算、0 <= B <= 64）。
+ * 構築 O(N(B+1))、各クエリ・更新 O(1+B log(N+2))（Pool 拡張は償却）。
+ * 使用中のノードのメモリ O((N+1)B+1) ビット、一時メモリ O(N) ワード。
+ * 各層の Pool の容量は過去の最大ノード数にも依存する。
+ */
+class DynamicWaveletMatrix {
+  using U = std::uint64_t;
+  std::vector<DynamicBitVector> levels;
+  long long N = 0;
+  long long lo = std::numeric_limits<long long>::min();
+  long long hi = std::numeric_limits<long long>::max();
+  long long B = 64;
+
+  U encode(long long x) const {
+    return static_cast<U>(x) - static_cast<U>(lo);
+  }
+  long long decode(U x) const {
+    return std::bit_cast<long long>(x + static_cast<U>(lo));
+  }
+
+  void check_range([[maybe_unused]] long long l,
+                   [[maybe_unused]] long long r) const {
+    assert(0 <= l && l <= r && r <= N);
+  }
+  void check_value([[maybe_unused]] long long x) const {
+    assert(lo <= x && x <= hi);
+  }
+  // 空列では層の確保を遅延できる。ムーブ元の再利用にも対応する。
+  void ensure_levels() {
+    if (levels.empty()) levels.resize(B);
+  }
+
+  static long long mapped(long long pos, bool bit, long long rank1,
+                          long long zeros) {
+    return bit ? zeros + rank1 : pos - rank1;
+  }
+
+ public:
+  /** @brief 空列。値域は long long 全域。 */
+  DynamicWaveletMatrix() = default;
+
+  /** @brief 空列。値域を両端含む [lower,upper] に固定する。 */
+  DynamicWaveletMatrix(long long lower, long long upper)
+      : lo(lower), hi(upper), B(std::bit_width(encode(upper))) {
+    assert(lo <= hi);
+  }
+
+  /** @brief 初期列から構築する。値域は long long 全域（将来の更新も許す）。 */
+  explicit DynamicWaveletMatrix(const std::vector<long long>& a) {
+    assign(a);
+  }
+
+  /** @brief 初期列と値域 [lower,upper] を指定して構築する。 */
+  DynamicWaveletMatrix(const std::vector<long long>& a,
+                       long long lower, long long upper)
+      : DynamicWaveletMatrix(lower, upper) {
+    assign(a);
+  }
+
+  DynamicWaveletMatrix(const DynamicWaveletMatrix&) = default;
+  DynamicWaveletMatrix& operator=(const DynamicWaveletMatrix&) = default;
+  DynamicWaveletMatrix(DynamicWaveletMatrix&& other) noexcept
+      : levels(std::move(other.levels)), N(std::exchange(other.N, 0)),
+        lo(other.lo), hi(other.hi), B(other.B) {
+    other.levels.clear();
+  }
+  DynamicWaveletMatrix& operator=(DynamicWaveletMatrix&& other) noexcept {
+    swap(*this, other);
+    return *this;
+  }
+
+  friend void swap(DynamicWaveletMatrix& a, DynamicWaveletMatrix& b) noexcept {
+    using std::swap;
+    swap(a.levels, b.levels);
+    swap(a.N, b.N);
+    swap(a.lo, b.lo);
+    swap(a.hi, b.hi);
+    swap(a.B, b.B);
+  }
+
+  long long size() const { return N; }
+  bool empty() const { return N == 0; }
+  long long bit_width() const { return B; }
+
+  /** @brief 値域は変えず全要素を削除する。各 Pool の容量は維持する。 */
+  void clear() {
+    for (auto& d : levels) d.clear();
+    N = 0;
+  }
+
+  /**
+   * @brief 値域を変えずに初期列を構築し直す。
+   *
+   * ### 計算量
+   * O(N(B+1)) 時間、O(N) ワードの一時メモリ。
+   */
+  void assign(const std::vector<long long>& a) {
+    for (auto x : a) check_value(x);
+    if (a.empty()) {
+      clear();
+      return;
+    }
+    N = static_cast<long long>(a.size());
+    if (B == 0) return;
+    ensure_levels();
+    std::vector<U> v(N), tmp(N);
+    std::vector<bool> bits(N);
+    for (long long i = 0; i < N; ++i) v[i] = encode(a[i]);
+    for (long long b = B; b-- > 0;) {
+      for (long long i = 0; i < N; ++i) bits[i] = (v[i] >> b) & U{1};
+      auto& d = levels[b];
+      d.assign(bits);
+      if (b == 0) break;
+      long long pos[2] = {0, d.count0()};
+      for (U x : v) tmp[pos[(x >> b) & U{1}]++] = x;
+      v.swap(tmp);
+    }
+  }
+
+  /** @brief i 番目の要素。 */
+  long long operator[](long long i) const {
+    assert(0 <= i && i < N);
+    U x = 0;
+    for (long long b = B; b-- > 0;) {
+      const auto& d = levels[b];
+      const auto [bit, rank] = d.access_rank(i);
+      if (bit) x |= U{1} << b;
+      i = mapped(i, bit, rank, d.count0());
+    }
+    return decode(x);
+  }
+
+  /** @brief [l,r) の小さい方から k 番目（0 <= k < r-l）。 */
+  long long kth(long long l, long long r, long long k) const {
+    check_range(l, r);
+    assert(0 <= k && k < r - l);
+    U x = 0;
+    for (long long b = B; b-- > 0;) {
+      const auto& d = levels[b];
+      const auto [i, j] = d.rank1_pair(l, r);
+      const auto z = (r - l) - (j - i);
+      if (k < z) {
+        l -= i;
+        r -= j;
+      } else {
+        k -= z;
+        x |= U{1} << b;
+        const auto mid = d.count0();
+        l = mid + i;
+        r = mid + j;
+      }
+    }
+    return decode(x);
+  }
+
+  /** @brief [l,r) の大きい方から k 番目。 */
+  long long kth_largest(long long l, long long r, long long k) const {
+    check_range(l, r);
+    assert(0 <= k && k < r - l);
+    return kth(l, r, r - l - 1 - k);
+  }
+
+  /** @brief [l,r) の x と等しい要素数。x が値域外なら 0。 */
+  long long count(long long l, long long r, long long x) const {
+    check_range(l, r);
+    if (l == r || x < lo || hi < x) return 0;
+    const U v = encode(x);
+    for (long long b = B; b-- > 0 && l < r;) {
+      const auto& d = levels[b];
+      const auto [i, j] = d.rank1_pair(l, r);
+      if ((v >> b) & U{1}) {
+        const auto mid = d.count0();
+        l = mid + i;
+        r = mid + j;
+      } else {
+        l -= i;
+        r -= j;
+      }
+    }
+    return r - l;
+  }
+
+  /** @brief [l,r) の x 未満の要素数。 */
+  long long less(long long l, long long r, long long x) const {
+    check_range(l, r);
+    if (l == r || x <= lo) return 0;
+    if (hi < x) return r - l;
+    const U v = encode(x);
+    long long result = 0;
+    for (long long b = B; b-- > 0 && l < r;) {
+      const auto& d = levels[b];
+      const auto [i, j] = d.rank1_pair(l, r);
+      if ((v >> b) & U{1}) {
+        result += (r - l) - (j - i);
+        const auto mid = d.count0();
+        l = mid + i;
+        r = mid + j;
+      } else {
+        l -= i;
+        r -= j;
+      }
+    }
+    return result;
+  }
+
+  /** @brief [l,r) の x 以下の要素数。 */
+  long long less_equal(long long l, long long r, long long x) const {
+    check_range(l, r);
+    if (x >= hi) return r - l;
+    return less(l, r, x + 1);  // x < hi なのでオーバーフローしない。
+  }
+
+  long long greater(long long l, long long r, long long x) const {
+    return (r - l) - less_equal(l, r, x);
+  }
+  long long greater_equal(long long l, long long r, long long x) const {
+    return (r - l) - less(l, r, x);
+  }
+
+  /** @brief [l,r) の x 以上 y 未満の要素数。x >= y なら 0。 */
+  long long freq(long long l, long long r, long long x, long long y) const {
+    check_range(l, r);
+    return x < y ? less(l, r, y) - less(l, r, x) : 0;
+  }
+
+  long long min(long long l, long long r) const { return kth(l, r, 0); }
+  long long max(long long l, long long r) const { return kth_largest(l, r, 0); }
+
+  /**
+   * @brief pos の直前に x を挿入する（0 <= pos <= N、lo <= x <= hi）。
+   *
+   * ### 計算量
+   * O(1+B log(N+2)) 償却。各層の insert_rank で挿入と rank を融合する。
+   */
+  void insert(long long pos, long long x) {
+    assert(0 <= pos && pos <= N);
+    check_value(x);
+    ensure_levels();
+    const U v = encode(x);
+    for (long long b = B; b-- > 0;) {
+      auto& d = levels[b];
+      const bool bit = (v >> b) & U{1};
+      const auto mid = d.count0();
+      const auto rank = d.insert_rank(pos, bit);
+      pos = mapped(pos, bit, rank, mid);
+    }
+    ++N;
+  }
+
+  /** @brief pos の要素を削除し、削除した値を返す。 */
+  long long erase(long long pos) {
+    assert(0 <= pos && pos < N);
+    U v = 0;
+    for (long long b = B; b-- > 0;) {
+      auto& d = levels[b];
+      const auto mid = d.count0();
+      const auto [bit, rank] = d.erase_rank(pos);
+      if (bit) v |= U{1} << b;
+      pos = mapped(pos, bit, rank, mid);
+    }
+    --N;
+    return decode(v);
+  }
+
+  /**
+   * @brief pos の要素を x に更新し、更新前の値を返す。
+   * @details 各層で旧位置と新位置を追跡する。同じ位置なら set_rank、
+   * 異なる位置なら erase_rank → insert_rank を使用し、共通経路を
+   * 不要に削除・挿入しない。新位置は削除後の列への挿入位置となる。
+   *
+   * ### 計算量
+   * O(1+B log(N+2)) 償却。旧値の取得も更新と融合して行う。
+   */
+  long long set(long long pos, long long x) {
+    assert(0 <= pos && pos < N);
+    check_value(x);
+    const U v = encode(x);
+    U old = 0;
+    long long old_pos = pos, new_pos = pos;
+    for (long long b = B; b-- > 0;) {
+      auto& d = levels[b];
+      const bool bit = (v >> b) & U{1};
+      const auto old_mid = d.count0();
+      if (old_pos == new_pos) {
+        const auto [old_bit, rank] = d.set_rank(old_pos, bit);
+        if (old_bit) old |= U{1} << b;
+        old_pos = mapped(old_pos, old_bit, rank, old_mid);
+        new_pos = mapped(new_pos, bit, rank, d.count0());
+      } else {
+        const auto [old_bit, old_rank] = d.erase_rank(old_pos);
+        if (old_bit) old |= U{1} << b;
+        old_pos = mapped(old_pos, old_bit, old_rank, old_mid);
+        const auto mid = d.count0();
+        const auto new_rank = d.insert_rank(new_pos, bit);
+        new_pos = mapped(new_pos, bit, new_rank, mid);
+      }
+    }
+    return decode(old);
+  }
+
+  void push_back(long long x) { insert(N, x); }
+  long long pop_back() { return erase(N - 1); }
+};

@@ -21,6 +21,19 @@ on:
           - bit-vector/rank_pair
           - bit-vector/select
           - bit-vector/set
+          - wavelet-matrix/dynamic
+          - wavelet-matrix/dynamic/build_narrow
+          - wavelet-matrix/dynamic/build_wide
+          - wavelet-matrix/dynamic/erase_narrow
+          - wavelet-matrix/dynamic/erase_wide
+          - wavelet-matrix/dynamic/insert_narrow
+          - wavelet-matrix/dynamic/insert_wide
+          - wavelet-matrix/dynamic/mixed_narrow
+          - wavelet-matrix/dynamic/mixed_wide
+          - wavelet-matrix/dynamic/query_narrow
+          - wavelet-matrix/dynamic/query_wide
+          - wavelet-matrix/dynamic/set_narrow
+          - wavelet-matrix/dynamic/set_wide
           - graph
           - graph/grid_bfs
           - graph/grid_01_bfs
