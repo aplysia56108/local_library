@@ -273,13 +273,13 @@ class DynamicBitVector {
   }
 
   // 境界は右側の子へ、末尾の位置だけは最右の子へ進む。
+  // 最大16分岐の短いprefix配列を線形探索する。
   static long long child_at(const Node& n, long long pos) {
-    long long l = 0, r = n.count;
-    while (l + 1 < r) {
-      const long long m = (l + r) / 2;
-      if (n.sizes[m] <= pos) l = m;
-      else r = m;
-    }
+    const long long last = n.count - 1;
+    // 最右の子を先に判定すれば、残りの探索では末尾チェックが不要。
+    if (n.sizes[last] <= pos) return last;
+    long long l = 0;
+    while (n.sizes[l+1] <= pos) ++l;
     return l;
   }
 
@@ -650,12 +650,10 @@ class DynamicBitVector {
       auto count_before = [&](long long j) {
         return value ? n.ones[j] : n.sizes[j] - n.ones[j];
       };
-      long long l = 0, r = n.count;
-      while (l + 1 < r) {
-        const long long m = (l + r) / 2;
-        if (count_before(m) <= k) l = m;
-        else r = m;
-      }
+      // k はこのノード内の value の個数未満なので、終端のprefixで必ず停止する。
+      // 同値のprefix (value を含まない子) も飛ばして最右の候補を選ぶ。
+      long long l = 0;
+      while (count_before(l+1) <= k) ++l;
       k -= count_before(l);
       offset += n.sizes[l];
       id = n.child[l];
