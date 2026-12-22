@@ -81,6 +81,49 @@ void boundary_tests() {
   std::cerr << "boundary tests passed!\n";
 }
 
+// 挿入直後・削除直後の全 prefix を検査する。逆操作で誤りが相殺されないようにする。
+void prefix_delta_tests() {
+  for (long long n : {0LL,1LL,63LL,64LL,65LL,255LL,256LL,257LL,
+                       511LL,512LL,513LL,1023LL,1024LL,1025LL,
+                       2047LL,2048LL,2049LL,3071LL,3072LL,4095LL,4096LL}) {
+    for (long long pattern : {0LL,1LL,2LL,3LL}) {
+      Bits a(n);
+      for (long long i = 0; i < n; ++i)
+        a[i] = pattern == 0 ? 0 : pattern == 1 ? 1 :
+               pattern == 2 ? i % 2 : i % 7 != 0;
+      // 3072bit まで bulk build し、4096bit まで単一 Leaf を成長させる。
+      const long long initial = std::min(n,3072LL);
+      DynamicBitVector original(Bits(a.begin(),a.begin()+initial));
+      for (long long i = initial; i < n; ++i) original.push_back(a[i]);
+      for (long long p : {0LL,63LL,64LL,255LL,256LL,511LL,512LL,
+                          1023LL,1024LL,2047LL,2048LL,3071LL,3072LL,n-1,n}) {
+        if (p < 0 || p > n) continue;
+        for (bool value : {false,true}) {
+          auto b = original;
+          auto expected = a;
+          assert(b.insert_rank(p,value) == prefix(expected,p));
+          expected.insert(expected.begin()+p,value);
+          check_all(b,expected);
+          // 別の位置を削除するケースも試す（末尾 group の消滅を含む）。
+          const long long k = value ? p : n;
+          assert((b.erase_rank(k) == Rank{static_cast<bool>(expected[k]),prefix(expected,k)}));
+          expected.erase(expected.begin()+k);
+          check_all(b,expected);
+          // 元の長さから直接削除し、group/word が減る場合も検査。
+          if (p < n) {
+            b = original;
+            expected = a;
+            assert((b.erase_rank(p) == Rank{static_cast<bool>(expected[p]),prefix(expected,p)}));
+            expected.erase(expected.begin()+p);
+            check_all(b,expected);
+          }
+        }
+      }
+    }
+  }
+  std::cerr << "prefix delta tests passed!\n";
+}
+
 void random_tests() {
   std::mt19937_64 rng(489);
   Bits a(6100);
@@ -160,6 +203,7 @@ void rebalance_tests() {
 
 signed main() {
   boundary_tests();
+  prefix_delta_tests();
   random_tests();
   rebalance_tests();
   std::cerr << "All DynamicBitVector tests passed!\n";

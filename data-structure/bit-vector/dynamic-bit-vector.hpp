@@ -50,12 +50,12 @@ class DynamicBitVector {
       return (words[pos / 64] >> (pos % 64)) & 1;
     }
 
-    // 変更された word の属する group 以降だけ累積和を再計算する。
-    void refresh(long long from_word = 0) {
+    // 構築・分割・結合時に累積和を再計算する。
+    void refresh() {
       const long long used = words_for(length);
       const long long active = (used + group_words - 1) / group_words;
-      long long sum = pref[from_word / group_words];
-      for (long long g = from_word / group_words; g < active; ++g) {
+      long long sum = 0;
+      for (long long g = 0; g < active; ++g) {
         for (long long j = g * group_words; j < std::min(used, (g + 1) * group_words); ++j)
           sum += std::popcount(words[j]);
         pref[g + 1] = static_cast<std::uint16_t>(sum);
@@ -78,31 +78,53 @@ class DynamicBitVector {
       assert(length < leaf_capacity);
       const long long start = pos / 64;
       const long long off = pos % 64;
+      const long long used = words_for(length + 1);
+      const long long active = (used + group_words - 1) / group_words;
       const Word low = mask(off);
       Word carry = words[start] >> 63;
       words[start] = (words[start] & low) |
                      ((words[start] & ~low) << 1) |
                      (Word{value} << off);
-      ++length;
-      for (long long j = start + 1; j < words_for(length); ++j) {
+      long long j = start + 1;
+      // carry は旧境界から押し出されたbit。prefix をシフトと同時に差分更新する。
+      for (long long g = start / group_words + 1; g < active; ++g) {
+        for (; j < g * group_words; ++j) {
+          const Word next = words[j] >> 63;
+          words[j] = (words[j] << 1) | carry;
+          carry = next;
+        }
+        pref[g] += static_cast<long long>(value) - static_cast<long long>(carry);
+      }
+      for (; j < used; ++j) {
         const Word next = words[j] >> 63;
         words[j] = (words[j] << 1) | carry;
         carry = next;
       }
-      refresh(start);
+      ++length;
+      ones += value;
+      pref[active] = ones;
     }
 
-    void erase(long long pos) {
+    void erase(long long pos, bool value) {
       const long long start = pos / 64;
-      const Word low = mask(pos % 64);
       const long long used = words_for(length);
-      for (long long j = start; j < used; ++j) {
-        const Word keep = j == start ? low : Word{0};
-        const Word carry = j + 1 < used ? words[j + 1] << 63 : 0;
-        words[j] = (words[j] & keep) | ((words[j] >> 1) & ~keep) | carry;
+      const long long active = (words_for(length - 1) + group_words - 1) / group_words;
+      const Word low = mask(pos % 64);
+      const Word carry = start + 1 < used ? words[start + 1] << 63 : 0;
+      words[start] = (words[start] & low) | ((words[start] >> 1) & ~low) | carry;
+      long long j = start + 1;
+      // 次の group の先頭bitが境界を越えて入る。最後の group は ones で確定する。
+      for (long long g = start / group_words + 1; g < active; ++g) {
+        for (; j < g * group_words; ++j)
+          words[j] = (words[j] >> 1) | (words[j + 1] << 63);
+        pref[g] += static_cast<long long>(words[j] & 1) - static_cast<long long>(value);
       }
+      for (; j + 1 < used; ++j)
+        words[j] = (words[j] >> 1) | (words[j + 1] << 63);
+      if (j < used) words[j] >>= 1;
       --length;
-      refresh(start);
+      ones -= value;
+      pref[active] = ones;
     }
 
     void set(long long pos, bool value) {
@@ -341,7 +363,7 @@ class DynamicBitVector {
     if (is_leaf(id)) {
       auto& l = leaf(id);
       const std::pair<bool, long long> result{l.bit(pos), l.rank1(pos)};
-      l.erase(pos);
+      l.erase(pos, result.first);
       return result;
     }
 
