@@ -21,6 +21,7 @@ on:
           - bit-vector
           - bit-vector/access_rank
           - bit-vector/build
+          - bit-vector/build_packed
           - bit-vector/erase
           - bit-vector/insert
           - bit-vector/mixed
