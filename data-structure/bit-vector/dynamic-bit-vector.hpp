@@ -400,6 +400,45 @@ class DynamicBitVector {
     return result;
   }
 
+  // 入力形式に関係なく、Leaf の分布と Internal の構築処理を共有する。
+  template <class Fill>
+  void build(long long n, Fill fill) {
+    clear();
+    if (!n) return;
+    // 75% を目安に均等分割し、末尾だけ極端に小さくならないようにする。
+    constexpr long long target = leaf_capacity * 3 / 4;
+    const long long blocks = 1 + (n - 1) / target;
+    leaves.data.reserve(blocks);
+    std::vector<Id> level;
+    level.reserve(blocks);
+    long long pos = 0;
+    for (long long i = 0; i < blocks; ++i) {
+      Leaf l;
+      l.length = static_cast<std::uint16_t>(n / blocks + (i < n % blocks));
+      fill(l, pos);
+      pos += l.length;
+      l.refresh();
+      level.push_back(make_leaf(l));
+    }
+    while (level.size() > 1) {
+      const long long m = static_cast<long long>(level.size());
+      const long long count = 1 + (m - 1) / fanout;
+      std::vector<Id> next;
+      next.reserve(count);
+      long long p = 0;
+      for (long long j = 0; j < count; ++j) {
+        Node node;
+        node.count = static_cast<std::uint8_t>(m / count + (j < m % count));
+        std::copy_n(level.begin() + p, node.count, node.child.begin());
+        p += node.count;
+        refresh(node);
+        next.push_back(nodes.allocate(node));
+      }
+      level.swap(next);
+    }
+    root = level.front();
+  }
+
  public:
   DynamicBitVector() = default;
   template <class Bit>
@@ -422,43 +461,41 @@ class DynamicBitVector {
   /** @brief ビット列を O(N) で構築する。a の値は 0 または 1。 */
   template <class Bit>
   void assign(const std::vector<Bit>& a) {
-    clear();
-    const long long n = static_cast<long long>(a.size());
-    if (!n) return;
-    // 75% を目安に均等分割し、末尾だけ極端に小さくならないようにする。
-    constexpr long long target = leaf_capacity * 3 / 4;
-    const long long blocks = 1 + (n - 1) / target;
-    leaves.data.reserve(blocks);
-    std::vector<Id> level;
-    level.reserve(blocks);
-    long long pos = 0;
-    for (long long i = 0; i < blocks; ++i) {
-      Leaf l;
-      l.length = static_cast<std::uint16_t>(n / blocks + (i < n % blocks));
-      for (long long j = 0; j < l.length; ++j, ++pos) {
-        assert(a[pos] == 0 || a[pos] == 1);
-        l.words[j / 64] |= Word{static_cast<bool>(a[pos])} << (j % 64);
+    build(static_cast<long long>(a.size()), [&](Leaf& l, long long pos) {
+      for (long long j = 0; j < l.length; ++j) {
+        assert(a[pos + j] == 0 || a[pos + j] == 1);
+        l.words[j / 64] |= Word{static_cast<bool>(a[pos + j])} << (j % 64);
       }
-      l.refresh();
-      level.push_back(make_leaf(l));
-    }
-    while (level.size() > 1) {
-      const long long m = static_cast<long long>(level.size());
-      const long long count = 1 + (m - 1) / fanout;
-      std::vector<Id> next;
-      next.reserve(count);
-      long long p = 0;
-      for (long long j = 0; j < count; ++j) {
-        Node node;
-        node.count = static_cast<std::uint8_t>(m / count + (j < m % count));
-        std::copy_n(level.begin() + p, node.count, node.child.begin());
-        p += node.count;
-        refresh(node);
-        next.push_back(nodes.allocate(node));
+    });
+  }
+
+  /**
+   * @brief 64bit 単位でパック済みの n ビットを直接構築する。
+   * @details i 番目のビットは packed[i/64] の下位から i%64 番目。
+   * n >= 0、packed.size() == ceil(n/64) が必要。末尾の未使用ビットは無視する。
+   *
+   * ### 計算量
+   * O(1+ceil(N/64)) 時間（固定サイズの Leaf / Internal）。
+   */
+  void assign_packed(const std::vector<std::uint64_t>& packed, long long n) {
+    assert(n >= 0 && packed.size() == static_cast<std::size_t>(n / 64 + (n % 64 != 0)));
+    build(n, [&](Leaf& l, long long pos) {
+      const long long used = words_for(l.length);
+      const long long start = pos / 64, shift = pos % 64;
+      if (shift == 0) {
+        std::copy_n(packed.begin() + start, used, l.words.begin());
+      } else {
+        // Leaf は均等分割のため word 境界に揃わない。隣接する word を合わせる。
+        for (long long j = 0; j + 1 < used; ++j)
+          l.words[j] = (packed[start + j] >> shift) |
+                       (packed[start + j + 1] << (64 - shift));
+        l.words[used - 1] = packed[start + used - 1] >> shift;
+        if (start + used < static_cast<long long>(packed.size()))
+          l.words[used - 1] |= packed[start + used] << (64 - shift);
       }
-      level.swap(next);
-    }
-    root = level.front();
+      // 次の Leaf や入力末尾のパディングを混ぜない。
+      if (l.length % 64) l.words[used - 1] &= mask(l.length % 64);
+    });
   }
 
   long long size() const { return size_of(root); }
