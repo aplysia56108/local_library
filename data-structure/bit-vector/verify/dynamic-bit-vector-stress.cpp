@@ -52,6 +52,22 @@ signed main() {
     }
     check();
   }
+  // 移動・rank融合。局所移動と離れたLeaf間の移動を交互に行う。
+  for (long long j = 0; j < 50000; ++j) {
+    const long long from = rng()%a.size();
+    const long long to = j%2 ? rng()%a.size() :
+        std::clamp(from + static_cast<long long>(rng()%8193) - 4096,0LL,
+                   static_cast<long long>(a.size())-1);
+    const bool value = rng()%2, old = a[from];
+    const auto old_rank = rank(from);
+    a.erase(a.begin()+from);
+    const auto new_rank = rank(to);
+    a.insert(a.begin()+to,value);
+    const auto result = b.move_rank(from,to,value);
+    assert(result.previous == old && result.old_rank == old_rank && result.new_rank == new_rank);
+    if (j%5000 == 0) check();
+  }
+  check();
   // ランダムな順序で空にし、解放した ID を再利用する。
   while (!a.empty()) {
     const long long p = rng()%a.size();
