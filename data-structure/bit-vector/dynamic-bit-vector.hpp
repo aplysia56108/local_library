@@ -138,6 +138,55 @@ class DynamicBitVector {
         pref[g] += delta;
     }
 
+    // 同一 Leaf 内で [min(from,to), max(from,to)] だけをシフトする。
+    // to は削除後の挿入位置。length は変化しない。
+    void move(long long from, long long to, bool old, bool value) {
+      assert(from != to);
+      if (old == value && (ones == 0 || ones == length)) return;
+      const bool forward = from < to;
+      const long long lo = std::min(from,to), hi = std::max(from,to);
+      constexpr long long group_bits = 64 * group_words;
+      const long long active = (words_for(length) + group_words - 1) / group_words;
+      // 移動範囲内の境界だけ、移動で境界を通過する旧bitを使って差分更新。
+      for (long long g = lo / group_bits + 1; g <= hi / group_bits; ++g) {
+        const long long boundary = g * group_bits;
+        pref[g] += forward ? static_cast<long long>(bit(boundary)) - old
+                           : static_cast<long long>(value) - bit(boundary - 1);
+      }
+      const long long delta = static_cast<long long>(value) - old;
+      if (delta) {
+        for (long long g = hi / group_bits + 1; g <= active; ++g) pref[g] += delta;
+        ones += delta;
+      }
+
+      const long long first = lo / 64, last = hi / 64;
+      const Word low = mask(lo % 64), high = mask(hi % 64 + 1);
+      if (first == last) {
+        // 1 word 内では移動範囲外をマスクで保存する。
+        const Word range = high & ~low;
+        const Word shifted = forward ? words[first] >> 1 : words[first] << 1;
+        const Word dest = Word{1} << (to % 64);
+        words[first] = (words[first] & ~range) | (shifted & range & ~dest) |
+                       (Word{value} << (to % 64));
+      } else if (forward) {
+        words[first] = (words[first] & low) |
+                       (((words[first] >> 1) | (words[first + 1] << 63)) & ~low);
+        for (long long j = first + 1; j < last; ++j)
+          words[j] = (words[j] >> 1) | (words[j + 1] << 63);
+        words[last] = (words[last] & ~high) |
+                      ((words[last] >> 1) & mask(to % 64)) |
+                      (Word{value} << (to % 64));
+      } else {
+        words[last] = (words[last] & ~high) |
+                      (((words[last] << 1) | (words[last - 1] >> 63)) & high);
+        for (long long j = last - 1; j > first; --j)
+          words[j] = (words[j] << 1) | (words[j - 1] >> 63);
+        words[first] = (words[first] & low) |
+                       ((words[first] << 1) & ~mask(to % 64 + 1)) |
+                       (Word{value} << (to % 64));
+      }
+    }
+
     long long select(long long k, bool value) const {
       const long long active = (words_for(length) + group_words - 1) / group_words;
       long long g = 0;
@@ -239,6 +288,20 @@ class DynamicBitVector {
       n.sizes[j] += ds;
       n.ones[j] += d1;
     }
+  }
+
+  // 共通の Internal では削除・挿入を相殺して、区間と suffix を一度だけ更新。
+  static void adjust_move(Node& n, long long from, long long to, bool old, bool value) {
+    const bool forward = from < to;
+    const long long lo = std::min(from,to), hi = std::max(from,to);
+    const long long ds = forward ? -1 : 1;
+    const long long d1 = forward ? -static_cast<long long>(old) : value;
+    for (long long j = lo + 1; j <= hi; ++j) {
+      n.sizes[j] += ds;
+      n.ones[j] += d1;
+    }
+    const long long delta = static_cast<long long>(value) - old;
+    if (delta) add_suffix(n,hi,0,delta);
   }
 
   long long rank_in(Id id, long long pos) const {
@@ -643,6 +706,84 @@ class DynamicBitVector {
   std::pair<bool, long long> set_rank(long long pos, bool value) {
     assert(0 <= pos && pos < size());
     return set_in(root, pos, value);
+  }
+
+  struct MoveRanks {
+    bool previous;
+    long long old_rank, new_rank;
+  };
+
+  /**
+   * @brief from のビットを削除し、削除後の列の to の直前に value を挿入する。
+   * @details 0 <= from,to < size()。to は削除後の添字（末尾挿入可）。
+   * 戻り値は {削除したビット, 削除前の rank1(from), 挿入直前の rank1(to)}。
+   * 両端の経路を先に探索し、構造変更が不要なら共通 Internal の更新を融合する。
+   * 同一 Leaf では移動範囲だけをシフトし、再平衡が必要な場合は通常の削除・挿入に戻る。
+   *
+   * ### 計算量
+   * O(log(N+1)) 償却。列長は変化しない。
+   */
+  MoveRanks move_rank(long long from, long long to, bool value) {
+    assert(0 <= from && from < size() && 0 <= to && to < size());
+    if (from == to) {
+      const auto [old, rank] = set_rank(from,value);
+      return {old,rank,rank};
+    }
+    struct Step {
+      Id node;
+      std::uint8_t child;
+    };
+    // 32bit ID と8以上の非root内部分岐数から、高さは32未満。
+    constexpr long long path_capacity = std::numeric_limits<Id>::digits;
+    std::array<Step,path_capacity> src_path, dst_path;
+    Id src = root, dst = root;
+    long long l = from, r = to, old_rank = 0, new_rank = 0, depth = 0;
+    while (!is_leaf(src)) {
+      const auto& a = nodes[src];
+      const auto& b = nodes[dst];
+      const long long i = child_at(a,l), j = child_at(b,r);
+      assert(depth < path_capacity);
+      src_path[depth] = {src,static_cast<std::uint8_t>(i)};
+      dst_path[depth] = {dst,static_cast<std::uint8_t>(j)};
+      ++depth;
+      l -= a.sizes[i];
+      r -= b.sizes[j];
+      old_rank += a.ones[i];
+      new_rank += b.ones[j];
+      src = a.child[i];
+      dst = b.child[j];
+    }
+    assert(is_leaf(dst));
+    auto& a = leaf(src);
+    auto& b = leaf(dst);
+    // 占有率保証を壊さない。構造変更の前なら探索済みの ID は捨ててよい。
+    if (src != dst && (a.length <= leaf_min || b.length == leaf_capacity)) {
+      const auto [old, rank] = erase_rank(from);
+      return {old,rank,insert_rank(to,value)};
+    }
+    const bool old = a.bit(l);
+    const bool forward = from < to;
+    old_rank += a.rank1(l);
+    // to は削除後の位置。前方への移動では旧列の to+1 の rank から削除bitを引く。
+    new_rank += b.rank1(r + forward) - (forward && old);
+    if (src == dst) {
+      a.move(l,r,old,value);
+    } else {
+      a.erase(l,old);
+      // 前方への移動では、異なる Leaf 内の挿入位置は旧列基準で1つ右。
+      b.insert(r + forward,value);
+    }
+    while (depth) {
+      --depth;
+      const auto [u,i] = src_path[depth];
+      const auto [v,j] = dst_path[depth];
+      if (u == v) adjust_move(nodes[u],i,j,old,value);
+      else {
+        add_suffix(nodes[u],i,-1,-static_cast<long long>(old));
+        add_suffix(nodes[v],j,1,value);
+      }
+    }
+    return {old,old_rank,new_rank};
   }
 
   void insert(long long pos, bool value) { insert_rank(pos, value); }
