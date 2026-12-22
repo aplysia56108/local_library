@@ -7,6 +7,13 @@
 #include <utility>
 #include <vector>
 
+#if defined(__AVX2__)
+#pragma push_macro("int")
+#undef int
+#include <immintrin.h>
+#pragma pop_macro("int")
+#endif
+
 #include "data-structure/bit-vector/dynamic-bit-vector.hpp"
 
 /**
@@ -121,38 +128,65 @@ class DynamicWaveletMatrix {
     N = static_cast<long long>(a.size());
     if (B == 0) return;
     ensure_levels();
-    std::vector<U> v(N), tmp(N);
-    std::vector<U> packed(1 + (N - 1) / 64);
-    for (long long i = 0; i < N; ++i) v[i] = encode(a[i]);
-    for (long long b = B; b-- > 0;) {
-      // vector<bool> の proxy を経由せず、64bit 単位で直接詰める。
-      const U bit_mask = U{1} << b;
-      long long i = 0;
-      for (; i + 64 <= N; i += 64) {
-        U word = 0;
-        for (long long j = 0; j < 64; ++j)
-          word |= U((v[i + j] & bit_mask) != 0) << j;
-        packed[i / 64] = word;
+    auto build = [&]<class Key>() {
+      std::vector<Key> v(N), tmp(N);
+      std::vector<U> packed(1 + (N - 1) / 64);
+      for (long long i = 0; i < N; ++i) v[i] = static_cast<Key>(encode(a[i]));
+      for (long long b = B; b-- > 0;) {
+        // vector<bool> の proxy を経由せず、64bit 単位で直接詰める。
+        const Key bit_mask = Key{1} << b;
+        long long i = 0;
+#if defined(__AVX2__)
+        if constexpr (sizeof(Key) == 4) {
+          // 32bit値の対象bitを符号bitへ移し、8値ずつ取得する。
+          const auto shift = _mm_cvtsi64_si128(31-b);
+          for (; i + 64 <= N; i += 64) {
+            U word = 0;
+            for (long long j = 0; j < 64; j += 8) {
+              const auto x = _mm256_loadu_si256(reinterpret_cast<const __m256i*>(v.data()+i+j));
+              const auto bits = _mm256_movemask_ps(_mm256_castsi256_ps(_mm256_sll_epi32(x,shift)));
+              word |= U(bits) << j;
+            }
+            packed[i / 64] = word;
+          }
+        } else
+#endif
+        {
+          for (; i + 64 <= N; i += 64) {
+            U word = 0;
+            for (long long j = 0; j < 64; ++j)
+              word |= U((v[i + j] & bit_mask) != 0) << j;
+            packed[i / 64] = word;
+          }
+        }
+        if (i < N) {
+          U word = 0;
+          for (long long j = 0; j < N - i; ++j)
+            word |= U((v[i + j] & bit_mask) != 0) << j;
+          packed[i / 64] = word;
+        }
+        auto& d = levels[b];
+        d.assign_packed(packed, N);
+        if (b == 0) break;
+        // 0/1 の書き込み位置を個別に保持し、間接的な pos[bit] の更新を避ける。
+        long long p0 = 0, p1 = d.count0();
+        for (Key x : v) {
+          const bool bit = (x & bit_mask) != 0;
+          tmp[bit ? p1 : p0] = x;
+          p0 += !bit;
+          p1 += bit;
+        }
+        v.swap(tmp);
       }
-      if (i < N) {
-        U word = 0;
-        for (long long j = 0; j < N - i; ++j)
-          word |= U((v[i + j] & bit_mask) != 0) << j;
-        packed[i / 64] = word;
-      }
-      auto& d = levels[b];
-      d.assign_packed(packed, N);
-      if (b == 0) break;
-      // 0/1 の書き込み位置を個別に保持し、間接的な pos[bit] の更新を避ける。
-      long long p0 = 0, p1 = d.count0();
-      for (U x : v) {
-        const bool bit = (x & bit_mask) != 0;
-        tmp[bit ? p1 : p0] = x;
-        p0 += !bit;
-        p1 += bit;
-      }
-      v.swap(tmp);
+    };
+#if defined(__AVX2__)
+    // 32bit以内の値域では構築中の値を32bitに収める。保存形式・公開APIは不変。
+    if (B <= 32) {
+      build.template operator()<std::uint32_t>();
+      return;
     }
+#endif
+    build.template operator()<U>();
   }
 
   /** @brief i 番目の要素。 */
