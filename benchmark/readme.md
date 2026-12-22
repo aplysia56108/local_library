@@ -120,6 +120,23 @@ g++ -std=c++23 -O2 generator.cpp -o /tmp/benchmark-generator
 /tmp/benchmark-generator
 ```
 
+## IntegerSet / IntegerMultiSet の比較
+
+`--target integer-set` で Patricia Trie と B+tree（Cap8固定）を同一フィクスチャで比較する。
+set の20/30/64bit一様分布、multiset の12bit重複多発分布で混合操作を実行し、
+set (64bit) と multiset (12bit) の insert / erase / lower_bound / access / rank / iterate も個別計測する。
+全16ワークロード×2実装=32ケース。Cap 選択は影響しない。
+各ケースは入力・正解を実行時生成し、返り値と最終状態を照合する。
+
+```bash
+python3 benchmark/run.py --target integer-set/set/mixed64 --runs 5
+python3 benchmark/run.py --target integer-set/multiset --runs 5
+```
+
+具体的な API は [IntegerSet / IntegerMultiSet](../data-structure/integer-set/README.md) を参照。
+通常版の Performance benchmarks で同一ランナー上の両実装を比較可能。
+A/B はこのベンチマーク定義が main に入ってから利用する。
+
 ## GitHub Actions と記録
 
 GitHub Actionsの実行一覧では、**実行待ち（Queued / Pending）の段階から** `run-name` に操作対象・Cap・実行回数を表示する。通常版は実行ブランチ、A/B版は `base_ref` と `development_ref` の両方を表示する。例：`A/B btree/vector/iterate cap=16 runs=5 | main vs perf/bplustree-static-pool-no-guard`。実行名は起動時の入力を示し、実行開始後にブランチ先端が変わっても表示を変更しない。実際に比較したSHAはA/B結果のサマリーで確認する。

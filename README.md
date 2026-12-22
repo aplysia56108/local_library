@@ -2,6 +2,8 @@
 
 - [コーディング規約（暫定）](docs/coding-guidelines.md) — 入出力、`io_via_val`、include 順序の設計方針。今後も更新予定。
 
+- [IntegerSet / IntegerMultiSet](data-structure/integer-set/README.md) — 整数専用の順序付き set / multiset。
+
 - [最短経路（Dijkstra・BFS・0-1 BFSの自動選択）](graph/README.md)
 
 ## License
