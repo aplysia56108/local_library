@@ -124,6 +124,45 @@ void prefix_delta_tests() {
   std::cerr << "prefix delta tests passed!\n";
 }
 
+void packed_build_tests() {
+  std::mt19937_64 rng(20261222);
+  DynamicBitVector b;
+  auto test = [&](long long n, long long pattern) {
+    Bits a(n);
+    // 末尾の未使用 bit は意図的に1のままにする。
+    std::vector<std::uint64_t> packed((n + 63) / 64, ~std::uint64_t{0});
+    for (long long i = 0; i < n; ++i) {
+      a[i] = pattern == 0 ? 0 : pattern == 1 ? 1 :
+             pattern == 2 ? i % 3 == 0 : rng() % 2;
+      if (!a[i]) packed[i / 64] &= ~(std::uint64_t{1} << (i % 64));
+    }
+    b.assign_packed(packed,n);
+    check_all(b,a);
+    // 構築後の挿入・削除・更新でもパディングが混入しない。
+    const long long p = n / 2;
+    assert(b.insert_rank(p,true) == prefix(a,p));
+    a.insert(a.begin()+p,1);
+    check_all(b,a);
+    assert((b.set_rank(p,false) == Rank{true,prefix(a,p)}));
+    a[p] = 0;
+    assert((b.erase_rank(p) == Rank{false,prefix(a,p)}));
+    a.erase(a.begin()+p);
+    check_all(b,a);
+    // 通常の assign と交互に使用しても再構築できる。
+    b.assign(a);
+    check_all(b,a);
+  };
+  for (long long n : {0LL,1LL,63LL,64LL,65LL,255LL,256LL,257LL,
+                       3071LL,3072LL,3073LL,4095LL,4096LL,4097LL,
+                       6143LL,6144LL,6145LL,70001LL})
+    for (long long pattern = 0; pattern < 4; ++pattern) test(n,pattern);
+  // 2個目の Leaf の開始位置を全64種類の word 内オフセットにする。
+  for (long long n = 3073; n <= 3200; ++n) test(n,3);
+  b.assign_packed({},0);
+  check_all(b,{});
+  std::cerr << "packed build tests passed!\n";
+}
+
 void random_tests() {
   std::mt19937_64 rng(489);
   Bits a(6100);
@@ -204,6 +243,7 @@ void rebalance_tests() {
 signed main() {
   boundary_tests();
   prefix_delta_tests();
+  packed_build_tests();
   random_tests();
   rebalance_tests();
   std::cerr << "All DynamicBitVector tests passed!\n";
