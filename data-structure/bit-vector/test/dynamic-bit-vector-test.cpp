@@ -163,6 +163,35 @@ void packed_build_tests() {
   std::cerr << "packed build tests passed!\n";
 }
 
+// AVX2対象の整数型と、その対象外の型で同じビット列が得られることを検証。
+template <class Bit>
+void typed_build_tests(const Bits& a) {
+  DynamicBitVector b;
+  const std::vector<Bit> v(a.begin(),a.end());
+  b.assign(v);
+  check_all(b,a);
+}
+
+void typed_packing_tests() {
+  std::mt19937_64 rng(20261222);
+  for (long long n : {0LL,1LL,31LL,32LL,63LL,64LL,65LL,127LL,128LL,129LL,
+                       255LL,256LL,257LL,3071LL,3072LL,3073LL,3137LL,4097LL,6145LL}) {
+    for (long long pattern : {0LL,1LL,2LL}) {
+      Bits a(n);
+      for (auto& bit : a) bit = pattern == 2 ? rng()%2 : pattern;
+      typed_build_tests<std::uint8_t>(a);
+      typed_build_tests<std::int8_t>(a);
+      typed_build_tests<std::uint32_t>(a);
+      typed_build_tests<std::int32_t>(a);
+      typed_build_tests<std::uint64_t>(a);
+      typed_build_tests<long long>(a);
+      typed_build_tests<std::uint16_t>(a);
+      typed_build_tests<bool>(a);
+    }
+  }
+  std::cerr << "typed packing tests passed!\n";
+}
+
 void check_move(DynamicBitVector& b, Bits& a, long long from, long long to, bool value) {
   const bool old = a[from];
   const auto old_rank = prefix(a,from);
@@ -429,6 +458,7 @@ signed main() {
   boundary_tests();
   prefix_delta_tests();
   packed_build_tests();
+  typed_packing_tests();
   move_rank_tests();
   random_tests();
   leaf_rank_pair_tests();
