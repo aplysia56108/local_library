@@ -294,6 +294,57 @@ void random_tests() {
   std::cerr << "random tests passed!\n";
 }
 
+// 2点のrankを共通のLeafで求める場合のword/group境界・末尾を検査する。
+void leaf_rank_pair_tests() {
+  std::mt19937_64 rng(489);
+  for (long long n : {0LL,1LL,63LL,64LL,65LL,255LL,256LL,257LL,
+                       511LL,512LL,513LL,3072LL,3073LL,4095LL,4096LL,4097LL,8193LL}) {
+    for (long long pattern : {0LL,1LL,2LL,3LL}) {
+      Bits a(n);
+      for (long long i = 0; i < n; ++i)
+        a[i] = pattern == 0 ? 0 : pattern == 1 ? 1 :
+               pattern == 2 ? (i/64)%2 : rng()%2;
+      // 3072bitから成長させ、4096bitまで単一のLeafを利用する。
+      const long long initial = std::min(n,3072LL);
+      DynamicBitVector b(Bits(a.begin(),a.begin()+initial));
+      for (long long i = initial; i < n; ++i) b.push_back(a[i]);
+      auto check = [&] {
+        const long long size = a.size();
+        std::vector<long long> pref(size+1);
+        for (long long i = 0; i < size; ++i) pref[i+1] = pref[i]+a[i];
+        auto pair = [&](long long l, long long r) {
+          assert((b.rank1_pair(l,r) == std::pair{pref[l],pref[r]}));
+        };
+        for (long long l = 0; l <= size; ++l) {
+          if (size <= 257) {
+            for (long long r = l; r <= size; ++r) pair(l,r);
+          } else {
+            for (long long d : {0LL,1LL,2LL,63LL,64LL,65LL,127LL,128LL,
+                                 191LL,192LL,255LL,256LL,257LL})
+              pair(l,std::min(size,l+d));
+            for (long long r : {l/64*64+64,l/256*256+256,size})
+              pair(l,std::min(size,r));
+          }
+        }
+      };
+      check();
+      // 非均一なビット列に対する更新後の累積和も検査する。
+      if (n >= 2 && pattern >= 2) {
+        const long long pos = n/2;
+        b.set(pos,!a[pos]);
+        a[pos] ^= 1;
+        b.insert(pos,true);
+        a.insert(a.begin()+pos,1);
+        check();
+        b.erase(pos-1);
+        a.erase(a.begin()+pos-1);
+        check();
+      }
+    }
+  }
+  std::cerr << "leaf rank pair tests passed!\n";
+}
+
 // すべての root の子数と、複数階層における子の境界を検査する。
 void child_search_tests() {
   constexpr long long block = 3072;
@@ -380,6 +431,7 @@ signed main() {
   packed_build_tests();
   move_rank_tests();
   random_tests();
+  leaf_rank_pair_tests();
   child_search_tests();
   rebalance_tests();
   std::cerr << "All DynamicBitVector tests passed!\n";
