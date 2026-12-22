@@ -2,6 +2,8 @@
 #include <cassert>
 #include <cstdint>
 #include <iostream>
+#include <limits>
+#include <stdexcept>
 #include <numeric>
 #include <random>
 #include <utility>
@@ -12,7 +14,8 @@
 using Bits = std::vector<std::uint8_t>;
 using Rank = std::pair<bool, long long>;
 
-void check_all(const DynamicBitVector& b, const Bits& a) {
+template <class BV>
+void check_all(const BV& b, const Bits& a) {
   const long long n = a.size();
   assert(b.size() == n && b.empty() == a.empty());
   long long one = 0, zero = 0;
@@ -37,6 +40,7 @@ long long prefix(const Bits& a, long long p) {
   return std::accumulate(a.begin(), a.begin() + p, 0LL);
 }
 
+template <class BV>
 void boundary_tests() {
   for (long long n : {0LL,1LL,63LL,64LL,65LL,255LL,256LL,257LL,1024LL,
                        2048LL,3072LL,3073LL,4095LL,4096LL,4097LL,6144LL,6145LL}) {
@@ -44,7 +48,7 @@ void boundary_tests() {
       Bits a(n);
       for (long long i = 0; i < n; ++i)
         a[i] = pattern == 2 ? (i % 3 != 0) : pattern;
-      DynamicBitVector b(a);
+      BV b(a);
       check_all(b, a);
       for (long long p : {0LL,1LL,63LL,64LL,65LL,255LL,256LL,257LL,2047LL,2048LL,4095LL,4096LL,n}) {
         if (p > n) continue;
@@ -62,14 +66,14 @@ void boundary_tests() {
     }
   }
   // vector<bool> は proxy reference でも構築可能。
-  DynamicBitVector b(std::vector<bool>{true,false,true});
+  BV b(std::vector<bool>{true,false,true});
   check_all(b, Bits{1,0,1});
   b.assign(std::vector<long long>{0,0,1});
   check_all(b, Bits{0,0,1});
-  DynamicBitVector copy(b);
+  BV copy(b);
   b.clear();
   check_all(copy, Bits{0,0,1});
-  DynamicBitVector moved(std::move(copy));
+  BV moved(std::move(copy));
   assert(copy.empty());
   check_all(moved, Bits{0,0,1});
   b = std::move(moved);
@@ -82,6 +86,7 @@ void boundary_tests() {
 }
 
 // 挿入直後・削除直後の全 prefix を検査する。逆操作で誤りが相殺されないようにする。
+template <class BV>
 void prefix_delta_tests() {
   for (long long n : {0LL,1LL,63LL,64LL,65LL,255LL,256LL,257LL,
                        511LL,512LL,513LL,1023LL,1024LL,1025LL,
@@ -93,7 +98,7 @@ void prefix_delta_tests() {
                pattern == 2 ? i % 2 : i % 7 != 0;
       // 3072bit まで bulk build し、4096bit まで単一 Leaf を成長させる。
       const long long initial = std::min(n,3072LL);
-      DynamicBitVector original(Bits(a.begin(),a.begin()+initial));
+      BV original(Bits(a.begin(),a.begin()+initial));
       for (long long i = initial; i < n; ++i) original.push_back(a[i]);
       for (long long p : {0LL,63LL,64LL,255LL,256LL,511LL,512LL,
                           1023LL,1024LL,2047LL,2048LL,3071LL,3072LL,n-1,n}) {
@@ -124,9 +129,10 @@ void prefix_delta_tests() {
   std::cerr << "prefix delta tests passed!\n";
 }
 
+template <class BV>
 void packed_build_tests() {
   std::mt19937_64 rng(20261222);
-  DynamicBitVector b;
+  BV b;
   auto test = [&](long long n, long long pattern) {
     Bits a(n);
     // 末尾の未使用 bit は意図的に1のままにする。
@@ -164,14 +170,15 @@ void packed_build_tests() {
 }
 
 // AVX2対象の整数型と、その対象外の型で同じビット列が得られることを検証。
-template <class Bit>
+template <class BV, class Bit>
 void typed_build_tests(const Bits& a) {
-  DynamicBitVector b;
+  BV b;
   const std::vector<Bit> v(a.begin(),a.end());
   b.assign(v);
   check_all(b,a);
 }
 
+template <class BV>
 void typed_packing_tests() {
   std::mt19937_64 rng(20261222);
   for (long long n : {0LL,1LL,31LL,32LL,63LL,64LL,65LL,127LL,128LL,129LL,
@@ -179,20 +186,21 @@ void typed_packing_tests() {
     for (long long pattern : {0LL,1LL,2LL}) {
       Bits a(n);
       for (auto& bit : a) bit = pattern == 2 ? rng()%2 : pattern;
-      typed_build_tests<std::uint8_t>(a);
-      typed_build_tests<std::int8_t>(a);
-      typed_build_tests<std::uint32_t>(a);
-      typed_build_tests<std::int32_t>(a);
-      typed_build_tests<std::uint64_t>(a);
-      typed_build_tests<long long>(a);
-      typed_build_tests<std::uint16_t>(a);
-      typed_build_tests<bool>(a);
+      typed_build_tests<BV, std::uint8_t>(a);
+      typed_build_tests<BV, std::int8_t>(a);
+      typed_build_tests<BV, std::uint32_t>(a);
+      typed_build_tests<BV, std::int32_t>(a);
+      typed_build_tests<BV, std::uint64_t>(a);
+      typed_build_tests<BV, long long>(a);
+      typed_build_tests<BV, std::uint16_t>(a);
+      typed_build_tests<BV, bool>(a);
     }
   }
   std::cerr << "typed packing tests passed!\n";
 }
 
-void check_move(DynamicBitVector& b, Bits& a, long long from, long long to, bool value) {
+template <class BV>
+void check_move(BV& b, Bits& a, long long from, long long to, bool value) {
   const bool old = a[from];
   const auto old_rank = prefix(a,from);
   a.erase(a.begin()+from);
@@ -204,13 +212,14 @@ void check_move(DynamicBitVector& b, Bits& a, long long from, long long to, bool
   assert(b[to] == value);
 }
 
+template <class BV>
 void move_rank_tests() {
   // 小規模の全ビットパターン・全位置・両方の挿入値。
   for (long long n = 1; n <= 8; ++n)
     for (long long pattern = 0; pattern < (1LL << n); ++pattern) {
       Bits a(n);
       for (long long i = 0; i < n; ++i) a[i] = (pattern >> i) & 1;
-      DynamicBitVector original(a);
+      BV original(a);
       for (long long from = 0; from < n; ++from)
         for (long long to = 0; to < n; ++to)
           for (bool value : {false,true}) {
@@ -226,7 +235,7 @@ void move_rank_tests() {
     Bits a(n);
     for (long long i = 0; i < n; ++i) a[i] = i % 3 != 0;
     const long long initial = n == 4096 ? 3072 : n;
-    DynamicBitVector original(Bits(a.begin(),a.begin()+initial));
+    BV original(Bits(a.begin(),a.begin()+initial));
     for (long long i = initial; i < n; ++i) original.push_back(a[i]);
     std::vector<long long> positions;
     for (long long p : {0LL,1LL,63LL,64LL,65LL,255LL,256LL,257LL,
@@ -246,7 +255,7 @@ void move_rank_tests() {
   for (bool full_dest : {false,true}) {
     Bits a(6144);
     for (long long i = 0; i < static_cast<long long>(a.size()); ++i) a[i] = i % 5 != 0;
-    DynamicBitVector b(a);
+    BV b(a);
     if (full_dest) {
       for (long long i = 0; i < 1024; ++i) {
         b.push_back(i%2);
@@ -268,7 +277,7 @@ void move_rank_tests() {
   std::mt19937_64 rng(20261223);
   Bits a(100000);
   for (auto& x : a) x = rng()%2;
-  DynamicBitVector b(a);
+  BV b(a);
   for (long long i = 0; i < 4000; ++i) {
     const long long from = rng()%a.size();
     const long long to = i%2 ? rng()%a.size() :
@@ -281,11 +290,12 @@ void move_rank_tests() {
   std::cerr << "move rank tests passed!\n";
 }
 
+template <class BV>
 void random_tests() {
   std::mt19937_64 rng(489);
   Bits a(6100);
   for (auto& x : a) x = rng() % 2;
-  DynamicBitVector b(a);
+  BV b(a);
   for (long long t = 0; t < 12000; ++t) {
     const long long n = a.size();
     const long long p = rng() % (n+1);
@@ -324,6 +334,7 @@ void random_tests() {
 }
 
 // 2点のrankを共通のLeafで求める場合のword/group境界・末尾を検査する。
+template <class BV>
 void leaf_rank_pair_tests() {
   std::mt19937_64 rng(489);
   for (long long n : {0LL,1LL,63LL,64LL,65LL,255LL,256LL,257LL,
@@ -335,7 +346,7 @@ void leaf_rank_pair_tests() {
                pattern == 2 ? (i/64)%2 : rng()%2;
       // 3072bitから成長させ、4096bitまで単一のLeafを利用する。
       const long long initial = std::min(n,3072LL);
-      DynamicBitVector b(Bits(a.begin(),a.begin()+initial));
+      BV b(Bits(a.begin(),a.begin()+initial));
       for (long long i = initial; i < n; ++i) b.push_back(a[i]);
       auto check = [&] {
         const long long size = a.size();
@@ -375,6 +386,7 @@ void leaf_rank_pair_tests() {
 }
 
 // すべての root の子数と、複数階層における子の境界を検査する。
+template <class BV>
 void child_search_tests() {
   constexpr long long block = 3072;
   for (long long blocks = 2; blocks <= 33; ++blocks) {
@@ -383,7 +395,7 @@ void child_search_tests() {
       // 全0/全1のLeafを連続させ、select用のprefixの同値を作る。
       for (long long i = 0; i < static_cast<long long>(a.size()); ++i)
         a[i] = ((i / block) % 3 == 0) ^ pattern;
-      DynamicBitVector b(a);
+      BV b(a);
       std::vector<long long> pref(a.size() + 1), positions[2];
       for (long long i = 0; i < static_cast<long long>(a.size()); ++i) {
         pref[i+1] = pref[i] + a[i];
@@ -419,11 +431,12 @@ void child_search_tests() {
   std::cerr << "child search tests passed!\n";
 }
 
+template <class BV>
 void rebalance_tests() {
   // 兄弟の合計が4096を超える削除で、非word境界の再分配を生じさせる。
   Bits a(6144);
   for (long long i = 0; i < static_cast<long long>(a.size()); ++i) a[i] = i % 5 == 0;
-  DynamicBitVector b(a);
+  BV b(a);
   for (long long i = 0; i < 1000; ++i) {
     b.push_back(i % 2);
     a.push_back(i % 2);
@@ -454,15 +467,34 @@ void rebalance_tests() {
   std::cerr << "rebalance tests passed!\n";
 }
 
-signed main() {
-  boundary_tests();
-  prefix_delta_tests();
-  packed_build_tests();
-  typed_packing_tests();
-  move_rank_tests();
-  random_tests();
-  leaf_rank_pair_tests();
-  child_search_tests();
-  rebalance_tests();
+template <class BV>
+void all_tests() {
+  boundary_tests<BV>();
+  prefix_delta_tests<BV>();
+  packed_build_tests<BV>();
+  typed_packing_tests<BV>();
+  move_rank_tests<BV>();
+  random_tests<BV>();
+  leaf_rank_pair_tests<BV>();
+  child_search_tests<BV>();
+  rebalance_tests<BV>();
   std::cerr << "All DynamicBitVector tests passed!\n";
+}
+
+void capacity_tests() {
+  DynamicBitVector32 b(std::vector<long long>{0,1,1});
+  bool rejected = false;
+  try {
+    b.assign_packed({}, static_cast<long long>(std::numeric_limits<std::uint32_t>::max()) + 1);
+  } catch (const std::length_error&) {
+    rejected = true;
+  }
+  assert(rejected);
+  check_all(b, {0,1,1});
+}
+
+signed main() {
+  all_tests<DynamicBitVector>();
+  all_tests<DynamicBitVector32>();
+  capacity_tests();
 }
