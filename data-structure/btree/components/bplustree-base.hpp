@@ -685,7 +685,14 @@ class Base {
    * @brief pos の実要素を削除し、その次の iterator を返す。
    * @details 削除した Leaf ID を指す iterator は失効する。
    */
-  [[gnu::noinline]] iterator erase(iterator pos) requires (requires { typename Traits::Monoid; } && !Traits::lazy) {
+  static constexpr bool erase_noinline = [] {
+    if constexpr (requires { typename Traits::Monoid; Traits::lazy; })
+      return !Traits::lazy;
+    else
+      return false;
+  }();
+
+  [[gnu::noinline]] iterator erase(iterator pos) requires (erase_noinline) {
     iterator res = pos + 1;
     auto& leaf = get_leaf(pos.leaf_id_);
     materialize_path(leaf.parent);
@@ -696,7 +703,7 @@ class Base {
     return res;
   }
 
-  iterator erase(iterator pos) requires (!(requires { typename Traits::Monoid; } && !Traits::lazy)) {
+  iterator erase(iterator pos) requires (!erase_noinline) {
     iterator res = pos + 1;
     auto& leaf = get_leaf(pos.leaf_id_);
     materialize_path(leaf.parent);
