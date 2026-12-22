@@ -163,6 +163,95 @@ void packed_build_tests() {
   std::cerr << "packed build tests passed!\n";
 }
 
+void check_move(DynamicBitVector& b, Bits& a, long long from, long long to, bool value) {
+  const bool old = a[from];
+  const auto old_rank = prefix(a,from);
+  a.erase(a.begin()+from);
+  const auto new_rank = prefix(a,to);
+  a.insert(a.begin()+to,value);
+  const auto result = b.move_rank(from,to,value);
+  assert(result.previous == old && result.old_rank == old_rank && result.new_rank == new_rank);
+  assert(b.size() == static_cast<long long>(a.size()));
+  assert(b[to] == value);
+}
+
+void move_rank_tests() {
+  // 小規模の全ビットパターン・全位置・両方の挿入値。
+  for (long long n = 1; n <= 8; ++n)
+    for (long long pattern = 0; pattern < (1LL << n); ++pattern) {
+      Bits a(n);
+      for (long long i = 0; i < n; ++i) a[i] = (pattern >> i) & 1;
+      DynamicBitVector original(a);
+      for (long long from = 0; from < n; ++from)
+        for (long long to = 0; to < n; ++to)
+          for (bool value : {false,true}) {
+            auto b = original;
+            auto expected = a;
+            check_move(b,expected,from,to,value);
+            check_all(b,expected);
+          }
+    }
+
+  // word/group/Leaf境界、均等分割で非word境界に揃うLeaf、部分word、満杯の単一Leaf。
+  for (long long n : {63LL,64LL,65LL,255LL,256LL,257LL,3072LL,3073LL,4096LL,6145LL}) {
+    Bits a(n);
+    for (long long i = 0; i < n; ++i) a[i] = i % 3 != 0;
+    const long long initial = n == 4096 ? 3072 : n;
+    DynamicBitVector original(Bits(a.begin(),a.begin()+initial));
+    for (long long i = initial; i < n; ++i) original.push_back(a[i]);
+    std::vector<long long> positions;
+    for (long long p : {0LL,1LL,63LL,64LL,65LL,255LL,256LL,257LL,
+                        1023LL,1024LL,n/2-1,n/2,n/2+1,n-1})
+      if (0 <= p && p < n) positions.push_back(p);
+    for (long long from : positions)
+      for (long long to : positions)
+        for (bool value : {false,true}) {
+          auto b = original;
+          auto expected = a;
+          check_move(b,expected,from,to,value);
+          check_all(b,expected);
+        }
+  }
+
+  // source Leaf が1024bit（削除でunderflow）、destination Leaf が4096bit（挿入でsplit）。
+  for (bool full_dest : {false,true}) {
+    Bits a(6144);
+    for (long long i = 0; i < static_cast<long long>(a.size()); ++i) a[i] = i % 5 != 0;
+    DynamicBitVector b(a);
+    if (full_dest) {
+      for (long long i = 0; i < 1024; ++i) {
+        b.push_back(i%2);
+        a.push_back(i%2);
+      }
+    } else {
+      for (long long i = 0; i < 2048; ++i) {
+        assert(b.erase(0) == static_cast<bool>(a.front()));
+        a.erase(a.begin());
+      }
+    }
+    check_move(b,a,0,a.size()-1,true);
+    check_all(b,a);
+    check_move(b,a,a.size()-1,0,false);
+    check_all(b,a);
+  }
+
+  // 複数段の Internal を跨ぎ、同一leaf近辺への移動も混ぜる。
+  std::mt19937_64 rng(20261223);
+  Bits a(100000);
+  for (auto& x : a) x = rng()%2;
+  DynamicBitVector b(a);
+  for (long long i = 0; i < 4000; ++i) {
+    const long long from = rng()%a.size();
+    const long long to = i%2 ? rng()%a.size() :
+        std::clamp(from + static_cast<long long>(rng()%513) - 256,0LL,
+                   static_cast<long long>(a.size())-1);
+    check_move(b,a,from,to,rng()%2);
+    if (i%400 == 0) check_all(b,a);
+  }
+  check_all(b,a);
+  std::cerr << "move rank tests passed!\n";
+}
+
 void random_tests() {
   std::mt19937_64 rng(489);
   Bits a(6100);
@@ -244,6 +333,7 @@ signed main() {
   boundary_tests();
   prefix_delta_tests();
   packed_build_tests();
+  move_rank_tests();
   random_tests();
   rebalance_tests();
   std::cerr << "All DynamicBitVector tests passed!\n";
