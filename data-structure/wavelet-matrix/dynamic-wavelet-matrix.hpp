@@ -4,6 +4,8 @@
 #include <cassert>
 #include <cstdint>
 #include <limits>
+#include <stdexcept>
+#include <type_traits>
 #include <utility>
 #include <vector>
 
@@ -21,6 +23,8 @@
  * @details 値域 [lo, hi] を構築時に固定する。既定値は long long 全域。
  * 添字・順位は0-indexed、区間は半開区間 [l,r)。
  * 値域内の差を符号なし整数で表現し、高位bitから DynamicBitVector で管理する。
+ * Size は層の Internal の prefix 型。uint32_t 版は列長が UINT32_MAX 以下。
+ * 格納値の型・値域はどちらの版も変更しない。上限超過は std::length_error。
  *
  * ### 計算量
  * N = 要素数、B = bit_width(hi-lo)（差は符号なし整数で計算、0 <= B <= 64）。
@@ -28,9 +32,10 @@
  * 使用中のノードのメモリ O((N+1)B+1) ビット、一時メモリ O(N) ワード。
  * 各層の Pool の容量は過去の最大ノード数にも依存する。
  */
-class DynamicWaveletMatrix {
+template <class Size>
+class BasicDynamicWaveletMatrix {
   using U = std::uint64_t;
-  std::vector<DynamicBitVector> levels;
+  std::vector<BasicDynamicBitVector<Size>> levels;
   long long N = 0;
   long long lo = std::numeric_limits<long long>::min();
   long long hi = std::numeric_limits<long long>::max();
@@ -62,39 +67,39 @@ class DynamicWaveletMatrix {
 
  public:
   /** @brief 空列。値域は long long 全域。 */
-  DynamicWaveletMatrix() = default;
+  BasicDynamicWaveletMatrix() = default;
 
   /** @brief 空列。値域を両端含む [lower,upper] に固定する。 */
-  DynamicWaveletMatrix(long long lower, long long upper)
+  BasicDynamicWaveletMatrix(long long lower, long long upper)
       : lo(lower), hi(upper), B(std::bit_width(encode(upper))) {
     assert(lo <= hi);
   }
 
   /** @brief 初期列から構築する。値域は long long 全域（将来の更新も許す）。 */
-  explicit DynamicWaveletMatrix(const std::vector<long long>& a) {
+  explicit BasicDynamicWaveletMatrix(const std::vector<long long>& a) {
     assign(a);
   }
 
   /** @brief 初期列と値域 [lower,upper] を指定して構築する。 */
-  DynamicWaveletMatrix(const std::vector<long long>& a,
+  BasicDynamicWaveletMatrix(const std::vector<long long>& a,
                        long long lower, long long upper)
-      : DynamicWaveletMatrix(lower, upper) {
+      : BasicDynamicWaveletMatrix(lower, upper) {
     assign(a);
   }
 
-  DynamicWaveletMatrix(const DynamicWaveletMatrix&) = default;
-  DynamicWaveletMatrix& operator=(const DynamicWaveletMatrix&) = default;
-  DynamicWaveletMatrix(DynamicWaveletMatrix&& other) noexcept
+  BasicDynamicWaveletMatrix(const BasicDynamicWaveletMatrix&) = default;
+  BasicDynamicWaveletMatrix& operator=(const BasicDynamicWaveletMatrix&) = default;
+  BasicDynamicWaveletMatrix(BasicDynamicWaveletMatrix&& other) noexcept
       : levels(std::move(other.levels)), N(std::exchange(other.N, 0)),
         lo(other.lo), hi(other.hi), B(other.B) {
     other.levels.clear();
   }
-  DynamicWaveletMatrix& operator=(DynamicWaveletMatrix&& other) noexcept {
+  BasicDynamicWaveletMatrix& operator=(BasicDynamicWaveletMatrix&& other) noexcept {
     swap(*this, other);
     return *this;
   }
 
-  friend void swap(DynamicWaveletMatrix& a, DynamicWaveletMatrix& b) noexcept {
+  friend void swap(BasicDynamicWaveletMatrix& a, BasicDynamicWaveletMatrix& b) noexcept {
     using std::swap;
     swap(a.levels, b.levels);
     swap(a.N, b.N);
@@ -120,6 +125,10 @@ class DynamicWaveletMatrix {
    * O(N(B+1)) 時間、O(N) ワードの一時メモリ。
    */
   void assign(const std::vector<long long>& a) {
+    if constexpr (std::is_same_v<Size, std::uint32_t>) {
+      if (a.size() > std::numeric_limits<Size>::max())
+        throw std::length_error("DynamicWaveletMatrix32 length exceeds UINT32_MAX");
+    }
     for (auto x : a) check_value(x);
     if (a.empty()) {
       clear();
@@ -306,6 +315,10 @@ class DynamicWaveletMatrix {
    */
   void insert(long long pos, long long x) {
     assert(0 <= pos && pos <= N);
+    if constexpr (std::is_same_v<Size, std::uint32_t>) {
+      if (N == std::numeric_limits<Size>::max())
+        throw std::length_error("DynamicWaveletMatrix32 length exceeds UINT32_MAX");
+    }
     check_value(x);
     ensure_levels();
     const U v = encode(x);
@@ -371,3 +384,8 @@ class DynamicWaveletMatrix {
   void push_back(long long x) { insert(N, x); }
   long long pop_back() { return erase(N - 1); }
 };
+
+/** @brief 従来の64bit prefix 版。 */
+using DynamicWaveletMatrix = BasicDynamicWaveletMatrix<long long>;
+/** @brief 省メモリ版。列長は UINT32_MAX 以下、値は long long 全域。 */
+using DynamicWaveletMatrix32 = BasicDynamicWaveletMatrix<std::uint32_t>;
