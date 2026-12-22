@@ -9,6 +9,7 @@
 
 #define int long long
 #include "data-structure/wavelet-matrix.hpp"
+#include "data-structure/compressed-wavelet-matrix.hpp"
 #undef int
 
 namespace {
@@ -16,7 +17,8 @@ namespace {
 constexpr auto lo = std::numeric_limits<long long>::min();
 constexpr auto hi = std::numeric_limits<long long>::max();
 
-void check_range(const WaveletMatrix& wm, const std::vector<long long>& a,
+template <class WM>
+void check_range(const WM& wm, const std::vector<long long>& a,
                  long long l, long long r, const std::vector<long long>& xs,
                  bool all_k) {
   std::vector<long long> sorted(a.begin() + l, a.begin() + r);
@@ -45,23 +47,26 @@ void check_range(const WaveletMatrix& wm, const std::vector<long long>& a,
   }
 }
 
-void check_access(const WaveletMatrix& wm, const std::vector<long long>& a) {
+template <class WM>
+void check_access(const WM& wm, const std::vector<long long>& a) {
   assert(wm.size() == static_cast<long long>(a.size()));
   assert(wm.empty() == a.empty());
   for (long long i = 0; i < wm.size(); ++i) assert(wm[i] == a[i]);
 }
 
+template <class WM>
 void test_small() {
   const std::vector<std::vector<long long>> cases = {
       {}, {0}, {lo}, {hi}, {-8,-8,-8}, {8,8,8},
       {0,1,2,3}, {3,2,1,0}, {-3,5,-3,0,-1,5},
+      {lo, hi}, {lo, hi, lo, hi}, {lo, -1, 0, hi},
       {lo, hi, lo+1, hi-1, 0, -1, 1},
       {lo, lo+2, lo+1, lo+2}, {hi, hi-2, hi-1, hi-2}};
   const std::vector<long long> xs = {lo,lo+1,lo+2,-9,-8,-3,-1,0,1,3,5,8,9,hi-2,hi-1,hi};
-  check_access(WaveletMatrix(), {});
-  check_range(WaveletMatrix(), {}, 0, 0, xs, true);
+  check_access(WM(), {});
+  check_range(WM(), {}, 0, 0, xs, true);
   for (const auto& a : cases) {
-    const WaveletMatrix wm(a);
+    const WM wm(a);
     check_access(wm, a);
     for (long long l = 0; l <= wm.size(); ++l)
       for (long long r = l; r <= wm.size(); ++r)
@@ -70,11 +75,12 @@ void test_small() {
   std::cerr << "small and full signed-range tests passed!\n";
 }
 
+template <class WM>
 void test_word_boundaries() {
   for (long long n : {63LL,64LL,65LL,127LL,128LL,129LL,192LL}) {
     std::vector<long long> a(n);
     for (long long i = 0; i < n; ++i) a[i] = (i * 31) % 79 - 40;
-    const WaveletMatrix wm(a);
+    const WM wm(a);
     check_access(wm, a);
     const std::vector<long long> xs = {lo,-41,-40,-1,0,1,39,40,hi};
     for (long long l : {0LL,1LL,63LL,64LL,65LL,127LL,128LL,n}) {
@@ -88,6 +94,7 @@ void test_word_boundaries() {
   std::cerr << "word-boundary tests passed!\n";
 }
 
+template <class WM>
 void test_random() {
   std::mt19937_64 rng(489);
   for (long long t = 0; t < 120; ++t) {
@@ -102,7 +109,7 @@ void test_random() {
         default: x = -1; break;
       }
     }
-    const WaveletMatrix wm(a);
+    const WM wm(a);
     check_access(wm, a);
     // Queries against the entire range, including both extremes and actual values.
     for (long long q = 0; q < 25; ++q) {
@@ -119,8 +126,11 @@ void test_random() {
 }  // namespace
 
 int main() {
-  test_small();
-  test_word_boundaries();
-  test_random();
-  std::cerr << "WaveletMatrix all tests passed!\n";
+  test_small<WaveletMatrix>();
+  test_word_boundaries<WaveletMatrix>();
+  test_random<WaveletMatrix>();
+  test_small<CompressedWaveletMatrix>();
+  test_word_boundaries<CompressedWaveletMatrix>();
+  test_random<CompressedWaveletMatrix>();
+  std::cerr << "WaveletMatrix / CompressedWaveletMatrix all tests passed!\n";
 }
