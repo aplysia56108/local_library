@@ -47,13 +47,40 @@ B は 0〜64（空列または全要素同値なら 0）。座標圧縮ではな
 整数の値域の端でも less_equal / greater は安全に動作する。
 freq は右端の値を含まないため、LLONG_MAX を含む上側範囲には greater_equal などを用いる。
 
+## 座標圧縮版 (CompressedWaveletMatrix)
+
+```cpp
+#include "data-structure/compressed-wavelet-matrix.hpp"
+
+const CompressedWaveletMatrix wm({100, -50, 1000000000000000000LL, 100, 500});
+wm.kth(0, 5, 1);        // 100
+wm.less(0, 5, 300);     // 3（300 は元の数列になくてもよい）
+wm.count(0, 5, 300);    // 0
+wm[2];                  // 1000000000000000000
+```
+
+公開 API は通常版と同一で、入力・返り値には圧縮前の値を使う。
+内部では昇順の重複なし対応表を構築し、各値の順位を WaveletMatrix に格納する。
+異なる値の個数 K に対して B = ceil(log2(K))（K <= 1 なら 0）階層だけ必要になる。
+値域が広い場合や重複の多い列に有利。
+
+- 構築: O(N log(N+2)) 時間、O(N) ワードの一時メモリ
+- 保持メモリ: O(K + (N/64+1)B+1) ワード（対応表を含む）
+- クエリ: O(log(K+2)) 時間、size/empty は O(1)
+- 値のしきい値検索では lower_bound/upper_bound で圧縮位置を得る。
+  未登録の値・値域外・LLONG_MIN/LLONG_MAX も使用でき、x+1 は計算しない。
+
+kth / access は対応表による O(1) の復元だけでよいが、頻度検索には二分探索が加わる。
+元の値域が小さい場合、通常版の方が構築・頻度検索・メモリで有利な場合がある。
+
 ## 検証とベンチマーク
 
 - `test/wavelet-matrix-test.cpp`: 空列、全要素同値、負数、重複、64bit 境界、
   64要素単位のワード境界、固定seedの参照比較、int マクロおよび const クエリ。
+  両実装に同じテストを適用する。
 - `verify/wavelet-matrix/`: Library Checker の Range Kth Smallest、
-  Static Range Frequency、および ABC489 E (Two Santas) の提出用コード。
+  Static Range Frequency（通常版・圧縮版）、および ABC489 E (Two Santas) の提出用コード。
 - `benchmark/wavelet-matrix/`: 10万要素・10万クエリ、
-  狭い値域と64bit全域の構築・access・kth・freq の計8ケース。
+  狭い値域と64bit全域の構築・access・kth・freq の計16ケース（各実装8ケース）。
 
 元実装: [eez CP Library](https://28q.github.io/eezCPLibrary/ds/)。

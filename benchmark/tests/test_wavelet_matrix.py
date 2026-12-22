@@ -13,13 +13,19 @@ class WaveletMatrixBenchmarkTest(unittest.TestCase):
     def test_discovery_and_names(self):
         cases = benchmark.choose_cases("wavelet-matrix")
         expected = {
-            f"wavelet-matrix/{op}_{width}"
+            f"wavelet-matrix/{prefix}{op}_{width}"
+            for prefix in ("", "compressed/")
             for op in ("build", "access", "kth", "freq")
             for width in ("narrow", "wide")
         }
         self.assertEqual(
             {benchmark.case_name_flags(source, None)[0] for source in cases},
             expected,
+        )
+        self.assertEqual(
+            {benchmark.case_name_flags(source, None)[0]
+             for source in benchmark.choose_cases("wavelet-matrix/compressed")},
+            {case for case in expected if "/compressed/" in case},
         )
         for source in cases:
             self.assertEqual(benchmark.case_caps(source, [8, 16, 32, 64]), [None])
@@ -30,7 +36,7 @@ class WaveletMatrixBenchmarkTest(unittest.TestCase):
     def test_comment_record_merge(self):
         current = {"schema": 1, "records": {}}
         candidate = {"schema": 1, "records": {}}
-        case = "wavelet-matrix/kth_wide"
+        case = "wavelet-matrix/compressed/kth_wide"
         fingerprint = {
             "cpu": "test", "compiler": "g++", "flags": benchmark.FLAGS,
             "fixture_sha256": "0" * 64,

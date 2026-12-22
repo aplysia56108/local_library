@@ -14,7 +14,7 @@ struct Query {
   long long l, r, x, y;
 };
 
-template <Operation op>
+template <Operation op, class WM = WaveletMatrix>
 signed benchmark() {
   using Clock = std::chrono::steady_clock;
   std::ios::sync_with_stdio(false);
@@ -28,7 +28,7 @@ signed benchmark() {
 
   if constexpr (op == Operation::build) {
     const auto begin = Clock::now();
-    const WaveletMatrix wm(a);
+    const WM wm(a);
     const auto end = Clock::now();
     std::cerr << "BENCHMARK_NS="
               << std::chrono::duration_cast<std::chrono::nanoseconds>(end - begin).count()
@@ -45,7 +45,7 @@ signed benchmark() {
         if (!(std::cin >> query.l >> query.r >> query.x >> query.y)) return 1;
       }
     }
-    const WaveletMatrix wm(a);
+    const WM wm(a);
     std::vector<long long> answers(q);
     const auto begin = Clock::now();
     for (long long i = 0; i < q; ++i) {

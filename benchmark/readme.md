@@ -191,7 +191,7 @@ A/B比較はこの定義をmainにマージ後、targetをgraphにして旧・�
 
 ## Wavelet Matrix
 
-`--target wavelet-matrix` で計8ケースを実行する。ノード容量に依存しないため、
+`--target wavelet-matrix` で通常版・座標圧縮版の計16ケースを実行する。ノード容量に依存しないため、
 `--caps` に関係なく各ケースを1種類だけ測定する。
 
 | ケース | 計測区間 | 入力 |
@@ -203,6 +203,8 @@ A/B比較はこの定義をmainにマージ後、targetをgraphにして旧・�
 
 - narrow: -100,000〜100,000 の一様な整数（18bit）、wide: long long の全域（64bit）。
   両端の値も配列へ明示的に配置し、階層数を固定する。
+- `compressed/` 以下は座標圧縮版。同じ生成器を使い、対応する8ケースの入力・期待出力は通常版と同一。
+  構築ケースは座標圧縮（ソート、重複除去、順位変換）も含めて計測。
 - 固定seedのフィクスチャを実行時生成。kth/freq の期待値は独立した値域座標圧縮＋永続セグメント木、
   build/access は元の配列から生成する。毎回すべての出力をバイト単位で照合する。
 - build は構築時間だけを記録し、構築後に全要素をアクセスして検証する。
@@ -214,4 +216,6 @@ A/B比較はこの定義をmainにマージ後、targetをgraphにして旧・�
 ```bash
 python3 benchmark/run.py --target wavelet-matrix --runs 5
 python3 benchmark/run.py --target wavelet-matrix/freq_narrow --runs 5
+python3 benchmark/run.py --target wavelet-matrix/compressed --runs 5
+python3 benchmark/run.py --target wavelet-matrix/compressed/freq_narrow --runs 5
 ```

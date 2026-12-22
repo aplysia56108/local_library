@@ -32,6 +32,15 @@ on:
           - wavelet-matrix/kth_wide
           - wavelet-matrix/freq_narrow
           - wavelet-matrix/freq_wide
+          - wavelet-matrix/compressed
+          - wavelet-matrix/compressed/build_narrow
+          - wavelet-matrix/compressed/build_wide
+          - wavelet-matrix/compressed/access_narrow
+          - wavelet-matrix/compressed/access_wide
+          - wavelet-matrix/compressed/kth_narrow
+          - wavelet-matrix/compressed/kth_wide
+          - wavelet-matrix/compressed/freq_narrow
+          - wavelet-matrix/compressed/freq_wide
           - btree/set
           - btree/vector
           - btree/segtree
