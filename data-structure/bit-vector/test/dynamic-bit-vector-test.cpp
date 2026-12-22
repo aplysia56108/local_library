@@ -294,6 +294,51 @@ void random_tests() {
   std::cerr << "random tests passed!\n";
 }
 
+// すべての root の子数と、複数階層における子の境界を検査する。
+void child_search_tests() {
+  constexpr long long block = 3072;
+  for (long long blocks = 2; blocks <= 33; ++blocks) {
+    Bits a(blocks * block);
+    for (long long pattern : {0LL, 1LL}) {
+      // 全0/全1のLeafを連続させ、select用のprefixの同値を作る。
+      for (long long i = 0; i < static_cast<long long>(a.size()); ++i)
+        a[i] = ((i / block) % 3 == 0) ^ pattern;
+      DynamicBitVector b(a);
+      std::vector<long long> pref(a.size() + 1), positions[2];
+      for (long long i = 0; i < static_cast<long long>(a.size()); ++i) {
+        pref[i+1] = pref[i] + a[i];
+        positions[a[i]].push_back(i);
+      }
+      const long long n = a.size();
+      for (long long j = 0; j <= blocks; ++j) {
+        for (long long d : {-1LL, 0LL, 1LL}) {
+          const long long p = j * block + d;
+          if (p < 0 || p > n) continue;
+          assert(b.rank1(p) == pref[p]);
+          const long long r = std::min(n, p + block);
+          assert((b.rank1_pair(p,r) == std::pair{pref[p],pref[r]}));
+          if (p < n) assert((b.access_rank(p) == Rank{static_cast<bool>(a[p]),pref[p]}));
+          for (long long bit : {0LL, 1LL}) {
+            const long long k = bit ? pref[p] : p - pref[p];
+            for (long long t : {k-1,k,k+1}) {
+              if (t < 0) continue;
+              const long long expected = t < static_cast<long long>(positions[bit].size())
+                  ? positions[bit][t] : n;
+              assert(b.select(t,bit) == expected);
+            }
+          }
+          // 境界および末尾への挿入後も探索先が正しいこと。
+          assert(b.insert_rank(p,true) == pref[p]);
+          assert((b.access_rank(p) == Rank{true,pref[p]}));
+          assert((b.erase_rank(p) == Rank{true,pref[p]}));
+          assert(b.rank1(p) == pref[p]);
+        }
+      }
+    }
+  }
+  std::cerr << "child search tests passed!\n";
+}
+
 void rebalance_tests() {
   // 兄弟の合計が4096を超える削除で、非word境界の再分配を生じさせる。
   Bits a(6144);
@@ -335,6 +380,7 @@ signed main() {
   packed_build_tests();
   move_rank_tests();
   random_tests();
+  child_search_tests();
   rebalance_tests();
   std::cerr << "All DynamicBitVector tests passed!\n";
 }
