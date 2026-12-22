@@ -208,6 +208,46 @@ void random_test(WM w, Values a, RandomValue random_value, unsigned long long se
   std::cerr << "random update tests passed!\n";
 }
 
+void packed_build_tests() {
+  std::mt19937_64 rng(20261222);
+  DynamicWaveletMatrix w;
+  const Values universe{lo64,-10000,-1,0,1,10000,hi64};
+  CompressedDynamicWaveletMatrix c({},universe);
+  for (long long n : {0LL,1LL,63LL,64LL,65LL,127LL,128LL,129LL,
+                       3071LL,3072LL,3073LL,4097LL,6143LL,6144LL,6145LL,257LL,0LL}) {
+    Values a(n), small(n);
+    for (long long i = 0; i < n; ++i) {
+      a[i] = std::bit_cast<long long>(rng());
+      small[i] = universe[rng() % universe.size()];
+    }
+    if (n >= 2) {
+      a.front() = lo64;
+      a.back() = hi64;
+    }
+    w.assign(a);
+    c.assign(small);
+    check_values(w,a);
+    check_values(c,small);
+    if (n == 0) continue;
+    check_range(w,a,0,n,-10000,10000,n/2);
+    check_range(c,small,0,n,-1,1,n/2);
+    const long long p = n / 2;
+    w.insert(p,hi64);
+    a.insert(a.begin()+p,hi64);
+    c.insert(p,lo64);
+    small.insert(small.begin()+p,lo64);
+    check_values(w,a);
+    check_values(c,small);
+    assert(w.erase(p) == hi64);
+    assert(c.erase(p) == lo64);
+    a.erase(a.begin()+p);
+    small.erase(small.begin()+p);
+    check_values(w,a);
+    check_values(c,small);
+  }
+  std::cerr << "packed build tests passed!\n";
+}
+
 void large_layer_tests() {
   std::mt19937_64 rng(999);
   Values a(70000);
@@ -244,6 +284,7 @@ void large_layer_tests() {
 
 signed main() {
   domain_tests();
+  packed_build_tests();
   exhaustive_updates();
   auto full = [](auto& rng) { return std::bit_cast<long long>(rng()); };
   auto narrow = [](auto& rng) { return static_cast<long long>(rng()%21)-10; };
