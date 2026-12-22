@@ -38,12 +38,18 @@ b.set(0, false);
 | `insert_rank(pos,bit)` | 挿入前の rank1(pos) | O(log(N+1)) 償却 |
 | `erase_rank(pos)` | {削除したビット, 削除前の rank1(pos)} | O(log(N+1)) 償却 |
 | `set_rank(pos,bit)` | {更新前のビット, 更新前の rank1(pos)} | O(log(N+1)) |
+| `move_rank(from,to,bit)` | {削除bit, 削除前 rank1(from), 挿入直前 rank1(to)} | O(log(N+1)) 償却 |
 | `insert(pos,bit), erase(pos), set(pos,bit)` | 更新（erase / set は変更前のビットを返す） | O(log(N+1)) 償却 |
 | `push_back(bit), pop_back()` | 末尾の挿入・削除（pop_back は削除したビットを返す） | O(log(N+1)) 償却 |
 | `clear()` | 空にする。確保した Pool 容量は維持 | |
 
 `assign_packed` の各 word は LSB-first（i 番目のビットは word i/64 の i%64 番目）。
 要素数は ceil(n/64) に厳密に一致させ、最終 word の未使用ビットは無視する。
+
+`move_rank(from,to,bit)` は `erase_rank(from)` の後に `insert_rank(to,bit)` を行うのと同じ。
+**to は削除後の位置**（0 <= from,to < 元の size()、末尾挿入可）。サイズは変化しない。
+同一Leafでは移動範囲のみシフトし、異なるLeafでは2経路の共通Internalで累積和の更新を融合する。
+分割・結合・再分配が必要な場合は通常の削除・挿入に戻る。
 
 rank を同時に取得する API は、Dynamic Wavelet Matrix での次の階層の位置決定に使う。
 全ての融合 API の rank は **ビットの値によらず1の prefix 個数**。
@@ -84,3 +90,4 @@ select の比較は1の位置のみ（B+tree の max_right を利用）。
 初期構築・入力・出力は計測外。ただし build ケースは構築のみ計測する。
 `bit-vector/build_packed` はパック済みの入力からの構築時間を測定する（入力のパック自体は計測外）。
 混合操作は1の割合50%、1%、99%を比較する。Peak RSS は入力・出力バッファも含む。
+`bit-vector/move_rank` は10万要素・10万操作で、ランダムな両端と移動距離±256の局所操作を比較する。
