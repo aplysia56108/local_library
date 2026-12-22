@@ -2,7 +2,7 @@
 #include <iostream>
 #include <vector>
 
-#include "data-structure/compressed-wavelet-matrix.hpp"
+#include "data-structure/wavelet-matrix/compressed-wavelet-matrix.hpp"
 
 int main() {
   std::ios::sync_with_stdio(false);

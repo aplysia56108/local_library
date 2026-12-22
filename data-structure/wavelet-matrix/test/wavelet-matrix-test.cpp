@@ -8,8 +8,8 @@
 #include <vector>
 
 #define int long long
-#include "data-structure/wavelet-matrix.hpp"
-#include "data-structure/compressed-wavelet-matrix.hpp"
+#include "data-structure/wavelet-matrix/wavelet-matrix.hpp"
+#include "data-structure/wavelet-matrix/compressed-wavelet-matrix.hpp"
 #undef int
 
 namespace {

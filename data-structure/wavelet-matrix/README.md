@@ -4,7 +4,7 @@
 値は `LLONG_MIN` から `LLONG_MAX` まで対応し、負数・重複・空配列も使用できる。
 
 ```cpp
-#include "data-structure/wavelet-matrix.hpp"
+#include "data-structure/wavelet-matrix/wavelet-matrix.hpp"
 
 const WaveletMatrix wm({3, -1, 4, -1, 5});
 wm.kth(0, 5, 1);           // -1
@@ -50,7 +50,7 @@ freq は右端の値を含まないため、LLONG_MAX を含む上側範囲に�
 ## 座標圧縮版 (CompressedWaveletMatrix)
 
 ```cpp
-#include "data-structure/compressed-wavelet-matrix.hpp"
+#include "data-structure/wavelet-matrix/compressed-wavelet-matrix.hpp"
 
 const CompressedWaveletMatrix wm({100, -50, 1000000000000000000LL, 100, 500});
 wm.kth(0, 5, 1);        // 100
@@ -78,7 +78,7 @@ kth / access は対応表による O(1) の復元だけでよいが、頻度検�
 - `test/wavelet-matrix-test.cpp`: 空列、全要素同値、負数、重複、64bit 境界、
   64要素単位のワード境界、固定seedの参照比較、int マクロおよび const クエリ。
   両実装に同じテストを適用する。
-- `verify/wavelet-matrix/`: Library Checker の Range Kth Smallest、
+- `verify/`: Library Checker の Range Kth Smallest、
   Static Range Frequency（通常版・圧縮版）、および ABC489 E (Two Santas) の提出用コード。
 - `benchmark/wavelet-matrix/`: 10万要素・10万クエリ、
   狭い値域と64bit全域の構築・access・kth・freq の計16ケース（各実装8ケース）。

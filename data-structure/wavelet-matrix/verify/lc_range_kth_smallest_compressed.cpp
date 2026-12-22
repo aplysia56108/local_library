@@ -2,7 +2,7 @@
 #include <iostream>
 #include <vector>
 
-#include "data-structure/wavelet-matrix.hpp"
+#include "data-structure/wavelet-matrix/compressed-wavelet-matrix.hpp"
 
 int main() {
   std::ios::sync_with_stdio(false);
@@ -11,7 +11,7 @@ int main() {
   std::cin >> n >> q;
   std::vector<long long> a(n);
   for (auto& x : a) std::cin >> x;
-  const WaveletMatrix wm(a);
+  const CompressedWaveletMatrix wm(a);
   while (q--) {
     long long l, r, k;
     std::cin >> l >> r >> k;

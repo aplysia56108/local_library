@@ -1,4 +1,4 @@
-#include "data-structure/compressed-wavelet-matrix.hpp"
+#include "data-structure/wavelet-matrix/compressed-wavelet-matrix.hpp"
 #include "../../benchmark_common.hpp"
 
 int main() {

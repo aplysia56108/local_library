@@ -4,7 +4,7 @@
 #include <utility>
 #include <vector>
 
-#include "data-structure/wavelet-matrix.hpp"
+#include "data-structure/wavelet-matrix/wavelet-matrix.hpp"
 
 int main() {
   std::ios::sync_with_stdio(false);

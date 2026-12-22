@@ -4,7 +4,7 @@
 
 - [最短経路（Dijkstra・BFS・0-1 BFSの自動選択）](graph/README.md)
 
-- [Wavelet Matrix](data-structure/wavelet-matrix.md)
+- [Wavelet Matrix](data-structure/wavelet-matrix/README.md)
 
 ## License
 

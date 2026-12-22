@@ -4,7 +4,7 @@
 #include <cassert>
 #include <vector>
 
-#include "data-structure/wavelet-matrix.hpp"
+#include "data-structure/wavelet-matrix/wavelet-matrix.hpp"
 
 /**
  * @brief 値を座標圧縮して構築する Wavelet Matrix

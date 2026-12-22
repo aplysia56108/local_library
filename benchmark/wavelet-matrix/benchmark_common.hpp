@@ -4,7 +4,7 @@
 #include <iostream>
 #include <vector>
 
-#include "data-structure/wavelet-matrix.hpp"
+#include "data-structure/wavelet-matrix/wavelet-matrix.hpp"
 
 namespace wavelet_bench {
 
