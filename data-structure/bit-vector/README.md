@@ -28,6 +28,7 @@ b.set(0, false);
 | --- | --- | --- |
 | `DynamicBitVector()` | 空のビット列 | O(1) |
 | `DynamicBitVector(a), assign(a)` | vector の0/1から構築 | O(N) |
+| `assign_packed(packed,n)` | uint64_t の配列にパック済みの n ビットから構築 | O(1+ceil(N/64)) |
 | `size(), empty(), count0(), count1()` | サイズ、全体の0/1の個数 | O(1) |
 | `operator[](pos)` | ビット | O(log(N+1)) |
 | `rank1(pos), rank0(pos), rank(pos, bit)` | prefix 内の指定ビット数 | O(log(N+1)) |
@@ -41,6 +42,9 @@ b.set(0, false);
 | `push_back(bit), pop_back()` | 末尾の挿入・削除（pop_back は削除したビットを返す） | O(log(N+1)) 償却 |
 | `clear()` | 空にする。確保した Pool 容量は維持 | |
 
+`assign_packed` の各 word は LSB-first（i 番目のビットは word i/64 の i%64 番目）。
+要素数は ceil(n/64) に厳密に一致させ、最終 word の未使用ビットは無視する。
+
 rank を同時に取得する API は、Dynamic Wavelet Matrix での次の階層の位置決定に使う。
 全ての融合 API の rank は **ビットの値によらず1の prefix 個数**。
 0 の rank が必要なら pos - rank1(pos) で求める。
@@ -51,6 +55,7 @@ rank を同時に取得する API は、Dynamic Wavelet Matrix での次の階�
 - Internal: 最大16分岐。子IDと長さ・1の個数の64bit累積和を持つ。
 - Leaf と Internal は別々の連続 Pool。32bit ID で参照し、解放 ID を再利用する。
 - 初期構築では Leaf を約75%の充填率で均等分割し、Internal を底から作る。
+  packed 入力の場合も同じ分割を使い、word 境界に揃わない Leaf は隣接 word をシフトして構築する。
 - Leaf が満杯になれば分割し、削除で1024bit未満になれば兄弟と結合または再分配する。
 - Internal も8子未満で結合または再分配する（rootを除く）。rootが1子なら縮退する。
 - `rank1_pair` は共通の下降経路を共有。access / insert / erase / set と rank の融合操作も
@@ -77,4 +82,5 @@ python3 benchmark/run.py --target bit-vector/mixed --runs 5
 B+tree は Cap8 固定で、融合操作の rank は公開 prod と更新を組み合わせて実現する。
 select の比較は1の位置のみ（B+tree の max_right を利用）。
 初期構築・入力・出力は計測外。ただし build ケースは構築のみ計測する。
+`bit-vector/build_packed` はパック済みの入力からの構築時間を測定する（入力のパック自体は計測外）。
 混合操作は1の割合50%、1%、99%を比較する。Peak RSS は入力・出力バッファも含む。
