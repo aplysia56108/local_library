@@ -303,8 +303,8 @@ class DynamicWaveletMatrix {
   /**
    * @brief pos の要素を x に更新し、更新前の値を返す。
    * @details 各層で旧位置と新位置を追跡する。同じ位置なら set_rank、
-   * 異なる位置なら erase_rank → insert_rank を使用し、共通経路を
-   * 不要に削除・挿入しない。新位置は削除後の列への挿入位置となる。
+   * 異なる位置なら move_rank で削除と挿入の探索・更新を融合する。
+   * 新位置は削除後の列への挿入位置となる。
    *
    * ### 計算量
    * O(1+B log(N+2)) 償却。旧値の取得も更新と融合して行う。
@@ -325,12 +325,10 @@ class DynamicWaveletMatrix {
         old_pos = mapped(old_pos, old_bit, rank, old_mid);
         new_pos = mapped(new_pos, bit, rank, d.count0());
       } else {
-        const auto [old_bit, old_rank] = d.erase_rank(old_pos);
+        const auto [old_bit, old_rank, new_rank] = d.move_rank(old_pos,new_pos,bit);
         if (old_bit) old |= U{1} << b;
         old_pos = mapped(old_pos, old_bit, old_rank, old_mid);
-        const auto mid = d.count0();
-        const auto new_rank = d.insert_rank(new_pos, bit);
-        new_pos = mapped(new_pos, bit, new_rank, mid);
+        new_pos = mapped(new_pos, bit, new_rank, old_mid - !old_bit);
       }
     }
     return decode(old);
