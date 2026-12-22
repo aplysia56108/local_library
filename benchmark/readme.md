@@ -89,6 +89,21 @@ Setでは `split / merge` と `erase(first,last)` を公開していないため
 - Setの新しいキーは一意に生成。正解は `std::set`、他3種類は `std::vector` と独立したモノイド・作用の逐次計算で生成。**検索結果と全要素の最終状態**をバイト単位で照合する。
 - フィクスチャは実行時生成し、4Cap間で同一の入力を共有。`generator.cpp` / `benchmark.cpp` は薄いラッパーで、共通実装は `mixed_generator.hpp` / `mixed_benchmark.hpp` に置く。
 
+## DynamicBitVector の比較
+
+`--target bit-vector` でビット圧縮 B+tree と既存の `Bplustree_Segtree<SumMonoid, 8>` を比較する。
+build、rank、rank_pair、access_rank、select（1のみ）、insert、erase、set と、1の割合50% / 1% / 99%の混合操作の計11ワークロード×2実装=22ケース。
+通常は初期10万ビット・10万操作（eraseのみ初期20万ビット）、buildは10万ビットの初期構築のみを計測。
+融合操作は既存 B+tree の prod と対応する公開操作を組み合わせる。Cap8固定のため --caps は影響しない。
+独立した vector を使い期待値を生成し、全クエリの結果・最終状態を毎回照合する。
+
+```bash
+python3 benchmark/run.py --target bit-vector/mixed --runs 5
+python3 benchmark/run.py --target bit-vector --runs 5
+```
+
+詳細は [DynamicBitVector](../data-structure/bit-vector/README.md)。通常の Performance benchmarks で2実装を同一ランナー上で計測できる。
+
 ## 実行方法
 
 ```bash

@@ -18,6 +18,18 @@ on:
         type: choice
         options:
           - all
+          - bit-vector
+          - bit-vector/access_rank
+          - bit-vector/build
+          - bit-vector/erase
+          - bit-vector/insert
+          - bit-vector/mixed
+          - bit-vector/mixed_dense
+          - bit-vector/mixed_sparse
+          - bit-vector/rank
+          - bit-vector/rank_pair
+          - bit-vector/select
+          - bit-vector/set
           - graph
           - graph/grid_bfs
           - graph/grid_01_bfs
