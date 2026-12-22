@@ -74,6 +74,25 @@ class DynamicBitVector {
       return result + std::popcount(words[w] & mask(pos % 64));
     }
 
+    // 同じgroupにある場合のみ、完全なwordのpopcountを共有する。
+    std::pair<long long,long long> rank1_pair(long long l, long long r) const {
+      assert(0 <= l && l < r && r < length);
+      constexpr long long group_bits = 64 * group_words;
+      if (l/group_bits != r/group_bits) return {rank1(l),rank1(r)};
+      if (ones == 0) return {0,0};
+      if (ones == length) return {l,r};
+      const long long wl = l/64, wr = r/64;
+      const long long g = l/group_bits;
+      long long a = pref[g];
+      for (long long j = g*group_words; j < wl; ++j)
+        a += std::popcount(words[j]);
+      long long b = a;
+      for (long long j = wl; j < wr; ++j)
+        b += std::popcount(words[j]);
+      return {a + std::popcount(words[wl] & mask(l%64)),
+              b + std::popcount(words[wr] & mask(r%64))};
+    }
+
     void insert(long long pos, bool value) {
       assert(length < leaf_capacity);
       const long long start = pos / 64;
@@ -612,7 +631,10 @@ class DynamicBitVector {
     long long before = 0;
     while (!is_leaf(id)) {
       const auto& n = nodes[id];
-      const long long i = child_at(n, l), j = child_at(n, r);
+      const long long i = child_at(n, l);
+      // l < r < size_of(id) なので、右端は左端の子以降に存在する。
+      long long j = i;
+      while (n.sizes[j+1] <= r) ++j;
       if (i != j)
         return {before + n.ones[i] + rank_in(n.child[i], l - n.sizes[i]),
                 before + n.ones[j] + rank_in(n.child[j], r - n.sizes[j])};
@@ -621,7 +643,8 @@ class DynamicBitVector {
       r -= n.sizes[i];
       id = n.child[i];
     }
-    return {before + leaf(id).rank1(l), before + leaf(id).rank1(r)};
+    const auto [a,b] = leaf(id).rank1_pair(l,r);
+    return {before + a,before + b};
   }
 
   /** @brief {pos 番目のビット, [0,pos) の1の個数}。 */
