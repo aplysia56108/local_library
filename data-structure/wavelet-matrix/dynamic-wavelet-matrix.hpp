@@ -122,15 +122,35 @@ class DynamicWaveletMatrix {
     if (B == 0) return;
     ensure_levels();
     std::vector<U> v(N), tmp(N);
-    std::vector<bool> bits(N);
+    std::vector<U> packed(1 + (N - 1) / 64);
     for (long long i = 0; i < N; ++i) v[i] = encode(a[i]);
     for (long long b = B; b-- > 0;) {
-      for (long long i = 0; i < N; ++i) bits[i] = (v[i] >> b) & U{1};
+      // vector<bool> の proxy を経由せず、64bit 単位で直接詰める。
+      const U bit_mask = U{1} << b;
+      long long i = 0;
+      for (; i + 64 <= N; i += 64) {
+        U word = 0;
+        for (long long j = 0; j < 64; ++j)
+          word |= U((v[i + j] & bit_mask) != 0) << j;
+        packed[i / 64] = word;
+      }
+      if (i < N) {
+        U word = 0;
+        for (long long j = 0; j < N - i; ++j)
+          word |= U((v[i + j] & bit_mask) != 0) << j;
+        packed[i / 64] = word;
+      }
       auto& d = levels[b];
-      d.assign(bits);
+      d.assign_packed(packed, N);
       if (b == 0) break;
-      long long pos[2] = {0, d.count0()};
-      for (U x : v) tmp[pos[(x >> b) & U{1}]++] = x;
+      // 0/1 の書き込み位置を個別に保持し、間接的な pos[bit] の更新を避ける。
+      long long p0 = 0, p1 = d.count0();
+      for (U x : v) {
+        const bool bit = (x & bit_mask) != 0;
+        tmp[bit ? p1 : p0] = x;
+        p0 += !bit;
+        p1 += bit;
+      }
       v.swap(tmp);
     }
   }
