@@ -18,6 +18,9 @@ on:
           - bit-vector/mixed
           - bit-vector/mixed_dense
           - bit-vector/mixed_sparse
+          - bit-vector/move_rank
+          - bit-vector/move_rank/local
+          - bit-vector/move_rank/random
           - bit-vector/rank
           - bit-vector/rank_pair
           - bit-vector/select
