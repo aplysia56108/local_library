@@ -8,7 +8,7 @@
 ## データ構造と所有権
 
 - **1要素1Leaf**：Leaf は実要素1個を持ち、内部ノード（Internal）が子ID・部分木サイズ・必要な集約情報を保持します。旧 Vector の複数要素 Leaf は使用しません。
-- **Pool**：同じ Traits を使う木は `NodePools<Traits>` の Leaf / Internal Pool を共有します。両者の ID 空間は別です。`id_type` は `std::uint32_t`、`position` / `level` は `std::uint8_t`。基本 Traits の NodeCapacity は 3～255 を想定します。
+- **Pool**：同じ Traits を使う木は `NodePools<Traits>` の Leaf / Internal Pool を共有します。両者の ID 空間は別です。`id_type` は `std::uint32_t`、`position` / `level` は `std::uint8_t`。基本 Traits の NodeCapacity は 4～255 です。容量3では末尾への連続挿入で内部ノードの分割が各階層へ連鎖するため、サポートしません。
 - **所有者**：各 Base は `root_` が指すノード木を所有し、さらに **木ごとに固有な2個の番兵 Leaf ID**（`bbegin_` / `end_`）を保持します。`size()` は番兵2個を除いた実要素数です。
 - **固定番兵**：`bbegin()` は先頭要素の直前、`end()` は末尾の直後。`swap`、`reverse`、`split`、`merge` でも各オブジェクトの番兵 ID は変わりません。内部では番兵の **位置** を交換して整合させます。
 - **安定 ID**：実要素の Leaf ID は木の構造変更で移動せず、iterator はその ID を保持します。`split` / `merge` / `swap` で要素が別の木へ移った場合も、その要素を指す iterator は同じ ID を追跡します。

@@ -145,11 +145,19 @@ def update_best_record(baseline, case, fingerprint_data, measured_ns,
     return fingerprint, best, best_rss
 
 
+def case_caps(source, caps):
+    return caps if source.parent.relative_to(BENCHMARKS).parts[0] == "btree" else [None]
+
+
+def case_name_flags(source, cap):
+    case = source.parent.relative_to(BENCHMARKS).as_posix()
+    return (case, list(FLAGS)) if cap is None else (case + f"/cap{cap}", [*FLAGS, f"-DNODE_CAP={cap}"])
+
+
 def run_case(source, cap, runs, baseline, metadata, fixture_cache):
-    case = source.parent.relative_to(BENCHMARKS).as_posix() + f"/cap{cap}"
+    case, flags = case_name_flags(source, cap)
     input_bytes, expected = load_fixtures(source, fixture_cache)
     fixture_sha = hashlib.sha256(input_bytes + b"\0" + expected).hexdigest()
-    flags = [*FLAGS, f"-DNODE_CAP={cap}"]
     fingerprint_data = {
         **metadata,
         "flags": flags,
@@ -271,7 +279,7 @@ def main():
     results = [
         run_case(source, cap, args.runs, baseline, metadata, fixture_cache)
         for source in choose_cases(args.target)
-        for cap in caps
+        for cap in case_caps(source, caps)
     ]
 
     args.updated.parent.mkdir(parents=True, exist_ok=True)

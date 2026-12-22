@@ -56,7 +56,8 @@ class Base {
   using Leaf = typename Traits::Leaf;
   using Access = NodeAccess<Traits>;
   static constexpr size_type NodeCap = Traits::kNodeCapacity;
-  static_assert(NodeCap >= 3);
+  static_assert(4 <= NodeCap && NodeCap <= 255,
+                "B+tree node capacity must be between 4 and 255");
 
   // root_ の木と自身の2個の番兵 Leaf ID を所有する。
   // Pool 自体は同じ Traits の木で共有し、Iterator は所有権を持たない。

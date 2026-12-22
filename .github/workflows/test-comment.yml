@@ -1,0 +1,59 @@
+name: Comment-triggered Linux tests
+run-name: 'Test request #${{ github.event.issue.number }} / comment ${{ github.event.comment.id }}'
+
+on:
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: read
+
+jobs:
+  resolve:
+    if: >-
+      github.event.issue.pull_request == null &&
+      github.event.comment.user.id == github.event.repository.owner.id &&
+      github.event.sender.id == github.event.repository.owner.id &&
+      vars.BENCHMARK_COMMAND_ISSUE != '' &&
+      format('{0}', github.event.issue.number) == vars.BENCHMARK_COMMAND_ISSUE &&
+      startsWith(github.event.comment.body, '/test')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      sha: ${{ steps.resolve.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Validate and resolve test ref
+        id: resolve
+        shell: bash
+        env:
+          COMMENT: ${{ github.event.comment.body }}
+        run: |
+          ref=$(python3 - <<'PY'
+          import os, re
+          lines = os.environ["COMMENT"].splitlines()
+          if len(lines) != 2 or lines[0] != "/test":
+              raise SystemExit("Invalid command format")
+          match = re.fullmatch(r"ref: ([A-Za-z0-9][A-Za-z0-9._/-]{0,199})", lines[1])
+          if not match:
+              raise SystemExit("Invalid ref")
+          print(match.group(1))
+          PY
+          )
+          if [[ "$ref" =~ ^[0-9a-f]{40}$ ]]; then
+            git fetch --no-tags origin "$ref"
+          else
+            git check-ref-format --branch "$ref"
+            git fetch --no-tags origin "refs/heads/$ref"
+          fi
+          sha=$(git rev-parse 'FETCH_HEAD^{commit}')
+          echo "Resolved $ref @ $sha"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+
+  test:
+    needs: resolve
+    uses: ./.github/workflows/linux-tests.yml
+    with:
+      ref: ${{ needs.resolve.outputs.sha }}

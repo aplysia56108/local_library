@@ -25,7 +25,7 @@ struct AggregateNodeCRTP;
  * @tparam M モノイド（value_type、op、e を提供）。
  * @tparam A 作用（action_type、mapping、composition を提供）または NoAction。
  * @tparam R 反転で積が不変なら true。
- * @tparam C Internal の子 ID 配列容量。
+ * @tparam C Internal の子 ID 配列容量（4～255）。
  */
 template <class M, class A, bool R, std::size_t C>
 struct AggregateTraits {
