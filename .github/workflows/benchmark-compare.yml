@@ -23,6 +23,15 @@ on:
           - graph/grid_01_bfs
           - graph/sparse_bfs
           - graph/sparse_dijkstra
+          - wavelet-matrix
+          - wavelet-matrix/build_narrow
+          - wavelet-matrix/build_wide
+          - wavelet-matrix/access_narrow
+          - wavelet-matrix/access_wide
+          - wavelet-matrix/kth_narrow
+          - wavelet-matrix/kth_wide
+          - wavelet-matrix/freq_narrow
+          - wavelet-matrix/freq_wide
           - btree/set
           - btree/vector
           - btree/segtree
