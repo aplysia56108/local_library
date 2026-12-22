@@ -104,6 +104,25 @@ python3 benchmark/run.py --target bit-vector --runs 5
 
 詳細は [DynamicBitVector](../data-structure/bit-vector/README.md)。通常の Performance benchmarks で2実装を同一ランナー上で計測できる。
 
+## DynamicWaveletMatrix の比較
+
+`--target wavelet-matrix/dynamic` で通常版と座標圧縮版を同一フィクスチャで比較する。
+値域は狭い整数値域（-100000〜100000）と符号付き64bit全域の2種類。
+build / query（access・kth・freq・count の混合）/ insert / erase / set / mixed の
+計12ワークロード×2実装=24ケース。初期10万要素・10万操作（erase は初期20万要素、build は構築のみ）。
+圧縮版には初期列と将来挿入・更新される値を universe として渡す。
+混合ケースの比率は insert / erase / set 各20%、クエリ40%。
+区間クエリは短区間中心で、ときどき広いランダム区間も含む。
+独立した vector + nth_element / count_if で各クエリの結果と最終状態を照合する。
+静的版の既存ワークロードとはフィクスチャが異なるため、直接の速度比較には同一入力の定義が必要。
+
+```bash
+python3 benchmark/run.py --target wavelet-matrix/dynamic --runs 5
+python3 benchmark/run.py --target wavelet-matrix/dynamic/mixed_wide --runs 5
+```
+
+詳細は [DynamicWaveletMatrix](../data-structure/wavelet-matrix/dynamic-README.md)。Capの指定は影響しない。
+
 ## 実行方法
 
 ```bash
