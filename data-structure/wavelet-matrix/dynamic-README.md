@@ -103,7 +103,8 @@ kth / count / less は rank1_pair、アクセスは access_rank、
 挿入・削除は insert_rank / erase_rank を用いる。
 
 点更新は単純に全層で erase + insert するのではなく、更新前後の位置を追跡する。
-位置が一致する層では set_rank を、異なる層では erase_rank と insert_rank を使う。
+位置が一致する層では set_rank を、異なる層では move_rank を使う。
+move_rank は削除・挿入の共通Internalでの累積和更新を融合し、同一Leafなら移動範囲だけをシフトする。
 これにより値の共通上位bitをたどる経路や位置が再び一致した層で、余分な下降・再平衡を避ける。
 
 ## 検証・ベンチマーク
