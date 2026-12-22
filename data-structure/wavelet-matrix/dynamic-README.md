@@ -97,6 +97,7 @@ Pool の確保容量は過去の最大ノード数にも依存する。
 座標圧縮版では値変換に O(log(K+2))（順位から値への復元は O(1)）、
 対応表に O(K) ワード、登録表の構築に O(M log(M+2))（M = universe の入力数）を追加する。
 
+構築時は各層のビット列を64bit単位に直接パックし、DynamicBitVector の assign_packed に渡す。
 各層の0の個数は DynamicBitVector の count0() から O(1) で取り出す。
 kth / count / less は rank1_pair、アクセスは access_rank、
 挿入・削除は insert_rank / erase_rank を用いる。
