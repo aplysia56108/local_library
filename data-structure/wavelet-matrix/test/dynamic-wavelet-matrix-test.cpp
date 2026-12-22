@@ -248,6 +248,33 @@ void packed_build_tests() {
   std::cerr << "packed build tests passed!\n";
 }
 
+// AVX2で構築時の一時配列が32bit/64bitに切り替わる境界を検査。
+void construction_width_tests() {
+  std::mt19937_64 rng(20261222);
+  for (long long bits : {31LL,32LL,33LL}) {
+    const long long span = (1LL << bits)-1;
+    for (long long lo : {lo64,-span/2,hi64-span}) {
+      const long long hi = lo + span;
+      DynamicWaveletMatrix w(lo,hi);
+      for (long long n : {1LL,63LL,64LL,65LL,127LL,128LL,129LL,3073LL}) {
+        Values a(n);
+        for (auto& x : a) x = lo + static_cast<long long>(rng() & static_cast<std::uint64_t>(span));
+        a.front() = lo;
+        a.back() = hi;
+        w.assign(a);
+        assert(w.bit_width() == bits);
+        check_values(w,a);
+        check_range(w,a,0,n,lo,hi,n/2);
+        const long long p = n/2;
+        assert(w.set(p,lo) == a[p]);
+        a[p] = lo;
+        check_values(w,a);
+      }
+    }
+  }
+  std::cerr << "construction width tests passed!\n";
+}
+
 void large_layer_tests() {
   std::mt19937_64 rng(999);
   Values a(70000);
@@ -285,6 +312,7 @@ void large_layer_tests() {
 signed main() {
   domain_tests();
   packed_build_tests();
+  construction_width_tests();
   exhaustive_updates();
   auto full = [](auto& rng) { return std::bit_cast<long long>(rng()); };
   auto narrow = [](auto& rng) { return static_cast<long long>(rng()%21)-10; };
