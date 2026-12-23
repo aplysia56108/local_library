@@ -60,7 +60,7 @@ jobs:
           for key in ("base", "dev"):
               if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._/-]{0,199}", params[key]):
                   raise SystemExit("Invalid ref")
-          if not re.fullmatch(r"(btree|graph)/[a-z0-9_]+(?:/[a-z0-9_]+)?", params["target"]) or params["cap"] not in {"all", "8", "16", "32", "64"}:
+          if not re.fullmatch(r"(btree|graph|wavelet-matrix)/[a-z0-9_]+(?:/[a-z0-9_]+)?", params["target"]) or params["cap"] not in {"all", "8", "16", "32", "64"}:
               raise SystemExit("Invalid assembly options")
           with open(os.environ["GITHUB_OUTPUT"], "a") as out:
               for key, value in params.items():

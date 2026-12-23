@@ -1,6 +1,6 @@
 # Performance Benchmarks
 
-B+tree の代表的な処理を固定 seed の入力で実行し、**処理時間と結果の正しさ**を調べる。通常の test / verify とは分離し、GitHub Actions の `Performance benchmarks` から手動でのみ実行する。
+データ構造・アルゴリズムの代表的な処理を固定 seed の入力で実行し、**処理時間と結果の正しさ**を調べる。通常の test / verify とは分離し、GitHub Actions の `Performance benchmarks` から手動でのみ実行する。
 
 ## 構成
 
@@ -88,6 +88,40 @@ Setでは `split / merge` と `erase(first,last)` を公開していないため
 - Insert/eraseの割合は対象別に調整しており、Vector/Segtree/LazySegtreeのサイズはおおむね維持される（range_eraseで緩やかに減少するケースもある）。
 - Setの新しいキーは一意に生成。正解は `std::set`、他3種類は `std::vector` と独立したモノイド・作用の逐次計算で生成。**検索結果と全要素の最終状態**をバイト単位で照合する。
 - フィクスチャは実行時生成し、4Cap間で同一の入力を共有。`generator.cpp` / `benchmark.cpp` は薄いラッパーで、共通実装は `mixed_generator.hpp` / `mixed_benchmark.hpp` に置く。
+
+## DynamicBitVector の比較
+
+`--target bit-vector` でビット圧縮 B+tree と既存の `Bplustree_Segtree<SumMonoid, 8>` を比較する。
+build、rank、rank_pair、access_rank、select（1のみ）、insert、erase、set と、1の割合50% / 1% / 99%の混合操作の計11ワークロード×2実装=22ケース。
+通常は初期10万ビット・10万操作（eraseのみ初期20万ビット）、buildは10万ビットの初期構築のみを計測。
+融合操作は既存 B+tree の prod と対応する公開操作を組み合わせる。Cap8固定のため --caps は影響しない。
+独立した vector を使い期待値を生成し、全クエリの結果・最終状態を毎回照合する。
+
+```bash
+python3 benchmark/run.py --target bit-vector/mixed --runs 5
+python3 benchmark/run.py --target bit-vector --runs 5
+```
+
+詳細は [DynamicBitVector](../data-structure/bit-vector/README.md)。通常の Performance benchmarks で2実装を同一ランナー上で計測できる。
+
+## DynamicWaveletMatrix の比較
+
+`--target wavelet-matrix/dynamic` で通常版と座標圧縮版を同一フィクスチャで比較する。
+値域は狭い整数値域（-100000〜100000）と符号付き64bit全域の2種類。
+build / query（access・kth・freq・count の混合）/ insert / erase / set / mixed の
+計12ワークロード×2実装=24ケース。初期10万要素・10万操作（erase は初期20万要素、build は構築のみ）。
+圧縮版には初期列と将来挿入・更新される値を universe として渡す。
+混合ケースの比率は insert / erase / set 各20%、クエリ40%。
+区間クエリは短区間中心で、ときどき広いランダム区間も含む。
+独立した vector + nth_element / count_if で各クエリの結果と最終状態を照合する。
+静的版の既存ワークロードとはフィクスチャが異なるため、直接の速度比較には同一入力の定義が必要。
+
+```bash
+python3 benchmark/run.py --target wavelet-matrix/dynamic --runs 5
+python3 benchmark/run.py --target wavelet-matrix/dynamic/mixed_wide --runs 5
+```
+
+詳細は [DynamicWaveletMatrix](../data-structure/wavelet-matrix/dynamic-README.md)。Capの指定は影響しない。
 
 ## 実行方法
 
@@ -205,3 +239,34 @@ python3 benchmark/run.py --target graph --runs 5
 ```
 
 A/B比較はこの定義をmainにマージ後、targetをgraphにして旧・新コミットを指定する。
+
+## Wavelet Matrix
+
+`--target wavelet-matrix` で通常版・座標圧縮版の計16ケースを実行する。ノード容量に依存しないため、
+`--caps` に関係なく各ケースを1種類だけ測定する。
+
+| ケース | 計測区間 | 入力 |
+| --- | --- | --- |
+| build_narrow / build_wide | 構築のみ | 100,000要素 |
+| access_narrow / access_wide | ランダムな位置へのアクセス | 100,000クエリ |
+| kth_narrow / kth_wide | ランダム区間の順位検索 | 100,000クエリ |
+| freq_narrow / freq_wide | ランダム区間の値域頻度 | 100,000クエリ |
+
+- narrow: -100,000〜100,000 の一様な整数（18bit）、wide: long long の全域（64bit）。
+  両端の値も配列へ明示的に配置し、階層数を固定する。
+- `compressed/` 以下は座標圧縮版。同じ生成器を使い、対応する8ケースの入力・期待出力は通常版と同一。
+  構築ケースは座標圧縮（ソート、重複除去、順位変換）も含めて計測。
+- 固定seedのフィクスチャを実行時生成。kth/freq の期待値は独立した値域座標圧縮＋永続セグメント木、
+  build/access は元の配列から生成する。毎回すべての出力をバイト単位で照合する。
+- build は構築時間だけを記録し、構築後に全要素をアクセスして検証する。
+  ほかは構築・入力読み込み・クエリ/出力配列の確保・出力を除き、
+  クエリ処理と事前確保した配列への結果格納を計測。
+- Peak RSS は既存の計測と同じくプロセス全体（入力配列・構築時の一時メモリ等を含む）。
+- A/B比較およびコメントによる実行は、この定義をmainへマージしてから選択できる。
+
+```bash
+python3 benchmark/run.py --target wavelet-matrix --runs 5
+python3 benchmark/run.py --target wavelet-matrix/freq_narrow --runs 5
+python3 benchmark/run.py --target wavelet-matrix/compressed --runs 5
+python3 benchmark/run.py --target wavelet-matrix/compressed/freq_narrow --runs 5
+```

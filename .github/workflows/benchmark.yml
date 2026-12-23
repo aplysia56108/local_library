@@ -9,11 +9,58 @@ on:
         type: choice
         options:
           - all
+          - bit-vector
+          - bit-vector/access_rank
+          - bit-vector/build
+          - bit-vector/build_packed
+          - bit-vector/erase
+          - bit-vector/insert
+          - bit-vector/mixed
+          - bit-vector/mixed_dense
+          - bit-vector/mixed_sparse
+          - bit-vector/move_rank
+          - bit-vector/move_rank/local
+          - bit-vector/move_rank/random
+          - bit-vector/rank
+          - bit-vector/rank_pair
+          - bit-vector/select
+          - bit-vector/set
+          - wavelet-matrix/dynamic
+          - wavelet-matrix/dynamic/build_narrow
+          - wavelet-matrix/dynamic/build_wide
+          - wavelet-matrix/dynamic/erase_narrow
+          - wavelet-matrix/dynamic/erase_wide
+          - wavelet-matrix/dynamic/insert_narrow
+          - wavelet-matrix/dynamic/insert_wide
+          - wavelet-matrix/dynamic/mixed_narrow
+          - wavelet-matrix/dynamic/mixed_wide
+          - wavelet-matrix/dynamic/query_narrow
+          - wavelet-matrix/dynamic/query_wide
+          - wavelet-matrix/dynamic/set_narrow
+          - wavelet-matrix/dynamic/set_wide
           - graph
           - graph/grid_bfs
           - graph/grid_01_bfs
           - graph/sparse_bfs
           - graph/sparse_dijkstra
+          - wavelet-matrix
+          - wavelet-matrix/build_narrow
+          - wavelet-matrix/build_wide
+          - wavelet-matrix/access_narrow
+          - wavelet-matrix/access_wide
+          - wavelet-matrix/kth_narrow
+          - wavelet-matrix/kth_wide
+          - wavelet-matrix/freq_narrow
+          - wavelet-matrix/freq_wide
+          - wavelet-matrix/compressed
+          - wavelet-matrix/compressed/build_narrow
+          - wavelet-matrix/compressed/build_wide
+          - wavelet-matrix/compressed/access_narrow
+          - wavelet-matrix/compressed/access_wide
+          - wavelet-matrix/compressed/kth_narrow
+          - wavelet-matrix/compressed/kth_wide
+          - wavelet-matrix/compressed/freq_narrow
+          - wavelet-matrix/compressed/freq_wide
           - btree/set
           - btree/vector
           - btree/segtree
