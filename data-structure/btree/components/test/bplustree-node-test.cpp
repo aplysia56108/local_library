@@ -95,10 +95,47 @@ void minimum_capacity_split_test() {
   std::cerr << "minimum capacity split test passed!\n";
 }
 
+// Upper の分割は子キャッシュ・親 ID・位置も更新する。
+template <bool Reserved>
+void upper_split_test() {
+  // 別 Traits の Pool を使い、非予約版は新規 Upper の確保を伴わせる。
+  using Traits = Bplustree::Traits<long long, Reserved ? 7 : 6>;
+  using Pools = Bplustree::NodePools<Traits>;
+  using Bplustree::NodeType;
+  const auto left_id = Pools::make_upper(1);
+  for (std::size_t i = 0; i < 4; ++i) {
+    const auto child_id = Pools::make_bottom();
+    for (std::size_t j = 0; j <= i; ++j) {
+      const auto leaf_id = Pools::make_leaf(static_cast<long long>(i * 10 + j));
+      Pools::template get<NodeType::Bottom>(child_id).insert(leaf_id, j);
+    }
+    Pools::template get<NodeType::Upper>(left_id).insert(child_id, i);
+  }
+  if constexpr (Reserved) Pools::reserve_for_operation(0, 0, 1);
+  const auto right_id =
+      Pools::template get<NodeType::Upper>(left_id).template split<Reserved>(2);
+  const auto& left = Pools::template get<NodeType::Upper>(left_id);
+  const auto& right = Pools::template get<NodeType::Upper>(right_id);
+  assert(left.count == 2 && left.size == 3);
+  assert(right.count == 2 && right.size == 7);
+  for (const auto id : {left_id, right_id}) {
+    const auto& node = Pools::template get<NodeType::Upper>(id);
+    for (std::size_t i = 0; i < node.count; ++i) {
+      const auto& child = node.template get_child<NodeType::Bottom>(i);
+      assert(child.parent == id && child.position == i);
+      assert(node.sizes[i] == child.size && node.counts[i] == child.count);
+    }
+  }
+  Pools::recycle(left_id);
+  Pools::recycle(right_id);
+}
+
 int main() {
   node_structure_test<4>();
   node_structure_test<8>();
   node_subtree_test();
   minimum_capacity_split_test();
+  upper_split_test<false>();
+  upper_split_test<true>();
   std::cerr << "All node test cases passed!\n";
 }

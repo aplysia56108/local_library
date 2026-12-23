@@ -68,10 +68,35 @@ void order_tests() {
             << Capacity << ")\n";
 }
 
+template <std::size_t Capacity>
+void iterator_split_tests() {
+  Bplustree_Segtree<ConcatMonoid, Capacity> a{"a", "b", "c", "d", "e", "f"};
+  const auto saved = a.nth(1);
+  const auto before = a.bbegin();
+  const auto end = a.end();
+  a.reverse();
+  auto right = a.split(saved);
+  assert(a.all_prod() == "fedc");
+  assert(right.all_prod() == "ba");
+  assert(right.all_reverse_prod() == "ab");
+  assert(saved == right.begin() && *saved == "b");
+  assert(a.bbegin() == before && a.end() == end);
+  a.merge(right);
+  assert(a.all_prod() == "fedcba" && right.empty());
+  assert(saved == a.nth(4));
+  auto empty = a.split(a.end());
+  assert(empty.empty() && a.all_prod() == "fedcba");
+  auto all = a.split(a.begin());
+  assert(a.empty() && all.all_prod() == "fedcba");
+  assert(saved == all.nth(4));
+}
+
 int main() {
   aggregate_tests<4>();
   aggregate_tests<8>();
   order_tests<4>();
   order_tests<8>();
+  iterator_split_tests<4>();
+  iterator_split_tests<8>();
   std::cerr << "All B+tree segtree test cases passed!\n";
 }

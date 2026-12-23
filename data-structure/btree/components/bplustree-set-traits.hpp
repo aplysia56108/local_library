@@ -12,7 +12,7 @@ struct SetNodeCRTP;
 /**
  * @brief Set / Multiset 用 Traits。Leaf はキー1個を保持する。
  * @details refresh_on_leaf_swap は、固定番兵を入れ替えた際の
- * Internal::min_leaf_id 更新を Base に要求する。
+ * Node::min_leaf_id 更新を Base に要求する。
  */
 template <class Key, std::size_t Capacity>
 struct SetTraits {
