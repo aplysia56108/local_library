@@ -243,3 +243,31 @@ NodeCapacity を B、現在の木の高さを h、実要素数を N とします
 
 ライブラリを変更するときは **通常の操作列だけでなく、保持済み iterator、固定番兵、
 split / merge 後の木の再利用、Set の min_leaf_id、反転と Lazy の混在** も確認してください。
+
+## 実験: level をテンプレート引数とする位置探索
+
+`NodeAccess::locate` の入口で実行時の `level` を一度判定し、下降中は
+`locate<WithLazy, Level>` から `Level - 1` を渡す。Level 0 は Bottom、
+Level 1 は Bottom を子に持つ Upper、Level 2 以上は Upper を子に持つ Upper。
+子の型判定と、位置探索中の反転・標準 Lazy の伝搬先の判定をコンパイル時に行う。
+
+- `BPLUSTREE_STATIC_LEVEL_LIMIT` は 0～31（デフォルト 8）。
+- 0 は従来の動的下降。上限を超える高さでも従来の下降へフォールバックする。
+- 設定は翻訳単位間で統一する。ノードのレイアウト、ID、Pool は変更しない。
+- 挿入・削除・分割・結合、区間積などの構造・集約処理は従来どおり。
+- `Level` の異なる実体化によるコードサイズの増加と、入口の switch のコストが
+  あるため、実運用の上限はベンチマークから決める。
+
+単独の実験用マイクロベンチマーク:
+
+```sh
+g++ -std=c++23 -O2 -DNDEBUG -I. -DNODE_CAP=8 \
+    -DBPLUSTREE_STATIC_LEVEL_LIMIT=8 \
+    benchmark/btree/static_level_experiment/measure.cpp -o /tmp/static-level
+/tmp/static-level 300000 300000
+size /tmp/static-level
+```
+
+出力は Vector のランダム取得、同（全体反転を混在）、LazySegtree のランダム取得、
+同（全体反転・加算を混在）の順で、各行は計測時間 [ms] と checksum。
+同じ入力・CPU で上限 0/4/8/16/31 を交互に実行する。

@@ -139,6 +139,7 @@ struct AggregateNodeCRTP : NodeCRTP<Traits, Derived, IsBottom> {
    * @brief pending を子へ渡し、Leaf なら値を直接更新する。
    * @details 作用は合成順序を維持して伝搬し、伝搬後 pending を解除する。
    */
+  template <long long Level = -1>
   void apply_lazy() {
     if constexpr (Traits::lazy) {
       if (!this->pending) return;
@@ -152,7 +153,8 @@ struct AggregateNodeCRTP : NodeCRTP<Traits, Derived, IsBottom> {
           for (std::size_t i = 0; i < this->count; ++i)
             Pools::template get<Type>(this->children[i]).push_lazy(f);
         };
-        if (this->level == 1) propagate.template operator()<NodeType::Bottom>();
+        if (Level == 1 || (Level == -1 && this->level == 1))
+          propagate.template operator()<NodeType::Bottom>();
         else propagate.template operator()<NodeType::Upper>();
       }
     }
