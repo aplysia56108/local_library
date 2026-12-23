@@ -30,8 +30,8 @@ signed benchmark() {
 
   const auto build_begin = Clock::now();
   auto wm = [&] {
-    using WM = DynamicWaveletMatrix<PrefixBits>;
-    using CWM = CompressedDynamicWaveletMatrix<PrefixBits>;
+    using WM = DynamicWaveletMatrix<long long, PrefixBits>;
+    using CWM = CompressedDynamicWaveletMatrix<long long, PrefixBits>;
     if constexpr (Compressed) return CWM(a,universe);
     else if constexpr (Wide) return WM(a);
     else return WM(a,-100000,100000);
