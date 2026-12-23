@@ -1,6 +1,7 @@
 #include <algorithm>
 #include <bit>
 #include <cassert>
+#include <cstdint>
 #include <iostream>
 #include <limits>
 #include <random>
@@ -337,17 +338,17 @@ void template_api_tests() {
   DynamicWaveletMatrix empty;
   DynamicWaveletMatrix deduced({lo64,0,hi64});
   DynamicWaveletMatrix bounded({-1,0,1},-1,1);
-  DynamicWaveletMatrix<64> wide({lo64,0,hi64});
+  DynamicWaveletMatrix<long long, 64> wide({lo64,0,hi64});
   CompressedDynamicWaveletMatrix compressed_empty;
   CompressedDynamicWaveletMatrix compressed({lo64,0,hi64}, {lo64,0,hi64});
-  CompressedDynamicWaveletMatrix<64> compressed_wide({lo64,0,hi64}, {lo64,0,hi64});
-  static_assert(std::is_same_v<DynamicWaveletMatrix<>, DynamicWaveletMatrix<32>>);
-  static_assert(std::is_same_v<CompressedDynamicWaveletMatrix<>, CompressedDynamicWaveletMatrix<32>>);
-  static_assert(std::is_same_v<decltype(empty), DynamicWaveletMatrix<32>>);
-  static_assert(std::is_same_v<decltype(deduced), DynamicWaveletMatrix<32>>);
-  static_assert(std::is_same_v<decltype(bounded), DynamicWaveletMatrix<32>>);
-  static_assert(std::is_same_v<decltype(compressed_empty), CompressedDynamicWaveletMatrix<32>>);
-  static_assert(std::is_same_v<decltype(compressed), CompressedDynamicWaveletMatrix<32>>);
+  CompressedDynamicWaveletMatrix<long long, 64> compressed_wide({lo64,0,hi64}, {lo64,0,hi64});
+  static_assert(std::is_same_v<DynamicWaveletMatrix<>, DynamicWaveletMatrix<long long, 32>>);
+  static_assert(std::is_same_v<CompressedDynamicWaveletMatrix<>, CompressedDynamicWaveletMatrix<long long, 32>>);
+  static_assert(std::is_same_v<decltype(empty), DynamicWaveletMatrix<long long, 32>>);
+  static_assert(std::is_same_v<decltype(deduced), DynamicWaveletMatrix<long long, 32>>);
+  static_assert(std::is_same_v<decltype(bounded), DynamicWaveletMatrix<long long, 32>>);
+  static_assert(std::is_same_v<decltype(compressed_empty), CompressedDynamicWaveletMatrix<long long, 32>>);
+  static_assert(std::is_same_v<decltype(compressed), CompressedDynamicWaveletMatrix<long long, 32>>);
   static_assert(!std::is_same_v<decltype(wide), DynamicWaveletMatrix<>>);
   static_assert(!std::is_same_v<decltype(compressed_wide), CompressedDynamicWaveletMatrix<>>);
   check_small(empty,{});
@@ -359,8 +360,89 @@ void template_api_tests() {
   check_small(compressed_wide,{lo64,0,hi64});
 }
 
+// Value と PrefixBits の組み合わせ、型の端点、型の値域外のしきい値を検査する。
+template <class Value, long long PrefixBits>
+void typed_domain_tests() {
+  using WM = DynamicWaveletMatrix<Value, PrefixBits>;
+  using CWM = CompressedDynamicWaveletMatrix<Value, PrefixBits>;
+  constexpr long long lo = std::numeric_limits<Value>::lowest();
+  constexpr long long hi = std::numeric_limits<Value>::max();
+  constexpr long long width = std::numeric_limits<Value>::digits + std::numeric_limits<Value>::is_signed;
+  const long long middle = lo < 0 ? 0 : hi/2;
+  const Values expected{lo, middle, hi, lo, hi};
+  const std::vector<Value> a(expected.begin(), expected.end());
+  WM empty;
+  WM w(a);
+  assert(empty.bit_width() == width && w.bit_width() == width);
+  check_small(empty,{});
+  check_small(w,expected);
+  check_range(w,expected,0,w.size(),lo-1,hi+1);
+  check_range(w,expected,0,w.size(),hi+1,hi+2);
+  w.insert(2,middle);
+  Values updated = expected;
+  updated.insert(updated.begin()+2,middle);
+  assert(w.set(0,hi) == lo);
+  updated[0] = hi;
+  assert(w.erase(1) == middle);
+  updated.erase(updated.begin()+1);
+  check_small(w,updated);
+  w.assign(a);
+  check_small(w,expected);
+  WM narrow({middle,middle},middle, middle);
+  assert(narrow.bit_width() == 0);
+  narrow.push_back(middle);
+  check_small(narrow,{middle,middle,middle});
+  WM copy(w);
+  WM moved(std::move(copy));
+  check_small(moved,expected);
+  assert(copy.empty() && copy.bit_width() == width);
+  copy.push_back(hi);
+  check_small(copy,{hi});
+
+  CWM c(a,expected);  // 入力と universe は異なる型でもよい。
+  check_small(c,expected);
+  check_range(c,expected,0,c.size(),lo-1,hi+1);
+  assert(c.set(0,hi) == lo);
+  Values ca = expected;
+  ca[0] = hi;
+  c.push_back(middle);
+  ca.push_back(middle);
+  check_small(c,ca);
+  c.assign(a);
+  check_small(c,expected);
+  c.assign(std::vector<Value>{static_cast<Value>(middle)},expected);
+  check_small(c,{middle});
+  CWM all(a);
+  check_small(all,expected);
+}
+
+void value_template_tests() {
+  typed_domain_tests<std::int8_t,32>();
+  typed_domain_tests<std::int8_t,64>();
+  typed_domain_tests<std::uint8_t,32>();
+  typed_domain_tests<std::int16_t,64>();
+  typed_domain_tests<std::uint16_t,32>();
+  typed_domain_tests<std::int32_t,32>();
+  typed_domain_tests<std::int32_t,64>();
+  typed_domain_tests<std::uint32_t,32>();
+  typed_domain_tests<std::uint32_t,64>();
+  // 圧縮した順位が符号付き8bitの最大値を超えても安全。
+  Values universe;
+  for (long long x = -128; x <= 127; ++x) universe.push_back(x);
+  CompressedDynamicWaveletMatrix<std::int8_t> all(universe);
+  assert(all.bit_width() == 8);
+  check_values(all,universe);
+  assert(all.kth(0,256,255) == 127);
+  DynamicWaveletMatrix fallback(std::vector<std::int32_t>{-1,0,1});
+  static_assert(std::is_same_v<decltype(fallback), DynamicWaveletMatrix<long long,32>>);
+  assert(fallback.bit_width() == 64);
+  check_small(fallback,{-1,0,1});
+  static_assert(!dynamic_wavelet_matrix_detail::DomainInteger<std::uint64_t>);
+}
+
 signed main() {
   template_api_tests();
-  all_tests<DynamicWaveletMatrix<64>, CompressedDynamicWaveletMatrix<64>>();
+  value_template_tests();
+  all_tests<DynamicWaveletMatrix<long long, 64>, CompressedDynamicWaveletMatrix<long long, 64>>();
   all_tests<DynamicWaveletMatrix<>, CompressedDynamicWaveletMatrix<>>();
 }
