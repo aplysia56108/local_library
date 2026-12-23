@@ -1,6 +1,6 @@
 # Performance Benchmarks
 
-B+tree の代表的な処理を固定 seed の入力で実行し、**処理時間と結果の正しさ**を調べる。通常の test / verify とは分離し、GitHub Actions の `Performance benchmarks` から手動でのみ実行する。
+データ構造・アルゴリズムの代表的な処理を固定 seed の入力で実行し、**処理時間と結果の正しさ**を調べる。通常の test / verify とは分離し、GitHub Actions の `Performance benchmarks` から手動でのみ実行する。
 
 ## 構成
 
@@ -188,3 +188,34 @@ python3 benchmark/run.py --target graph --runs 5
 ```
 
 A/B比較はこの定義をmainにマージ後、targetをgraphにして旧・新コミットを指定する。
+
+## Wavelet Matrix
+
+`--target wavelet-matrix` で通常版・座標圧縮版の計16ケースを実行する。ノード容量に依存しないため、
+`--caps` に関係なく各ケースを1種類だけ測定する。
+
+| ケース | 計測区間 | 入力 |
+| --- | --- | --- |
+| build_narrow / build_wide | 構築のみ | 100,000要素 |
+| access_narrow / access_wide | ランダムな位置へのアクセス | 100,000クエリ |
+| kth_narrow / kth_wide | ランダム区間の順位検索 | 100,000クエリ |
+| freq_narrow / freq_wide | ランダム区間の値域頻度 | 100,000クエリ |
+
+- narrow: -100,000〜100,000 の一様な整数（18bit）、wide: long long の全域（64bit）。
+  両端の値も配列へ明示的に配置し、階層数を固定する。
+- `compressed/` 以下は座標圧縮版。同じ生成器を使い、対応する8ケースの入力・期待出力は通常版と同一。
+  構築ケースは座標圧縮（ソート、重複除去、順位変換）も含めて計測。
+- 固定seedのフィクスチャを実行時生成。kth/freq の期待値は独立した値域座標圧縮＋永続セグメント木、
+  build/access は元の配列から生成する。毎回すべての出力をバイト単位で照合する。
+- build は構築時間だけを記録し、構築後に全要素をアクセスして検証する。
+  ほかは構築・入力読み込み・クエリ/出力配列の確保・出力を除き、
+  クエリ処理と事前確保した配列への結果格納を計測。
+- Peak RSS は既存の計測と同じくプロセス全体（入力配列・構築時の一時メモリ等を含む）。
+- A/B比較およびコメントによる実行は、この定義をmainへマージしてから選択できる。
+
+```bash
+python3 benchmark/run.py --target wavelet-matrix --runs 5
+python3 benchmark/run.py --target wavelet-matrix/freq_narrow --runs 5
+python3 benchmark/run.py --target wavelet-matrix/compressed --runs 5
+python3 benchmark/run.py --target wavelet-matrix/compressed/freq_narrow --runs 5
+```

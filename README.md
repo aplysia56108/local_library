@@ -4,6 +4,8 @@
 
 - [最短経路（Dijkstra・BFS・0-1 BFSの自動選択）](graph/README.md)
 
+- [Wavelet Matrix](data-structure/wavelet-matrix/README.md)
+
 ## License
 
 This library is released under [CC0 1.0 Universal](https://creativecommons.org/publicdomain/zero/1.0/).
