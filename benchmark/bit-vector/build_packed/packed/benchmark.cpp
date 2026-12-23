@@ -19,7 +19,7 @@ signed main() {
     packed[i / 64] |= static_cast<std::uint64_t>(bit) << (i % 64);
   }
 
-  DynamicBitVector b;
+  DynamicBitVector<64> b;
   const auto begin = Clock::now();
   b.assign_packed(packed,n);
   const auto end = Clock::now();

@@ -13,7 +13,7 @@ namespace dynamic_wavelet_bench {
 enum class Op { build, query, insert, erase, set, mixed };
 struct Query { long long t, l, r, x, y; };
 
-template <bool Compressed, bool Wide, Op op>
+template <bool Compressed, bool Wide, Op op, long long PrefixBits = 64>
 signed benchmark() {
   using Clock = std::chrono::steady_clock;
   std::ios::sync_with_stdio(false);
@@ -30,9 +30,11 @@ signed benchmark() {
 
   const auto build_begin = Clock::now();
   auto wm = [&] {
-    if constexpr (Compressed) return CompressedDynamicWaveletMatrix(a,universe);
-    else if constexpr (Wide) return DynamicWaveletMatrix(a);
-    else return DynamicWaveletMatrix(a,-100000,100000);
+    using WM = DynamicWaveletMatrix<long long, PrefixBits>;
+    using CWM = CompressedDynamicWaveletMatrix<long long, PrefixBits>;
+    if constexpr (Compressed) return CWM(a,universe);
+    else if constexpr (Wide) return WM(a);
+    else return WM(a,-100000,100000);
   }();
   const auto begin = Clock::now();
   if constexpr (op != Op::build) {

@@ -139,6 +139,37 @@ jobs:
 
           [[ "$total" -gt 0 && "$failed" -eq 0 ]]
 
+      - name: Test Wavelet Matrix AVX2 paths
+        shell: bash
+        run: |
+          if ! grep -qw avx2 /proc/cpuinfo; then
+            echo "AVX2 unavailable; skipping SIMD-specific tests." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          printf '\n### AVX2 tests\n\n| Test | Result |\n| --- | --- |\n' >> "$GITHUB_STEP_SUMMARY"
+          for source in \
+              data-structure/bit-vector/test/dynamic-bit-vector-test.cpp \
+              data-structure/wavelet-matrix/test/dynamic-wavelet-matrix-test.cpp; do
+            if [[ ! -f "$source" ]]; then
+              continue
+            fi
+            id="avx2_${source//\//_}"
+            exe="out/tests/${id}.exe"
+            if ! g++ -std=c++23 -O2 -g -Wall -Wextra -mavx2 \
+                -I. -Idebug -I.deps/ac-library "$source" -o "$exe" \
+                > "out/tests/${id}.build.log" 2>&1; then
+              cat "out/tests/${id}.build.log" >&2
+              exit 1
+            fi
+            if ! timeout 60s "$exe" < /dev/null \
+                > "out/tests/${id}.stdout.log" \
+                2> "out/tests/${id}.stderr.log"; then
+              cat "out/tests/${id}.stderr.log" >&2
+              exit 1
+            fi
+            printf '| `%s [-mavx2]` | PASS |\n' "$source" >> "$GITHUB_STEP_SUMMARY"
+          done
+
       - name: Upload test logs
         if: always()
         uses: actions/upload-artifact@v4
