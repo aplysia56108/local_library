@@ -13,7 +13,8 @@
  * @details 値域は固定された universe の異なる値（昇順）。insert / set する
  * 値は登録済みであること。クエリのしきい値は未登録でもよい。
  * 1引数の構築では初期列の値を universe とする。
- * Size は内部prefix型。uint32_t 版は列長が UINT32_MAX 以下。値域は不変。
+ * @tparam PrefixBits 内部 prefix のビット数。32 (既定) または 64。
+ * 32bit 版は列長が UINT32_MAX 以下。値域は不変。
  *
  * ### 計算量
  * K = 登録キーの個数、B = ceil(log2(K))（K <= 1 なら0）。
@@ -21,10 +22,11 @@
  * クエリ・更新 O((B+1) log(N+2)) 償却（値から順位への変換を含む上界）。
  * 使用中のメモリ O(K) ワード + O((N+1)B+1) ビット。
  */
-template <class Size>
-class BasicCompressedDynamicWaveletMatrix {
+template <long long PrefixBits = 32>
+class CompressedDynamicWaveletMatrix {
+  static_assert(PrefixBits == 32 || PrefixBits == 64);
   std::vector<long long> values;
-  BasicDynamicWaveletMatrix<Size> wm{0, 0};
+  DynamicWaveletMatrix<PrefixBits> wm{0, 0};
 
   static std::vector<long long> normalize(std::vector<long long> a) {
     std::sort(a.begin(), a.end());
@@ -58,28 +60,28 @@ class BasicCompressedDynamicWaveletMatrix {
   }
 
  public:
-  BasicCompressedDynamicWaveletMatrix() = default;
+  CompressedDynamicWaveletMatrix() = default;
   /** @brief 初期列 a に含まれる値だけを登録して構築する。 */
-  explicit BasicCompressedDynamicWaveletMatrix(const std::vector<long long>& a)
-      : BasicCompressedDynamicWaveletMatrix(a, a) {}
+  explicit CompressedDynamicWaveletMatrix(const std::vector<long long>& a)
+      : CompressedDynamicWaveletMatrix(a, a) {}
 
   /** @brief 初期列 a と将来使用する全ての値 universe を指定する。 */
-  BasicCompressedDynamicWaveletMatrix(const std::vector<long long>& a,
+  CompressedDynamicWaveletMatrix(const std::vector<long long>& a,
                                  const std::vector<long long>& universe)
       : values(normalize(universe)), wm(compress(a), 0, last_index()) {}
 
-  BasicCompressedDynamicWaveletMatrix(const BasicCompressedDynamicWaveletMatrix&) = default;
-  BasicCompressedDynamicWaveletMatrix& operator=(const BasicCompressedDynamicWaveletMatrix&) = default;
-  BasicCompressedDynamicWaveletMatrix(BasicCompressedDynamicWaveletMatrix&& other) noexcept
-      : BasicCompressedDynamicWaveletMatrix() {
+  CompressedDynamicWaveletMatrix(const CompressedDynamicWaveletMatrix&) = default;
+  CompressedDynamicWaveletMatrix& operator=(const CompressedDynamicWaveletMatrix&) = default;
+  CompressedDynamicWaveletMatrix(CompressedDynamicWaveletMatrix&& other) noexcept
+      : CompressedDynamicWaveletMatrix() {
     swap(*this, other);
   }
-  BasicCompressedDynamicWaveletMatrix& operator=(BasicCompressedDynamicWaveletMatrix&& other) noexcept {
+  CompressedDynamicWaveletMatrix& operator=(CompressedDynamicWaveletMatrix&& other) noexcept {
     swap(*this, other);
     return *this;
   }
-  friend void swap(BasicCompressedDynamicWaveletMatrix& a,
-                   BasicCompressedDynamicWaveletMatrix& b) noexcept {
+  friend void swap(CompressedDynamicWaveletMatrix& a,
+                   CompressedDynamicWaveletMatrix& b) noexcept {
     using std::swap;
     swap(a.values, b.values);
     swap(a.wm, b.wm);
@@ -97,7 +99,7 @@ class BasicCompressedDynamicWaveletMatrix {
   void assign(const std::vector<long long>& a) { wm.assign(compress(a)); }
   /** @brief universe も指定し直して再構築する。 */
   void assign(const std::vector<long long>& a, const std::vector<long long>& universe) {
-    BasicCompressedDynamicWaveletMatrix tmp(a, universe);
+    CompressedDynamicWaveletMatrix tmp(a, universe);
     swap(*this, tmp);
   }
 
@@ -141,8 +143,3 @@ class BasicCompressedDynamicWaveletMatrix {
   void push_back(long long x) { insert(size(), x); }
   long long pop_back() { return erase(size() - 1); }
 };
-
-/** @brief 従来の64bit prefix 版。 */
-using CompressedDynamicWaveletMatrix = BasicCompressedDynamicWaveletMatrix<long long>;
-/** @brief 省メモリ版。列長の上限は UINT32_MAX。 */
-using CompressedDynamicWaveletMatrix32 = BasicCompressedDynamicWaveletMatrix<std::uint32_t>;
