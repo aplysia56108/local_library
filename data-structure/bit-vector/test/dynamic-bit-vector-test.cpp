@@ -4,6 +4,7 @@
 #include <iostream>
 #include <limits>
 #include <stdexcept>
+#include <type_traits>
 #include <numeric>
 #include <random>
 #include <utility>
@@ -482,7 +483,7 @@ void all_tests() {
 }
 
 void capacity_tests() {
-  DynamicBitVector32 b(std::vector<long long>{0,1,1});
+  DynamicBitVector<32> b(std::vector<long long>{0,1,1});
   bool rejected = false;
   try {
     b.assign_packed({}, static_cast<long long>(std::numeric_limits<std::uint32_t>::max()) + 1);
@@ -493,8 +494,22 @@ void capacity_tests() {
   check_all(b, {0,1,1});
 }
 
+void template_api_tests() {
+  DynamicBitVector empty;
+  DynamicBitVector deduced(std::vector<long long>{0,1,1});
+  DynamicBitVector<64> wide(std::vector<long long>{0,1,1});
+  static_assert(std::is_same_v<DynamicBitVector<>, DynamicBitVector<32>>);
+  static_assert(std::is_same_v<decltype(empty), DynamicBitVector<32>>);
+  static_assert(std::is_same_v<decltype(deduced), DynamicBitVector<32>>);
+  static_assert(!std::is_same_v<decltype(wide), DynamicBitVector<>>);
+  check_all(empty, {});
+  check_all(deduced, {0,1,1});
+  check_all(wide, {0,1,1});
+}
+
 signed main() {
-  all_tests<DynamicBitVector>();
-  all_tests<DynamicBitVector32>();
+  template_api_tests();
+  all_tests<DynamicBitVector<64>>();
+  all_tests<DynamicBitVector<>>();
   capacity_tests();
 }
