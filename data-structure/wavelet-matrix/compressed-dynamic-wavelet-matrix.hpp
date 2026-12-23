@@ -13,8 +13,10 @@
  * @details 値域は固定された universe の異なる値（昇順）。insert / set する
  * 値は登録済みであること。クエリのしきい値は未登録でもよい。
  * 1引数の構築では初期列の値を universe とする。
+ * @tparam Value 登録可能な値域を指定する整数型。既定は long long。
  * @tparam PrefixBits 内部 prefix のビット数。32 (既定) または 64。
- * 32bit 版は列長が UINT32_MAX 以下。値域は不変。
+ * 32bit 版は列長が UINT32_MAX 以下。層数は登録キー数で決まる。
+ * 公開 API の値・しきい値・添字は long long。
  *
  * ### 計算量
  * K = 登録キーの個数、B = ceil(log2(K))（K <= 1 なら0）。
@@ -22,13 +24,21 @@
  * クエリ・更新 O((B+1) log(N+2)) 償却（値から順位への変換を含む上界）。
  * 使用中のメモリ O(K) ワード + O((N+1)B+1) ビット。
  */
-template <long long PrefixBits = 32>
+template <dynamic_wavelet_matrix_detail::DomainInteger Value = long long,
+          long long PrefixBits = 32>
 class CompressedDynamicWaveletMatrix {
   static_assert(PrefixBits == 32 || PrefixBits == 64);
   std::vector<long long> values;
-  DynamicWaveletMatrix<PrefixBits> wm{0, 0};
+  // 圧縮後の順位は Value の値域とは独立。
+  DynamicWaveletMatrix<long long, PrefixBits> wm{0, 0};
 
-  static std::vector<long long> normalize(std::vector<long long> a) {
+  template <dynamic_wavelet_matrix_detail::DomainInteger Input>
+  static std::vector<long long> normalize(const std::vector<Input>& input) {
+    std::vector<long long> a(input.begin(), input.end());
+    assert(std::all_of(a.begin(), a.end(), [](long long x) {
+      return dynamic_wavelet_matrix_detail::domain_min<Value> <= x &&
+             x <= dynamic_wavelet_matrix_detail::domain_max<Value>;
+    }));
     std::sort(a.begin(), a.end());
     a.erase(std::unique(a.begin(), a.end()), a.end());
     // universe の重複が多い場合も対応表を O(K) ワードにする。
@@ -48,7 +58,8 @@ class CompressedDynamicWaveletMatrix {
   long long last_index() const {
     return values.empty() ? 0 : static_cast<long long>(values.size()) - 1;
   }
-  std::vector<long long> compress(const std::vector<long long>& a) const {
+  template <dynamic_wavelet_matrix_detail::DomainInteger Input>
+  std::vector<long long> compress(const std::vector<Input>& a) const {
     std::vector<long long> result;
     result.reserve(a.size());
     for (auto x : a) result.push_back(index_of(x));
@@ -62,12 +73,15 @@ class CompressedDynamicWaveletMatrix {
  public:
   CompressedDynamicWaveletMatrix() = default;
   /** @brief 初期列 a に含まれる値だけを登録して構築する。 */
-  explicit CompressedDynamicWaveletMatrix(const std::vector<long long>& a)
+  template <dynamic_wavelet_matrix_detail::DomainInteger Input = long long>
+  explicit CompressedDynamicWaveletMatrix(const std::vector<Input>& a)
       : CompressedDynamicWaveletMatrix(a, a) {}
 
   /** @brief 初期列 a と将来使用する全ての値 universe を指定する。 */
-  CompressedDynamicWaveletMatrix(const std::vector<long long>& a,
-                                 const std::vector<long long>& universe)
+  template <dynamic_wavelet_matrix_detail::DomainInteger Input = long long,
+            dynamic_wavelet_matrix_detail::DomainInteger Universe = long long>
+  CompressedDynamicWaveletMatrix(const std::vector<Input>& a,
+                                 const std::vector<Universe>& universe)
       : values(normalize(universe)), wm(compress(a), 0, last_index()) {}
 
   CompressedDynamicWaveletMatrix(const CompressedDynamicWaveletMatrix&) = default;
@@ -96,9 +110,12 @@ class CompressedDynamicWaveletMatrix {
   /** @brief 登録済みの universe を維持して空列にする。 */
   void clear() { wm.clear(); }
   /** @brief universe を維持して再構築する。 */
-  void assign(const std::vector<long long>& a) { wm.assign(compress(a)); }
+  template <dynamic_wavelet_matrix_detail::DomainInteger Input = long long>
+  void assign(const std::vector<Input>& a) { wm.assign(compress(a)); }
   /** @brief universe も指定し直して再構築する。 */
-  void assign(const std::vector<long long>& a, const std::vector<long long>& universe) {
+  template <dynamic_wavelet_matrix_detail::DomainInteger Input = long long,
+            dynamic_wavelet_matrix_detail::DomainInteger Universe = long long>
+  void assign(const std::vector<Input>& a, const std::vector<Universe>& universe) {
     CompressedDynamicWaveletMatrix tmp(a, universe);
     swap(*this, tmp);
   }
