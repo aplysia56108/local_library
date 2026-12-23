@@ -25,8 +25,8 @@
  * @details 4096bit の packed Leaf と16分岐 Internal の B+tree。
  * Internal は子の長さ・1の個数の累積和を保持する。Leaf は256bit単位の
  * 累積和を持つ。添字・順位は0-indexed、rank は半開区間 [0, i)。
- * Size は Internal の prefix の格納型 (long long / uint32_t)。
- * uint32_t 版は列長が UINT32_MAX 以下。公開する添字・個数は long long のまま。
+ * @tparam PrefixBits Internal の prefix のビット数。32 (既定) または 64。
+ * 32bit 版は列長が UINT32_MAX 以下。公開する添字・個数は long long のまま。
  * 上限を超える構築・挿入は std::length_error を送出する。
  *
  * ### 計算量
@@ -34,9 +34,10 @@
  * Pool 拡張は償却）。使用中のノードのメモリ O(N+1) ビット。
  * Pool の確保容量は過去の最大ノード数にも依存する。
  */
-template <class Size>
-class BasicDynamicBitVector {
-  static_assert(std::is_same_v<Size, long long> || std::is_same_v<Size, std::uint32_t>);
+template <long long PrefixBits = 32>
+class DynamicBitVector {
+  static_assert(PrefixBits == 32 || PrefixBits == 64);
+  using Size = std::conditional_t<PrefixBits == 32, std::uint32_t, long long>;
   using Word = std::uint64_t;
   using Id = std::uint32_t;
   static constexpr Id nil = 0;
@@ -341,7 +342,7 @@ class BasicDynamicBitVector {
 
   static void add_suffix(Node& n, long long at, long long ds, long long d1) {
 #if defined(__AVX2__)
-    if constexpr (std::is_same_v<Size, std::uint32_t>) {
+    if constexpr (PrefixBits == 32) {
       // 2つの8 laneに分けてprefixを更新する。countより先の未使用prefixは
       // 値を参照せず、子が増える場合はrefreshで再計算される。
       const auto atv = _mm256_set1_epi32(static_cast<std::int32_t>(at));
@@ -542,9 +543,9 @@ class BasicDynamicBitVector {
   }
 
   static void check_length(long long n) {
-    if constexpr (std::is_same_v<Size, std::uint32_t>) {
+    if constexpr (PrefixBits == 32) {
       if (n > std::numeric_limits<Size>::max())
-        throw std::length_error("DynamicBitVector32 length exceeds UINT32_MAX");
+        throw std::length_error("DynamicBitVector<32> length exceeds UINT32_MAX");
     }
   }
 
@@ -589,18 +590,18 @@ class BasicDynamicBitVector {
   }
 
  public:
-  BasicDynamicBitVector() = default;
+  DynamicBitVector() = default;
   template <class Bit>
-  explicit BasicDynamicBitVector(const std::vector<Bit>& a) { assign(a); }
+  explicit DynamicBitVector(const std::vector<Bit>& a) { assign(a); }
 
-  BasicDynamicBitVector(const BasicDynamicBitVector&) = default;
-  BasicDynamicBitVector& operator=(const BasicDynamicBitVector&) = default;
-  BasicDynamicBitVector(BasicDynamicBitVector&& other) noexcept { swap(*this, other); }
-  BasicDynamicBitVector& operator=(BasicDynamicBitVector&& other) noexcept {
+  DynamicBitVector(const DynamicBitVector&) = default;
+  DynamicBitVector& operator=(const DynamicBitVector&) = default;
+  DynamicBitVector(DynamicBitVector&& other) noexcept { swap(*this, other); }
+  DynamicBitVector& operator=(DynamicBitVector&& other) noexcept {
     swap(*this, other);
     return *this;
   }
-  friend void swap(BasicDynamicBitVector& a, BasicDynamicBitVector& b) noexcept {
+  friend void swap(DynamicBitVector& a, DynamicBitVector& b) noexcept {
     using std::swap;
     swap(a.leaves, b.leaves);
     swap(a.nodes, b.nodes);
@@ -796,7 +797,7 @@ class BasicDynamicBitVector {
   /** @brief pos に value を挿入し、挿入前の [0,pos) の1の個数を返す。 */
   long long insert_rank(long long pos, bool value) {
     assert(0 <= pos && pos <= size());
-    if constexpr (std::is_same_v<Size, std::uint32_t>) check_length(size() + 1);
+    if constexpr (PrefixBits == 32) check_length(size() + 1);
     if (root == nil) {
       Leaf l;
       l.insert(0, value);
@@ -921,8 +922,3 @@ class BasicDynamicBitVector {
   void push_back(bool value) { insert(size(), value); }
   bool pop_back() { return erase(size() - 1); }
 };
-
-/** @brief 従来の64bit prefix 版。 */
-using DynamicBitVector = BasicDynamicBitVector<long long>;
-/** @brief 省メモリ版。列長の上限は UINT32_MAX。 */
-using DynamicBitVector32 = BasicDynamicBitVector<std::uint32_t>;
