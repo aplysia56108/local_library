@@ -15,7 +15,7 @@ def merge(current, candidate, sha, url):
     if not isinstance(candidate["records"], dict):
         raise ValueError("Invalid records")
     for case, entries in candidate["records"].items():
-        if not re.fullmatch(r"(?:btree|graph)/[a-z0-9_/]+", case):
+        if not re.fullmatch(r"(?:btree|graph|wavelet-matrix)/[a-z0-9_/]+", case):
             raise ValueError("Invalid case")
         for key, entry in entries.items():
             if entry == current["records"].get(case, {}).get(key):

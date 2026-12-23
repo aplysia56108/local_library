@@ -9,58 +9,7 @@
 #include <utility>
 #include <vector>
 
-#include "data-structure/btree/components/bplustree-base.hpp"
-
-namespace Bplustree {
-
-/**
- * @brief Set / Multiset 用 Traits。Leaf はキー1個を保持する。
- * @details refresh_on_leaf_swap は、固定番兵を入れ替えた際の
- * Internal::min_leaf_id 更新を Base に要求する。
- */
-template <class Key, std::size_t Capacity>
-struct SetTraits {
-  using T = Key;
-  static constexpr bool lazy = false;
-  static constexpr bool refresh_on_leaf_swap = true;
-  static constexpr std::size_t kNodeCapacity = Capacity;
-  using Node = Bplustree::Node<SetTraits>;
-  using Leaf = Bplustree::Leaf<SetTraits>;
-  struct Internal;
-};
-
-/**
- * @brief 各 Internal に最左 Leaf の Pool ID をキャッシュする。
- * @details Key のポインタや参照ではなく Leaf ID を保持するため、
- * Pool の再確保による参照の失効を避けられる。キー比較には Leaf の値を用いる。
- */
-template <class Key, std::size_t Capacity>
-struct SetTraits<Key, Capacity>::Internal
-    : Bplustree::Internal<SetTraits<Key, Capacity>> {
-  using Traits = SetTraits<Key, Capacity>;
-  using Parent = Bplustree::Internal<Traits>;
-  using Leaf = typename Traits::Leaf;
-  using Parent::Parent;
-
-  using Pools = Bplustree::NodePools<Traits>;
-  using id_type = typename Pools::id_type;
-
-  // 実要素・番兵の Leaf ID は Pool の再確保で変わらない。
-  id_type min_leaf_id = Pools::null_id;
-
-  const Key& min_key() const {
-    return Pools::leaves()[min_leaf_id].get();
-  }
-
-  /** @brief 子の先頭 Leaf ID から最小キーのメタデータを再計算する。 */
-  void refresh_metadata() {
-    min_leaf_id = this->count == 0 ? Pools::null_id
-                  : this->level    ? this->get_child(0).min_leaf_id
-                                   : this->children[0];
-  }
-};
-
-}  // namespace Bplustree
+#include "data-structure/btree/components/bplustree-set-traits.hpp"
 
 enum class SetType { Set, MultiSet };
 
@@ -69,13 +18,14 @@ enum class SetType { Set, MultiSet };
  * @tparam Key キー型。
  * @tparam Type Set（等価キーを重複排除）または MultiSet（重複を保持）。
  * @tparam Compare 厳密弱順序を与える比較器。
- * @tparam NodeCapacity Internal の子 ID 配列の容量。
+ * @tparam NodeCapacity 内部ノードの子 ID 配列の容量。
  * @details Base を protected 継承して位置による更新・反転を隠す。
- * iterator は const、添字参照も読み取り専用。境界探索は Internal の
+ * iterator は const、添字参照も読み取り専用。境界探索は Node の
  * min_leaf_id を使って1本の探索経路を降りる。
  *
  * ### 計算量
- * lower_bound / upper_bound: O(NodeCapacity * 木の高さ)。
+ * lower_bound / upper_bound: 各ノード内を二分探索し、最悪 O(NodeCapacity * 木の高さ)
+ * （隣接 iterator の移動を含む）。
  * insert / erase: 上記探索と Base の構造変更。
  */
 template <class Key = long long, SetType Type = SetType::Set,
@@ -118,23 +68,27 @@ class Bplustree_Set
   }
 
   using Leaf = typename Parent::Leaf;
-  using Internal = typename Parent::Internal;
-
   /**
    * @brief 最右の「key より小さい／以下」の Leaf ID を探索する。
    * @details Equal=false では <、true では <=。先頭番兵を下限として
-   * 各 Internal の子の先頭キーを比較し、1経路を下降する。
+   * 各内部ノード の子の先頭キーを比較し、1経路を下降する。
    */
   template <bool Equal>
   id_type max_l(id_type node_id, const Key& key) const {
-    const auto& node = Pools::internals()[node_id];
+    const auto& node =
+        Bplustree::NodeAccess<Bplustree::SetTraits<Key, NodeCapacity>>::get(
+            node_id);
     std::size_t l = 0;
     std::size_t r = node.count;
 
     while (l + 1 < r) {
       const std::size_t m = (l + r) / 2;
       const id_type id =
-          node.level ? node.get_child(m).min_leaf_id : node.children[m];
+          node.level ? Pools::with_node(node.children[m],
+                                        [](const auto& child) -> id_type {
+                                          return child.min_leaf_id;
+                                        })
+                     : node.children[m];
       if (comp<Equal>(id, key))
         l = m;
       else
@@ -276,21 +230,20 @@ class Bplustree_Set
    * 固定番兵 ID はそれぞれの木に残り、実要素 Leaf と iterator は維持する。
    * 返り値には比較器をコピーするため、Compare のコピー構築が必要。
    * ### 計算量
-   * O(NodeCapacity * log N)
+   * O(NodeCapacity * 木の高さ)
    */
   Bplustree_Set split(iterator pos)
     requires std::copy_constructible<Compare>
   {
     Bplustree_Set right(compare_);
-    static_cast<Parent&>(right) =
-        Parent::split(this->mutable_iterator(pos));
+    static_cast<Parent&>(right) = Parent::split(this->mutable_iterator(pos));
     return right;
   }
 
   /**
    * @brief 先頭 index 要素を自身に残し、残りを返す。
    * ### 計算量
-   * O(NodeCapacity * log N)
+   * O(NodeCapacity * 木の高さ)
    */
   Bplustree_Set split_by_index(size_type index)
     requires std::copy_constructible<Compare>
@@ -302,7 +255,7 @@ class Bplustree_Set
    * @brief key 未満を自身に残し、key 以上を返す。
    * @details 比較器の順序に従う。Multiset の等価キーはすべて右側に入る。
    * ### 計算量
-   * O(NodeCapacity * log N)
+   * O(NodeCapacity * 木の高さ)
    */
   Bplustree_Set split_by_key(const Key& key)
     requires std::copy_constructible<Compare>
@@ -321,7 +274,7 @@ class Bplustree_Set
    * max(left) <= min(right) を要する (compare_ による順序)。
    * 実要素の Leaf ID と iterator の同一性は維持する。
    * ### 計算量
-   * O(NodeCapacity * log(N + M))
+   * O(NodeCapacity * 左右の木の最大の高さ)
    */
   void merge(Bplustree_Set& right) {
     assert(this != &right);
@@ -355,11 +308,11 @@ class Bplustree_Set
   }
   /** @brief 比較器順で key より前の最大要素。なければ bbegin()。 */
   iterator max_lt(const Key& key) const {
-    return iterator{max_l<false>(this->root_, key)};
+    return iterator{max_l<false>(this->root_, key), iterator::Validation::Position};
   }
   /** @brief 比較器順で key 以下の最大要素。なければ bbegin()。 */
   iterator max_le(const Key& key) const {
-    return iterator{max_l<true>(this->root_, key)};
+    return iterator{max_l<true>(this->root_, key), iterator::Validation::Position};
   }
 
   iterator find(const Key& key) const {
@@ -373,7 +326,8 @@ class Bplustree_Set
     return upper_bound(key) - lower_bound(key);
   }
 
-  /** @brief キーを挿入する。Set の既存等価キーなら false、Multiset は常に true。 */
+  /** @brief キーを挿入する。Set の既存等価キーなら false、Multiset は常に
+   * true。 */
   std::pair<iterator, bool> insert(const Key& key) {
     auto it = this->mutable_iterator(lower_bound(key));
     if constexpr (Type == SetType::Set) {

@@ -9,7 +9,7 @@
 /**
  * @brief 1要素1Leaf の B+tree による、位置指定の動的配列。
  * @tparam T 要素型。
- * @tparam NodeCapacity Internal の子 ID 配列容量。
+ * @tparam NodeCapacity 内部ノードの子 ID 配列容量。
  * @details
  * get / operator[] / iterator は読み取り専用。要素の更新は
  * set(index,value) または operator()(index) の Setter を利用する。
@@ -52,7 +52,6 @@ class Bplustree_Vector
     return right;
   }
   /** @brief right の全実要素を末尾へ連結し、right を空にする。 */
-  
   void merge(Bplustree_Vector& right) {
     Parent::merge(static_cast<Parent&>(right));
   }
