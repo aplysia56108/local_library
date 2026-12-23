@@ -3,6 +3,22 @@
 [DynamicBitVector](../bit-vector/README.md) を各ビット層に使用し、位置指定の挿入・削除・点更新に対応する Wavelet Matrix。
 静的版 `WaveletMatrix` / `CompressedWaveletMatrix` とクエリの名前・添字・順位・区間の意味を揃えている。
 
+## prefix のビット数
+
+```cpp
+DynamicWaveletMatrix<> wm32;            // 既定の32bit prefix
+DynamicWaveletMatrix<32> wm32_2;        // 明示指定
+DynamicWaveletMatrix<64> wm64;          // 64bit prefix
+CompressedDynamicWaveletMatrix<32> c32;
+CompressedDynamicWaveletMatrix<64> c64;
+```
+
+テンプレート引数は各層の内部累積和のビット数（32または64）であり、格納する値のビット数ではない。
+どちらの版でも long long 全域の値を扱える。32bit版の列長は UINT32_MAX 以下（超過時は
+std::length_error）。公開APIの添字・順位・値の型は従来通り long long。
+変数宣言では型推論により `DynamicWaveletMatrix wm(a);` と書ける。型名として利用する際は
+`DynamicWaveletMatrix<>` / `CompressedDynamicWaveletMatrix<>` と書く。
+
 ## 通常版
 
 ```cpp
@@ -98,6 +114,7 @@ Pool の確保容量は過去の最大ノード数にも依存する。
 対応表に O(K) ワード、登録表の構築に O(M log(M+2))（M = universe の入力数）を追加する。
 
 構築時は各層のビット列を64bit単位に直接パックし、DynamicBitVector の assign_packed に渡す。
+AVX2 が有効かつ値域幅が32bit以下なら、構築時のキー配列を32bit化し、SIMDでビットを抽出する。
 各層の0の個数は DynamicBitVector の count0() から O(1) で取り出す。
 kth / count / less は rank1_pair、アクセスは access_rank、
 挿入・削除は insert_rank / erase_rank を用いる。
@@ -115,9 +132,12 @@ move_rank は削除・挿入の共通Internalでの累積和更新を融合し�
 - `verify/dynamic-wavelet-matrix-stress.cpp`：7万要素の64bit整数列への乱択変更と参照比較。
 - `benchmark/wavelet-matrix/dynamic/`：狭い値域 / 64bit全域で、build、query（access / kth / freq /
   count の混合）、insert、erase、set、mixed（更新・クエリ混合）を通常版と座標圧縮版で比較する。
-  全12ワークロード×2実装=24ケース。通常は初期10万要素・10万操作、erase は初期20万要素。
+  既存の12ワークロード×2実装=24ケースに、32bit prefix版の6ケースを追加する。
+  通常は初期10万要素・10万操作、erase は初期20万要素。
   build は初期10万要素の構築のみ。生成器は独立した vector で期待出力を計算する。
   正解照合には各操作の返り値と最終全要素を使う。
+  既存の測定記録との連続性のため、`normal` / `compressed` は64bit prefix版、
+  `normal32` は32bit prefix版を明示的に測定する。
 
 ```sh
 python3 benchmark/run.py --target wavelet-matrix/dynamic --runs 5
