@@ -7,21 +7,37 @@
 #include <cstddef>
 #include <cstdint>
 #include <limits>
+#include <stdexcept>
+#include <type_traits>
 #include <utility>
 #include <vector>
+
+#if defined(__AVX2__)
+// 競プロテンプレートの #define int long long が intrinsic の宣言に干渉しないようにする。
+#pragma push_macro("int")
+#undef int
+#include <immintrin.h>
+#pragma pop_macro("int")
+#endif
 
 /**
  * @brief 挿入・削除・rank・select に対応する動的ビット列。
  * @details 4096bit の packed Leaf と16分岐 Internal の B+tree。
  * Internal は子の長さ・1の個数の累積和を保持する。Leaf は256bit単位の
  * 累積和を持つ。添字・順位は0-indexed、rank は半開区間 [0, i)。
+ * @tparam PrefixBits Internal の prefix のビット数。32 (既定) または 64。
+ * 32bit 版は列長が UINT32_MAX 以下。公開する添字・個数は long long のまま。
+ * 上限を超える構築・挿入は std::length_error を送出する。
  *
  * ### 計算量
  * 構築 O(N)、各操作 O(log(N+1))（固定サイズの Leaf / Internal、
  * Pool 拡張は償却）。使用中のノードのメモリ O(N+1) ビット。
  * Pool の確保容量は過去の最大ノード数にも依存する。
  */
+template <long long PrefixBits = 32>
 class DynamicBitVector {
+  static_assert(PrefixBits == 32 || PrefixBits == 64);
+  using Size = std::conditional_t<PrefixBits == 32, std::uint32_t, long long>;
   using Word = std::uint64_t;
   using Id = std::uint32_t;
   static constexpr Id nil = 0;
@@ -107,6 +123,18 @@ class DynamicBitVector {
       long long j = start + 1;
       // carry は旧境界から押し出されたbit。prefix をシフトと同時に差分更新する。
       for (long long g = start / group_words + 1; g < active; ++g) {
+#if defined(__AVX2__)
+        if (j + 4 <= g * group_words) {
+          // word間のcarryを隣のlaneへ渡し、一度に4 wordをシフトする。
+          const auto v = _mm256_loadu_si256(reinterpret_cast<const __m256i*>(words.data()+j));
+          const auto prev = _mm256_srli_epi64(_mm256_permute4x64_epi64(v,_MM_SHUFFLE(2,1,0,0)),63);
+          const auto in = _mm256_blend_epi32(prev,_mm256_set_epi64x(0,0,0,static_cast<long long>(carry)),0x03);
+          carry = words[j+3] >> 63;
+          _mm256_storeu_si256(reinterpret_cast<__m256i*>(words.data()+j),
+                              _mm256_or_si256(_mm256_slli_epi64(v,1),in));
+          j += 4;
+        }
+#endif
         for (; j < g * group_words; ++j) {
           const Word next = words[j] >> 63;
           words[j] = (words[j] << 1) | carry;
@@ -134,6 +162,16 @@ class DynamicBitVector {
       long long j = start + 1;
       // 次の group の先頭bitが境界を越えて入る。最後の group は ones で確定する。
       for (long long g = start / group_words + 1; g < active; ++g) {
+#if defined(__AVX2__)
+        if (j + 4 <= g * group_words) {
+          const auto v = _mm256_loadu_si256(reinterpret_cast<const __m256i*>(words.data()+j));
+          const auto next = _mm256_loadu_si256(reinterpret_cast<const __m256i*>(words.data()+j+1));
+          const auto in = _mm256_slli_epi64(next,63);
+          _mm256_storeu_si256(reinterpret_cast<__m256i*>(words.data()+j),
+                              _mm256_or_si256(_mm256_srli_epi64(v,1),in));
+          j += 4;
+        }
+#endif
         for (; j < g * group_words; ++j)
           words[j] = (words[j] >> 1) | (words[j + 1] << 63);
         pref[g] += static_cast<long long>(words[j] & 1) - static_cast<long long>(value);
@@ -233,7 +271,7 @@ class DynamicBitVector {
   struct Node {
     // split 前に1個だけ超過を許す。prefix は child[0..i) の合計。
     std::array<Id, fanout + 1> child{};
-    std::array<long long, fanout + 2> sizes{}, ones{};
+    std::array<Size, fanout + 2> sizes{}, ones{};
     std::uint8_t count = 0;
   };
 
@@ -303,6 +341,28 @@ class DynamicBitVector {
   }
 
   static void add_suffix(Node& n, long long at, long long ds, long long d1) {
+#if defined(__AVX2__)
+    if constexpr (PrefixBits == 32) {
+      // 2つの8 laneに分けてprefixを更新する。countより先の未使用prefixは
+      // 値を参照せず、子が増える場合はrefreshで再計算される。
+      const auto atv = _mm256_set1_epi32(static_cast<std::int32_t>(at));
+      const auto dsv = _mm256_set1_epi32(static_cast<std::int32_t>(ds));
+      const auto d1v = _mm256_set1_epi32(static_cast<std::int32_t>(d1));
+      const auto i0 = _mm256_setr_epi32(1,2,3,4,5,6,7,8);
+      const auto i1 = _mm256_setr_epi32(9,10,11,12,13,14,15,16);
+      const auto m0 = _mm256_cmpgt_epi32(i0,atv);
+      const auto m1 = _mm256_cmpgt_epi32(i1,atv);
+      auto add = [&](auto* p, auto delta) {
+        auto* a = reinterpret_cast<__m256i*>(p+1);
+        auto* b = reinterpret_cast<__m256i*>(p+9);
+        _mm256_storeu_si256(a,_mm256_add_epi32(_mm256_loadu_si256(a),_mm256_and_si256(m0,delta)));
+        _mm256_storeu_si256(b,_mm256_add_epi32(_mm256_loadu_si256(b),_mm256_and_si256(m1,delta)));
+      };
+      add(n.sizes.data(),dsv);
+      add(n.ones.data(),d1v);
+      return;
+    }
+#endif
     for (long long j = at + 1; j <= n.count; ++j) {
       n.sizes[j] += ds;
       n.ones[j] += d1;
@@ -482,9 +542,17 @@ class DynamicBitVector {
     return result;
   }
 
+  static void check_length(long long n) {
+    if constexpr (PrefixBits == 32) {
+      if (n > std::numeric_limits<Size>::max())
+        throw std::length_error("DynamicBitVector<32> length exceeds UINT32_MAX");
+    }
+  }
+
   // 入力形式に関係なく、Leaf の分布と Internal の構築処理を共有する。
   template <class Fill>
   void build(long long n, Fill fill) {
+    check_length(n);
     clear();
     if (!n) return;
     // 75% を目安に均等分割し、末尾だけ極端に小さくならないようにする。
@@ -540,11 +608,50 @@ class DynamicBitVector {
     swap(a.root, b.root);
   }
 
-  /** @brief ビット列を O(N) で構築する。a の値は 0 または 1。 */
+  /**
+   * @brief ビット列を O(N) で構築する。a の値は 0 または 1。
+   * @details AVX2 が有効な場合、1/4/8 byte の整数入力を64bit単位でパックする。
+   * vector<bool> や他の型は従来のscalar構築を使用する。
+   */
   template <class Bit>
   void assign(const std::vector<Bit>& a) {
     build(static_cast<long long>(a.size()), [&](Leaf& l, long long pos) {
-      for (long long j = 0; j < l.length; ++j) {
+      long long j = 0;
+#if defined(__AVX2__)
+      // vector<bool> のproxyやその他の型は従来のscalar実装を使う。
+      if constexpr (std::is_integral_v<Bit> && !std::is_same_v<Bit, bool> &&
+                    (sizeof(Bit) == 1 || sizeof(Bit) == 4 || sizeof(Bit) == 8)) {
+        const auto zero = _mm256_setzero_si256();
+        for (; j + 64 <= l.length; j += 64) {
+#ifndef NDEBUG
+          for (long long k = 0; k < 64; ++k)
+            assert(a[pos+j+k] == 0 || a[pos+j+k] == 1);
+#endif
+          const Bit* p = a.data() + pos + j;
+          Word word = 0;
+          if constexpr (sizeof(Bit) == 1) {
+            const auto low = _mm256_loadu_si256(reinterpret_cast<const __m256i*>(p));
+            const auto high = _mm256_loadu_si256(reinterpret_cast<const __m256i*>(p+32));
+            word = static_cast<std::uint32_t>(~_mm256_movemask_epi8(_mm256_cmpeq_epi8(low,zero)));
+            word |= Word(static_cast<std::uint32_t>(~_mm256_movemask_epi8(_mm256_cmpeq_epi8(high,zero)))) << 32;
+          } else if constexpr (sizeof(Bit) == 4) {
+            for (long long k = 0; k < 64; k += 8) {
+              const auto v = _mm256_loadu_si256(reinterpret_cast<const __m256i*>(p+k));
+              const auto bits = static_cast<std::uint32_t>(_mm256_movemask_ps(_mm256_castsi256_ps(_mm256_cmpeq_epi32(v,zero))));
+              word |= Word(0xff ^ bits) << k;
+            }
+          } else {
+            for (long long k = 0; k < 64; k += 4) {
+              const auto v = _mm256_loadu_si256(reinterpret_cast<const __m256i*>(p+k));
+              const auto bits = static_cast<std::uint32_t>(_mm256_movemask_pd(_mm256_castsi256_pd(_mm256_cmpeq_epi64(v,zero))));
+              word |= Word(0xf ^ bits) << k;
+            }
+          }
+          l.words[j/64] = word;
+        }
+      }
+#endif
+      for (; j < l.length; ++j) {
         assert(a[pos + j] == 0 || a[pos + j] == 1);
         l.words[j / 64] |= Word{static_cast<bool>(a[pos + j])} << (j % 64);
       }
@@ -560,6 +667,7 @@ class DynamicBitVector {
    * O(1+ceil(N/64)) 時間（固定サイズの Leaf / Internal）。
    */
   void assign_packed(const std::vector<std::uint64_t>& packed, long long n) {
+    check_length(n);
     assert(n >= 0 && packed.size() == static_cast<std::size_t>(n / 64 + (n % 64 != 0)));
     build(n, [&](Leaf& l, long long pos) {
       const long long used = words_for(l.length);
@@ -689,6 +797,7 @@ class DynamicBitVector {
   /** @brief pos に value を挿入し、挿入前の [0,pos) の1の個数を返す。 */
   long long insert_rank(long long pos, bool value) {
     assert(0 <= pos && pos <= size());
+    if constexpr (PrefixBits == 32) check_length(size() + 1);
     if (root == nil) {
       Leaf l;
       l.insert(0, value);
