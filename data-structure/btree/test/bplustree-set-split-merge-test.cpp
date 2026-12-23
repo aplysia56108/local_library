@@ -5,7 +5,6 @@
 #include <functional>
 #include <iostream>
 #include <iterator>
-#include <memory>
 #include <utility>
 #include <vector>
 
@@ -44,7 +43,7 @@ void split_merge_tests() {
     const auto old_bbegin = tree.bbegin();
     const auto old_end = tree.end();
     const auto saved = tree.nth(61);
-    const long long* saved_address = std::addressof(*saved);
+    const long long saved_value = *saved;
 
     Tree right = tree.split_by_index(cut);
     check_content_and_lookup(
@@ -53,7 +52,7 @@ void split_merge_tests() {
         right, std::vector<long long>(values.begin() + cut, values.end()));
     assert(tree.bbegin() == old_bbegin);
     assert(tree.end() == old_end);
-    assert(std::addressof(*saved) == saved_address);
+    assert(*saved == saved_value);
     if (61 < cut)
       assert(saved == tree.nth(61));
     else
@@ -64,6 +63,7 @@ void split_merge_tests() {
     assert(right.empty());
     assert(tree.bbegin() == old_bbegin && tree.end() == old_end);
     assert(saved == tree.nth(61));
+    assert(*saved == saved_value);
     right.insert(1000);
     assert(right.erase(1000) == 1);
     assert(right.empty());
@@ -153,7 +153,28 @@ void descending_split_merge_tests() {
             << Capacity << ")\n";
 }
 
+/** @brief Leaf Pool の拡張後も実要素 iterator が有効であることを確認する。 */
+void iterator_pool_growth_test() {
+  using Tree = Bplustree_Set<long long, SetType::Set, std::less<long long>, 4>;
+  Tree tree;
+  tree.insert(10);
+  const auto saved = tree.begin();
+  // 同じコンテナ型の大量生成・挿入で共有 Pool の拡張を誘発する。
+  Tree other;
+  for (long long i = 0; i < 16384; ++i) other.insert(i);
+  assert(saved == tree.begin());
+  assert(*saved == 10);
+  auto right = tree.split_by_index(0);
+  assert(saved == right.begin());
+  assert(*saved == 10);
+  tree.merge(right);
+  assert(saved == tree.begin());
+  assert(*saved == 10);
+  std::cerr << "iterator pool growth test passed!\n";
+}
+
 signed main() {
+  iterator_pool_growth_test();
   split_merge_tests<SetType::Set, 4>();
   split_merge_tests<SetType::Set, 8>();
   split_merge_tests<SetType::MultiSet, 4>();

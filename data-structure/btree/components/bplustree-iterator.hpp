@@ -10,6 +10,7 @@
 #include <type_traits>
 
 #include "data-structure/btree/components/bplustree-node.hpp"
+#include "data-structure/btree/components/bplustree-node-access.hpp"
 
 namespace Bplustree {
 
@@ -61,7 +62,8 @@ class Iterator {
 
  protected:
   using Leaf = typename Traits::Leaf;
-  using Internal = typename Traits::Internal;
+  using Node = typename Traits::Node;
+  using Access = NodeAccess<Traits>;
   using T = typename Traits::T;
   using Pools = NodePools<Traits>;
   using Epoch = IteratorEpoch<Traits>;
@@ -69,14 +71,11 @@ class Iterator {
   static constexpr id_type null_id = NodePools<Traits>::null_id;
 
   // lazy=false を明示した Traits では value epoch をコンパイル時に省略。
-  // 未宣言の場合はカスタム Traits との互換性のため Lazy ありとして扱う。
   static constexpr bool HasLazy = [] {
     if constexpr (requires { Traits::lazy; })
       return Traits::lazy;
     else
-      // 既存のカスタムTraitsはlazy宣言なしでapply_lazy()を実装できる。
-      // 未宣言の場合は安全のためLazyありとして扱う。
-      return true;
+      return false;
   }();
 
   // LazyがないTraitsでは値epochのキャッシュ自体を保持しない。
@@ -92,38 +91,39 @@ class Iterator {
   static Leaf& get_leaf(const id_type& id) {
     return Pools::leaves()[id];
   }
-  static Internal& get_node(const id_type& id) {
-    return Pools::internals()[id];
+  static Node& get_node(const id_type& id) {
+    return Access::get(id);
   }
   Leaf& this_leaf() const {
     return get_leaf(leaf_id_);
   }
 
-  static void reverse_path(id_type node_id) {
-    auto& node = get_node(node_id);
-    if (node.parent != null_id) reverse_path(node.parent);
+  template <class N>
+  static void reverse_path(N& node) {
+    if (node.parent != null_id) reverse_path(node.get_parent());
     node.apply_reverse();
   }
 
-  static void materialize_path(id_type node_id) {
-    auto& node = get_node(node_id);
-    if (node.parent != null_id) materialize_path(node.parent);
+  template <class N>
+  static void materialize_path(N& node) {
+    if (node.parent != null_id) materialize_path(node.get_parent());
     node.materialize();
   }
 
   void materialize_path() const {
-    materialize_path(this_leaf().parent);
+    materialize_path(this_leaf().get_parent());
   }
 
   /** @brief position 世代が古ければ、根からの経路にある反転のみ伝搬する。 */
   void ensure_position_path() const {
     if (validated_position_epoch_ != Epoch::position) {
-      reverse_path(this_leaf().parent);
+      reverse_path(this_leaf().get_parent());
       validated_position_epoch_ = Epoch::position;
     }
   }
 
-  /** @brief 値参照前に必要な遅延作用を伝搬し、position/value 世代を確定する。 */
+  /** @brief 値参照前に必要な遅延作用を伝搬し、position/value 世代を確定する。
+   */
   void ensure_value_path() const {
     if constexpr (HasLazy) {
       if (validated_value_epoch_ != Epoch::value) {
@@ -136,14 +136,14 @@ class Iterator {
     }
   }
 
-  static void refresh_path(id_type node_id) {
-    auto& node = get_node(node_id);
+  template <class N>
+  static void refresh_path(N& node) {
     node.refresh_metadata();
-    if (node.parent != null_id) refresh_path(node.parent);
+    if (node.parent != null_id) refresh_path(node.get_parent());
   }
 
   void refresh_path() const {
-    refresh_path(this_leaf().parent);
+    refresh_path(this_leaf().get_parent());
   }
 
   /**
@@ -165,7 +165,7 @@ class Iterator {
       // Leafの親は必ず最下層Internal（level == 0）。
       // positionを確定した後、同じ親の中なら汎用locateを使わずに
       // 子IDを直接取得できる。位置epochはすでに検証済み。
-      auto& bottom = get_node(node_id);
+      auto& bottom = leaf.get_parent();
       if (0 <= to_index &&
           to_index < static_cast<std::ptrdiff_t>(bottom.count)) {
         leaf_id_ = bottom.children[static_cast<std::size_t>(to_index)];
@@ -179,21 +179,78 @@ class Iterator {
         if constexpr (HasLazy) {
           // Lazyありの場合だけ、値epochと未伝搬タグを確認する。
           bool value_clean = validated_value_epoch_ == Epoch::value;
-          leaf_id_ = node.template locate<false>(to_index, &value_clean);
+          leaf_id_ =
+              Access::template locate<false>(node_id, to_index, &value_clean);
           validated_position_epoch_ = Epoch::position;
           validated_value_epoch_ = value_clean ? Epoch::value : 0;
         } else {
           // Set / Vector / Segtreeには値epochもLazy検証も不要。
-          leaf_id_ = node.template locate<false>(to_index);
+          leaf_id_ = Access::template locate<false>(node_id, to_index);
           validated_position_epoch_ = Epoch::position;
         }
         return;
       }
       assert(node.parent != null_id);
+      const auto& parent = node.get_parent();
       for (std::size_t i = 0; i < node.position; ++i) {
-        to_index += get_node(node.parent).child_size(i);
+        to_index += parent.sizes[i];
       }
       node_id = node.parent;
+    }
+  }
+
+  /**
+   * @brief 隣接 Leaf へ移動する。
+   * @details Lazy なしでは兄弟部分木の端を直接探索する。
+   * Lazy ありでは既存の advance により値 epoch を維持する。
+   * ### 計算量
+   * 同一 BottomNode 内は O(1)、境界では O(木の高さ)。
+   * 未伝搬の反転の処理時間を除く。
+   */
+  template <bool Forward>
+  void step() {
+    if constexpr (HasLazy) {
+      advance(Forward ? 1 : -1);
+    } else {
+      assert(leaf_id_ != null_id);
+      ensure_position_path();
+      auto& leaf = this_leaf();
+      auto& bottom = leaf.get_parent();
+      auto next_position = [](const auto& node, std::size_t count) {
+        if constexpr (Forward)
+          return std::size_t(node.position) + 1;
+        else
+          return node.position ? std::size_t(node.position) - 1 : count;
+      };
+      auto index = next_position(leaf, bottom.count);
+      if (index < bottom.count) {
+        leaf_id_ = bottom.children[index];
+        return;
+      }
+
+      id_type parent_id = bottom.parent;
+      auto position = bottom.position;
+      while (parent_id != null_id) {
+        auto& parent = Pools::template get<NodeType::Upper>(parent_id);
+        const auto sibling = Forward ? std::size_t(position) + 1
+                                     : (position ? std::size_t(position) - 1
+                                                 : std::size_t(parent.count));
+        if (sibling < parent.count) {
+          auto child_id = parent.children[sibling];
+          while (!Pools::is_bottom(child_id)) {
+            auto& child = Pools::template get<NodeType::Upper>(child_id);
+            child.apply_reverse();
+            child_id = child.children[Forward ? 0 : child.count - 1];
+          }
+          auto& child = Pools::template get<NodeType::Bottom>(child_id);
+          child.apply_reverse();
+          leaf_id_ = child.children[Forward ? 0 : child.count - 1];
+          return;
+        }
+        position = parent.position;
+        parent_id = parent.parent;
+      }
+      assert(false && "iterator step out of range");
     }
   }
 
@@ -214,8 +271,7 @@ class Iterator {
    * @brief Leaf ID を受け取り、任意で検証済みの世代を記録する。
    * @details Position なら位置経路、Value なら位置と値経路が確定済み。
    */
-  explicit Iterator(id_type leaf_id,
-                    Validation validation = Validation::None)
+  explicit Iterator(id_type leaf_id, Validation validation = Validation::None)
       : leaf_id_(leaf_id) {
     if (validation != Validation::None)
       validated_position_epoch_ = Epoch::position;
@@ -258,7 +314,7 @@ class Iterator {
   }
 
   Iterator& operator++() {
-    advance(1);
+    step<true>();
     return *this;
   }
 
@@ -269,7 +325,7 @@ class Iterator {
   }
 
   Iterator& operator--() {
-    advance(-1);
+    step<false>();
     return *this;
   }
 
@@ -280,7 +336,9 @@ class Iterator {
   }
 
   Iterator& operator+=(std::ptrdiff_t offset) {
-    advance(offset);
+    if (offset == 1) step<true>();
+    else if (offset == -1) step<false>();
+    else advance(offset);
     return *this;
   }
 
@@ -317,10 +375,12 @@ class Iterator {
       auto& l_node = get_node(l_node_id);
       auto& r_node = get_node(r_node_id);
       assert(l_node.parent != null_id && r_node.parent != null_id);
+      const auto& l_parent = l_node.get_parent();
+      const auto& r_parent = r_node.get_parent();
       for (std::size_t i = 0; i < l_node.position; ++i)
-        l_index += get_node(l_node.parent).child_size(i);
+        l_index += l_parent.sizes[i];
       for (std::size_t i = 0; i < r_node.position; ++i)
-        r_index += get_node(r_node.parent).child_size(i);
+        r_index += r_parent.sizes[i];
 
       l_node_id = l_node.parent;
       r_node_id = r_node.parent;
@@ -337,7 +397,8 @@ class Iterator {
     return (lhs - rhs) <=> 0;
   }
 
-  // 同一性は Leaf ID のみで判定する。epoch はキャッシュ状態であり等値性に含めない。
+  // 同一性は Leaf ID のみで判定する。epoch
+  // はキャッシュ状態であり等値性に含めない。
   friend bool operator==(const Iterator& lhs, const Iterator& rhs) {
     return lhs.leaf_id_ == rhs.leaf_id_;
   }
