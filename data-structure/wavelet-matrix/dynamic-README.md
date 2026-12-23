@@ -3,21 +3,30 @@
 [DynamicBitVector](../bit-vector/README.md) を各ビット層に使用し、位置指定の挿入・削除・点更新に対応する Wavelet Matrix。
 静的版 `WaveletMatrix` / `CompressedWaveletMatrix` とクエリの名前・添字・順位・区間の意味を揃えている。
 
-## prefix のビット数
+## 値域の型と prefix のビット数
 
 ```cpp
-DynamicWaveletMatrix<> wm32;            // 既定の32bit prefix
-DynamicWaveletMatrix<32> wm32_2;        // 明示指定
-DynamicWaveletMatrix<64> wm64;          // 64bit prefix
-CompressedDynamicWaveletMatrix<32> c32;
-CompressedDynamicWaveletMatrix<64> c64;
+DynamicWaveletMatrix<> wm;                        // long long 全域、32bit prefix
+DynamicWaveletMatrix<long long> wm2;               // 同上
+DynamicWaveletMatrix<std::int32_t> wm32;           // 符号付き32bit全域、32bit prefix
+DynamicWaveletMatrix<std::uint32_t> u32;           // [0, UINT32_MAX]、32bit prefix
+DynamicWaveletMatrix<std::int32_t, 64> wm64;       // 符号付き32bit全域、64bit prefix
+CompressedDynamicWaveletMatrix<long long, 64> c64;
 ```
 
-テンプレート引数は各層の内部累積和のビット数（32または64）であり、格納する値のビット数ではない。
-どちらの版でも long long 全域の値を扱える。32bit版の列長は UINT32_MAX 以下（超過時は
-std::length_error）。公開APIの添字・順位・値の型は従来通り long long。
-変数宣言では型推論により `DynamicWaveletMatrix wm(a);` と書ける。型名として利用する際は
-`DynamicWaveletMatrix<>` / `CompressedDynamicWaveletMatrix<>` と書く。
+第1テンプレート引数は値域を指定する整数型（既定は long long）。全値が long long に
+収まる整数型を指定できる。uint64_t は公開 API の値が long long のため対象外。
+通常版の既定値域は指定型の全域で、実行時指定でさらに狭めることもできる。
+座標圧縮版では登録可能な値域を指定するが、層数は登録キー数によって決まる。
+
+第2テンプレート引数は各層の内部累積和のビット数（32または64、既定は32）。
+32bit prefix版の列長は UINT32_MAX 以下（超過時は std::length_error）。
+公開APIの添字・順位・値・検索しきい値の型は従来通り long long。
+初期列・universe は long long に収まる整数型の vector を受け付ける。
+
+変数宣言では型推論により `DynamicWaveletMatrix wm(a);` と書ける。
+この場合の値域型は入力 vector の要素型によらず既定の long long。
+型名として利用する際は `DynamicWaveletMatrix<>` / `CompressedDynamicWaveletMatrix<>` と書く。
 
 ## 通常版
 
@@ -45,7 +54,8 @@ DynamicWaveletMatrix narrow2(a, -10, 10);
 ```
 
 静的版とは異なり、初期列以外の値も後から挿入されるため、初期列だけから値域を推定しない。
-デフォルトは符号付き64bit全域。値域 `[lo,hi]` を指定した場合は
+デフォルトは第1テンプレート引数で指定した整数型の全域（省略時は符号付き64bit全域）。
+値域 `[lo,hi]` を指定した場合はその型の全域内に収めること（assert による事前条件）。
 差を符号なし整数で表現し、必要なビット数（B）だけ層を構築する。
 例えば `[0,10^9]` では30層、`[-10,10]` では5層、lo == hi では0層。
 `bit_width()` で層数を取得できる。
@@ -69,6 +79,7 @@ wm.less(0, 3, 300);      // 1（未登録のしきい値も可）
 ```
 
 あらかじめ、初期列と将来 insert / set する値を含む universe を指定する。
+登録する値は第1テンプレート引数の値域内であること（assert による事前条件）。
 事前に重複を除去して順位へ変換するため、K 種類の値で B = ceil(log2 K) 層
 （K <= 1 なら0層）まで削減できる。
 1引数で構築すると初期列の値だけが登録される。
@@ -127,7 +138,7 @@ move_rank は削除・挿入の共通Internalでの累積和更新を融合し�
 ## 検証・ベンチマーク
 
 - `test/dynamic-wavelet-matrix-test.cpp`：通常版・座標圧縮版、64bit境界、固定値域、
-  0層、全位置の小規模全列挙、固定 seed の乱択更新、7万要素からの削除・再利用。
+  型指定（符号付き・符号なし8/16/32bit）、0層、全位置の小規模全列挙、固定 seed の乱択更新、7万要素からの削除・再利用。
 - `verify/lc_point_set_range_frequency*.cpp`：Library Checker の Point Set Range Frequency。
 - `verify/dynamic-wavelet-matrix-stress.cpp`：7万要素の64bit整数列への乱択変更と参照比較。
 - `benchmark/wavelet-matrix/dynamic/`：狭い値域 / 64bit全域で、build、query（access / kth / freq /
