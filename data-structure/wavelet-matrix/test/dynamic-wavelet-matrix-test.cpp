@@ -4,6 +4,7 @@
 #include <iostream>
 #include <limits>
 #include <random>
+#include <type_traits>
 #include <utility>
 #include <vector>
 
@@ -332,7 +333,34 @@ void all_tests() {
   std::cerr << "All DynamicWaveletMatrix tests passed!\n";
 }
 
+void template_api_tests() {
+  DynamicWaveletMatrix empty;
+  DynamicWaveletMatrix deduced({lo64,0,hi64});
+  DynamicWaveletMatrix bounded({-1,0,1},-1,1);
+  DynamicWaveletMatrix<64> wide({lo64,0,hi64});
+  CompressedDynamicWaveletMatrix compressed_empty;
+  CompressedDynamicWaveletMatrix compressed({lo64,0,hi64}, {lo64,0,hi64});
+  CompressedDynamicWaveletMatrix<64> compressed_wide({lo64,0,hi64}, {lo64,0,hi64});
+  static_assert(std::is_same_v<DynamicWaveletMatrix<>, DynamicWaveletMatrix<32>>);
+  static_assert(std::is_same_v<CompressedDynamicWaveletMatrix<>, CompressedDynamicWaveletMatrix<32>>);
+  static_assert(std::is_same_v<decltype(empty), DynamicWaveletMatrix<32>>);
+  static_assert(std::is_same_v<decltype(deduced), DynamicWaveletMatrix<32>>);
+  static_assert(std::is_same_v<decltype(bounded), DynamicWaveletMatrix<32>>);
+  static_assert(std::is_same_v<decltype(compressed_empty), CompressedDynamicWaveletMatrix<32>>);
+  static_assert(std::is_same_v<decltype(compressed), CompressedDynamicWaveletMatrix<32>>);
+  static_assert(!std::is_same_v<decltype(wide), DynamicWaveletMatrix<>>);
+  static_assert(!std::is_same_v<decltype(compressed_wide), CompressedDynamicWaveletMatrix<>>);
+  check_small(empty,{});
+  check_small(deduced,{lo64,0,hi64});
+  check_small(bounded,{-1,0,1});
+  check_small(wide,{lo64,0,hi64});
+  check_small(compressed_empty,{});
+  check_small(compressed,{lo64,0,hi64});
+  check_small(compressed_wide,{lo64,0,hi64});
+}
+
 signed main() {
-  all_tests<DynamicWaveletMatrix, CompressedDynamicWaveletMatrix>();
-  all_tests<DynamicWaveletMatrix32, CompressedDynamicWaveletMatrix32>();
+  template_api_tests();
+  all_tests<DynamicWaveletMatrix<64>, CompressedDynamicWaveletMatrix<64>>();
+  all_tests<DynamicWaveletMatrix<>, CompressedDynamicWaveletMatrix<>>();
 }
