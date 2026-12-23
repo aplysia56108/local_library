@@ -8,11 +8,11 @@
  * @tparam Monoid value_type、op、e を提供するモノイド。
  * @tparam Action action_type、mapping、composition を提供する作用。
  * @tparam ReverseInvariant 積が反転後も不変な場合に限り true。
- * @tparam NodeCapacity Internal の子 ID 配列容量（この型のデフォルトは15）。
+ * @tparam NodeCapacity 内部ノードの子 ID 配列容量（この型のデフォルトは15）。
  * @details
  * composition(f,g) は g の後に f を適用し、
  * mapping(f,x,size) は長さ size の区間積 x に作用する。
- * Internal は遅延作用と順・逆方向の積を管理し、Leaf は作用を受けた時点で
+ * Node は遅延作用と順・逆方向の積を管理し、Leaf は作用を受けた時点で
  * 値を直接更新する。作用の単位元や作用同士の等価比較は必須ではない。
  * get / operator[] / iterator は読み取り専用で、set / Setter で点更新する。
  * apply(l,r,f) / all_apply(f)、区間積・境界探索・反転・分割・結合に対応。

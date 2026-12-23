@@ -30,7 +30,7 @@ struct NodeCRTP;
 /**
  * @brief 位置操作だけを行う基本 Traits。遅延作用・独自集約値を持たない。
  * @tparam value_type 実要素の型。
- * @tparam Capacity Internal の子 ID 配列容量（4～255）。
+ * @tparam Capacity 内部ノードの子 ID 配列容量（4～255）。
  */
 // using value_type = long long;
 // constexpr std::size_t Capacity = 32;
@@ -52,8 +52,8 @@ struct Traits {
 };
 
 /**
- * @brief Leaf / Internal に共通の親 Internal ID と親内の位置。
- * @details Leaf / Internal は異なる Pool の ID 空間を使用する。
+ * @brief 全ノードに共通の親ノード ID と親内の位置。
+ * @details Leaf / BottomNode / UpperNode は別々の Pool に格納する。
  * Pool の再確保では ID は変わらないが、ノードへの参照・ポインタは
  * 無効になり得る。id() / Pool::index() による逆引きは生存中の参照だけに使う。
  */
@@ -104,7 +104,7 @@ struct Leaf : Traits::NodeBase {
 
 /**
  * @brief 子 ID・部分木サイズ・反転フラグを保持する内部ノード。
- * @details level==0 では Leaf ID、level>0 では Internal ID を子とする。
+ * @details level==0 では Leaf、level==1 では BottomNode、level>1 では UpperNode を子とする。
  * 論理的に有効な子は children[0,count) だけで、残りは未規定。
  * 通常 count<NodeCap。挿入直後のみ count==NodeCap が一時的に許される。
  * 子の移動は ID を付け替えるだけで、Leaf の実体はコピーしない。
@@ -138,14 +138,14 @@ struct Node : Traits::NodeBase {
 };
 
 /**
- * @brief Internal / BottomInternal の共通操作を派生型の静的型で選ぶ CRTP。
- * @details
- * Derived が持つ *_typed<IsBottom>() を呼び、Leaf 子と Internal 子で
- * 異なる処理を compile-time に確定する。フィールドを持たない mixin。
- * 既存の Internal& API から呼ぶ場合だけ、level による境界 dispatch を残す。
+ * @brief BottomNode / UpperNode の共通構造操作。
+ * @details IsBottom で Leaf 子と内部ノード子の処理をコンパイル時に選ぶ。
+ * Traits::Node の共通フィールドを継承し、Derived に metadata の hook を委譲する。
+ * UpperNode の子の種類は level によって決まる。CRTP 自体はフィールドを追加しない。
  *
- * これは実験版: 上層と最下層の具体型は兄弟クラスとし、
- * Traits::Internal を共通基底にして metadata・既存 API を共有する。
+ * ### 計算量
+ * 子の型付き参照・キャッシュ参照は O(1)、局所の移動・反転・分割は O(NodeCap)。
+ * locate は最悪 O(NodeCap * 木の高さ)。Pool 再確保と派生 hook の計算量は別途考慮する。
  */
 // using Derived = Traits::UpperNode;
 // constexpr bool IsBottom = false;
@@ -271,7 +271,7 @@ struct NodeCRTP : Traits::Node {
     }
   }
 
-  /** @brief 移動元の末尾区間を一括移動する。子の実サイズを使用する。
+  /** @brief 移動元の末尾区間を一括移動する。Upper では移動元の sizes/counts キャッシュを使用する。
    * ### 計算量
    * O(移動する子の個数)。
    */
@@ -358,7 +358,7 @@ struct NodeCRTP : Traits::Node {
 
   bool insert(id_type child, pos_type index) {
     assert(child != null_id && index <= this->count && this->count < NodeCap);
-    // move_child により count が増えるので、ループ上限を退避する。
+    // shift_child により count が増えるので、ループ上限を退避する。
     const pos_type old_count = this->count;
     for (pos_type i = old_count; i > index; --i)
       shift_child(i, i - 1);

@@ -149,7 +149,7 @@ class Iterator {
   /**
    * @brief 現在の Leaf から offset 個だけ移動する。
    * @details Lazy を値に反映せず、位置情報だけ確定する。
-   * Lazy なしの同一最下層 Internal 内移動は O(1)。
+   * Lazy なしの同一BottomNode 内移動は O(1)。
    * 範囲外への移動は未定義（assert による部分的な検出のみ）。
    */
   void advance(std::ptrdiff_t offset) {
@@ -162,7 +162,7 @@ class Iterator {
     id_type node_id = leaf.parent;
 
     if constexpr (!HasLazy) {
-      // Leafの親は必ず最下層Internal（level == 0）。
+      // Leafの親は必ずBottomNode（level == 0）。
       // positionを確定した後、同じ親の中なら汎用locateを使わずに
       // 子IDを直接取得できる。位置epochはすでに検証済み。
       auto& bottom = leaf.get_parent();

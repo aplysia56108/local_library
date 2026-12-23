@@ -18,13 +18,14 @@ enum class SetType { Set, MultiSet };
  * @tparam Key キー型。
  * @tparam Type Set（等価キーを重複排除）または MultiSet（重複を保持）。
  * @tparam Compare 厳密弱順序を与える比較器。
- * @tparam NodeCapacity Internal の子 ID 配列の容量。
+ * @tparam NodeCapacity 内部ノードの子 ID 配列の容量。
  * @details Base を protected 継承して位置による更新・反転を隠す。
- * iterator は const、添字参照も読み取り専用。境界探索は Internal の
+ * iterator は const、添字参照も読み取り専用。境界探索は Node の
  * min_leaf_id を使って1本の探索経路を降りる。
  *
  * ### 計算量
- * lower_bound / upper_bound: O(NodeCapacity * 木の高さ)。
+ * lower_bound / upper_bound: 各ノード内を二分探索し、最悪 O(NodeCapacity * 木の高さ)
+ * （隣接 iterator の移動を含む）。
  * insert / erase: 上記探索と Base の構造変更。
  */
 template <class Key = long long, SetType Type = SetType::Set,
@@ -70,7 +71,7 @@ class Bplustree_Set
   /**
    * @brief 最右の「key より小さい／以下」の Leaf ID を探索する。
    * @details Equal=false では <、true では <=。先頭番兵を下限として
-   * 各 Internal の子の先頭キーを比較し、1経路を下降する。
+   * 各内部ノード の子の先頭キーを比較し、1経路を下降する。
    */
   template <bool Equal>
   id_type max_l(id_type node_id, const Key& key) const {
@@ -229,7 +230,7 @@ class Bplustree_Set
    * 固定番兵 ID はそれぞれの木に残り、実要素 Leaf と iterator は維持する。
    * 返り値には比較器をコピーするため、Compare のコピー構築が必要。
    * ### 計算量
-   * O(NodeCapacity * log N)
+   * O(NodeCapacity * 木の高さ)
    */
   Bplustree_Set split(iterator pos)
     requires std::copy_constructible<Compare>
@@ -242,7 +243,7 @@ class Bplustree_Set
   /**
    * @brief 先頭 index 要素を自身に残し、残りを返す。
    * ### 計算量
-   * O(NodeCapacity * log N)
+   * O(NodeCapacity * 木の高さ)
    */
   Bplustree_Set split_by_index(size_type index)
     requires std::copy_constructible<Compare>
@@ -254,7 +255,7 @@ class Bplustree_Set
    * @brief key 未満を自身に残し、key 以上を返す。
    * @details 比較器の順序に従う。Multiset の等価キーはすべて右側に入る。
    * ### 計算量
-   * O(NodeCapacity * log N)
+   * O(NodeCapacity * 木の高さ)
    */
   Bplustree_Set split_by_key(const Key& key)
     requires std::copy_constructible<Compare>
@@ -273,7 +274,7 @@ class Bplustree_Set
    * max(left) <= min(right) を要する (compare_ による順序)。
    * 実要素の Leaf ID と iterator の同一性は維持する。
    * ### 計算量
-   * O(NodeCapacity * log(N + M))
+   * O(NodeCapacity * 左右の木の最大の高さ)
    */
   void merge(Bplustree_Set& right) {
     assert(this != &right);

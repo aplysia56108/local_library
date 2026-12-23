@@ -22,7 +22,7 @@ namespace Bplustree {
 
 /**
  * @brief 位置指定の B+tree 共通基盤。1要素を1 Leaf として保持する。
- * @tparam Traits 要素型、ノード型、Internal 容量、追加メタデータを定義する型。
+ * @tparam Traits 要素型、ノード型、内部ノード容量、追加メタデータを定義する型。
  * @details
  * root_ が指す ID 木と、オブジェクト固有の前後2個の番兵 Leaf を所有する。
  * 番兵 ID は構造変更・swap・reverse 後も固定される。実要素の Leaf ID は
@@ -71,7 +71,7 @@ class Base {
     return Access::get(id);
   }
   /**
-   * @brief 単一の構造変更で発生し得る Internal の追加確保を先行して行う。
+   * @brief 単一の構造変更で発生し得る 内部ノードの追加確保を先行して行う。
    * @details 各階層で最大1個の分割ノードと、新しい根1個を見込む。
    * 参照取得前に呼び出し、その操作中に Pool が再確保されないようにする。
    * ### 計算量
@@ -83,7 +83,7 @@ class Base {
   }
 
   /**
-   * @brief 分割・結合の複合操作に必要な Internal 容量を確保する。
+   * @brief 分割・結合の複合操作に必要な 内部ノード容量を確保する。
    * @details divide と unite が複数回連続するため、各階層に
    * 複数の新規ノードを許容する保守的な上限を使用する。
    */
@@ -153,7 +153,7 @@ class Base {
     Epoch::invalidate_all();
   }
 
-  /** @brief 子が1つだけの根を縮め、古い Internal を回収する。 */
+  /** @brief 子が1つだけの根を縮め、古い内部ノード を回収する。 */
   static void cut_root(id_type& root) {
     while (!Pools::is_bottom(root)) {
       auto& node = Pools::template get<NodeType::Upper>(root);
@@ -172,7 +172,7 @@ class Base {
    * @brief 固定番兵を残し、values をコピーした新しい木を一括構築する。
    * @details 旧要素の Leaf ID は回収する。values は内部の一時バッファ。
    * ### 計算量
-   * O(values.size())（ノード容量を定数とみなす）。
+   * O(新要素数 + 回収する旧ノード数)（ノード容量を定数とみなす）。
    */
   void build(std::vector<T>& values) {
     if (values.empty()) return init();
@@ -328,7 +328,7 @@ class Base {
     });
   }
 
-  /** @brief 左端 / 右端の Internal 経路を取得し、反転・Lazy を伝搬する。 */
+  /** @brief 左端 / 右端の 内部ノード経路を取得し、反転・Lazy を伝搬する。 */
   struct EndNodes {
     // level は pos_type。最大 level + 1 個の内部ノードを保持する。
     std::array<id_type, std::size_t{std::numeric_limits<pos_type>::max()} + 1> ids;
@@ -418,7 +418,7 @@ class Base {
 
   /**
    * @brief 指定 Leaf の直前で木を左右に分割し、右側の根 ID を返す。
-   * @details 中間の空 Internal は、端の経路を ID でたどって除去・統合する。
+   * @details 中間の空の内部ノード は、端の経路を ID でたどって除去・統合する。
    */
   static id_type devide(id_type& root, id_type leaf_id) {
     auto& leaf = get_leaf(leaf_id);
@@ -719,7 +719,11 @@ class Base {
     assert(first <= last && last <= size());
     return erase(nth(first), nth(last));
   }
-  /** @brief 半開区間 [first,last) を削除し、削除直後の iterator を返す。 */
+  /**
+   * @brief 半開区間 [first,last) を削除し、削除直後の iterator を返す。
+   * ### 計算量
+   * O(NodeCapacity * 木の高さ + 回収するノード数)（Pool 再確保を除く）。
+   */
   iterator erase(iterator first, iterator last) {
     if (first == last) return last;
     reserve_for_restructure(root_);

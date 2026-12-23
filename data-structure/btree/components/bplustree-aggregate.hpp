@@ -25,7 +25,7 @@ struct AggregateNodeCRTP;
  * @tparam M モノイド（value_type、op、e を提供）。
  * @tparam A 作用（action_type、mapping、composition を提供）または NoAction。
  * @tparam R 反転で積が不変なら true。
- * @tparam C Internal の子 ID 配列容量（4～255）。
+ * @tparam C 内部ノードの子 ID 配列容量（4～255）。
  */
 template <class M, class A, bool R, std::size_t C>
 struct AggregateTraits {
@@ -182,8 +182,8 @@ struct AggregateTraits<M, A, R, C>::Leaf
 };
 
 /**
- * @brief 順方向・逆方向の積と未伝搬の作用を保持する Internal。
- * @details level==0 の子は Leaf、それ以外は Internal。
+ * @brief 順方向・逆方向の積と未伝搬の作用を保持する共有 Node。
+ * @details level==0 の子は Leaf、それ以外は BottomNode / UpperNode。
  * R=true では逆方向積が順方向積と等しい前提で演算を省略する。
  * 反転フラグ・pending が残っていても積は論理状態と一致させる。
  */
@@ -234,8 +234,8 @@ struct AggregateTraits<M, A, R, C>::BottomNode
  * @tparam M モノイド型。
  * @tparam A 作用型、または NoAction。
  * @tparam R true なら逆順の積も順方向積と一致することを仮定する。
- * @tparam C Internal の子 ID 配列容量。
- * @details 前後番兵の値は M::e()。集約値は Internal のみが保持する。
+ * @tparam C 内部ノードの子 ID 配列容量。
+ * @details 前後番兵の値は M::e()。集約値は Node のみが保持する。
  * Leaf は作用を伝搬された時点で値を書き換える。
  *
  * ### 計算量
@@ -469,7 +469,7 @@ class AggregateTree : public Base<AggregateTraits<M, A, R, C>> {
   /**
    * @brief predicate(prod(left,r)) が真である最大の r。
    * @details 非空区間の積に対して、区間を伸ばすと真から偽へのみ
-   * 変化する述語を要求する。predicate(M::e()) は呼び出さない。
+   * 変化する述語を要求する。空区間に対する predicate の呼び出しは行わない。
    * ### 計算量
    * O(C * 木の高さ)（モノイドと述語は O(1)）。
    */
@@ -487,7 +487,7 @@ class AggregateTree : public Base<AggregateTraits<M, A, R, C>> {
   /**
    * @brief predicate(prod(l,right)) が真である最小の l。
    * @details 非空区間の積に対して、区間を左へ伸ばすと真から偽へのみ
-   * 変化する述語を要求する。predicate(M::e()) は呼び出さない。
+   * 変化する述語を要求する。空区間に対する predicate の呼び出しは行わない。
    * ### 計算量
    * O(C * 木の高さ)（モノイドと述語は O(1)）。
    */

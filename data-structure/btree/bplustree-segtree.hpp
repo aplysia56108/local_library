@@ -6,7 +6,7 @@
 /**
  * @brief 1要素1Leaf の B+tree による動的セグメント木。
  * @tparam Monoid value_type、op(a,b)、e() を持つモノイド。
- * @tparam NodeCapacity Internal の子 ID 配列容量。
+ * @tparam NodeCapacity 内部ノードの子 ID 配列容量。
  * @details
  * 区間積 prod / reverse_prod、全体積 all_prod / all_reverse_prod、
  * 境界探索 max_right / min_left、位置指定の insert / erase、

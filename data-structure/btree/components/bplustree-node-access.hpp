@@ -10,7 +10,7 @@ namespace Bplustree {
 /**
  * @brief ID だけを保持する Base / Iterator のための型付き呼び出し境界。
  * @details
- * Internal ID を BottomNode / UpperNode に一度振り分けた後は
+ * 内部ノード ID を BottomNode / UpperNode に一度振り分けた後は
  * CRTP の具象型メンバを静的に呼び出す。
  * Node& は共通構造フィールドの参照専用。型固有の操作は with() を通す。
  *
