@@ -16,10 +16,10 @@ using Values = std::vector<long long>;
 constexpr long long lo64 = std::numeric_limits<long long>::min();
 constexpr long long hi64 = std::numeric_limits<long long>::max();
 
-template <class WM>
-void check_range(const WM& wm, const Values& a, long long l, long long r,
-                 long long x, long long y, long long k = 0) {
-  Values sorted(a.begin()+l, a.begin()+r);
+template <class WM, class T>
+void check_range(const WM& wm, const std::vector<T>& a, long long l, long long r,
+                 std::type_identity_t<T> x, std::type_identity_t<T> y, long long k = 0) {
+  std::vector<T> sorted(a.begin()+l, a.begin()+r);
   std::sort(sorted.begin(),sorted.end());
   const auto low = std::lower_bound(sorted.begin(), sorted.end(), x);
   const auto up = std::upper_bound(sorted.begin(), sorted.end(), x);
@@ -39,8 +39,8 @@ void check_range(const WM& wm, const Values& a, long long l, long long r,
   }
 }
 
-template <class WM>
-void check_values(const WM& wm, const Values& a) {
+template <class WM, class T>
+void check_values(const WM& wm, const std::vector<T>& a) {
   assert(wm.size() == static_cast<long long>(a.size()));
   assert(wm.empty() == a.empty());
   for (long long i = 0; i < wm.size(); ++i) assert(wm[i] == a[i]);
@@ -156,8 +156,8 @@ void exhaustive_updates() {
   std::cerr << "exhaustive update tests passed!\n";
 }
 
-template <class WM, class RandomValue>
-void random_test(WM w, Values a, RandomValue random_value, unsigned long long seed) {
+template <class WM, class RandomValue, class T = long long>
+void random_test(WM w, std::vector<T> a, RandomValue random_value, unsigned long long seed) {
   std::mt19937_64 rng(seed);
   check_values(w,a);
   for (long long j = 0; j < 3000; ++j) {
@@ -182,7 +182,7 @@ void random_test(WM w, Values a, RandomValue random_value, unsigned long long se
     const auto kth = left == right ? 0 : static_cast<long long>(rng()%(right-left));
     const auto y = random_value(rng);
     check_range(w,a,left,right,x,y,kth);
-    check_range(w,a,left,right,lo64,hi64,kth);
+    check_range(w,a,left,right,std::numeric_limits<T>::lowest(),std::numeric_limits<T>::max(),kth);
     assert(w.size() == static_cast<long long>(a.size()));
     if (!a.empty()) {
       const auto at = rng()%a.size();
@@ -437,12 +437,148 @@ void value_template_tests() {
   static_assert(std::is_same_v<decltype(fallback), DynamicWaveletMatrix<long long,32>>);
   assert(fallback.bit_width() == 64);
   check_small(fallback,{-1,0,1});
-  static_assert(!dynamic_wavelet_matrix_detail::DomainInteger<std::uint64_t>);
+  static_assert(dynamic_wavelet_matrix_detail::DomainInteger<std::uint64_t>);
+  static_assert(std::is_same_v<DynamicWaveletMatrix<std::int32_t>::value_type,long long>);
+  static_assert(std::is_same_v<CompressedDynamicWaveletMatrix<std::uint32_t>::value_type,long long>);
+}
+
+// 全域が long long に収まらない整数型について、端点・構築幅・更新を検査する。
+template <class T, long long PrefixBits>
+void wide_integer_tests() {
+  using WM = DynamicWaveletMatrix<T, PrefixBits>;
+  using CWM = CompressedDynamicWaveletMatrix<T, PrefixBits>;
+  using U = dynamic_wavelet_matrix_detail::UnsignedKey<T>;
+  constexpr T lo = std::numeric_limits<T>::lowest(), hi = std::numeric_limits<T>::max();
+  constexpr long long width = std::numeric_limits<U>::digits;
+  constexpr T pivot = static_cast<T>(U{1} << (width-2));
+  static_assert(std::is_same_v<typename WM::value_type,T>);
+  static_assert(std::is_same_v<typename CWM::value_type,T>);
+  static_assert(std::is_same_v<decltype(std::declval<WM>().kth(0,0,0)),T>);
+  static_assert(std::is_same_v<decltype(std::declval<CWM>().erase(0)),T>);
+  static_assert(std::is_same_v<decltype(std::declval<WM>().count(0,0,T{})),long long>);
+  static_assert(std::is_same_v<decltype(std::declval<CWM>().size()),long long>);
+
+  const std::vector<T> a{hi,lo,pivot,T{0},lo,hi,pivot+1};
+  auto check_all = [&](const auto& w, const std::vector<T>& expected) {
+    check_values(w,expected);
+    for (long long l = 0; l <= w.size(); ++l)
+      for (long long r = l; r <= w.size(); ++r) {
+        check_range(w,expected,l,r,lo,hi);
+        check_range(w,expected,l,r,hi,lo);
+        check_range(w,expected,l,r,pivot,pivot+1,l == r ? 0 : r-l-1);
+      }
+  };
+  WM w(a);
+  CWM c(a);
+  assert(w.bit_width() == width && c.bit_width() == (std::numeric_limits<T>::is_signed ? 3 : 2));
+  check_all(w,a);
+  check_all(c,a);
+  auto exercise = [&](auto& matrix) {
+    auto expected = a;
+    matrix.insert(1,hi);
+    expected.insert(expected.begin()+1,hi);
+    assert(matrix.set(0,lo) == hi);
+    expected[0] = lo;
+    assert(matrix.erase(2) == lo);
+    expected.erase(expected.begin()+2);
+    check_all(matrix,expected);
+    matrix.clear();
+    check_all(matrix,{});
+    matrix.assign(a);
+    check_all(matrix,a);
+    assert(matrix.pop_back() == a.back());
+    matrix.push_back(a.back());
+    check_all(matrix,a);
+  };
+  exercise(w);
+  exercise(c);
+
+  // 型の端点で0層、32/64bitを超える幅の境界、64bitパック末尾、複数Leafを網羅する。
+  std::mt19937_64 rng(128489 + PrefixBits);
+  auto random_key = [](auto& engine) -> U {
+    if constexpr (sizeof(U) > 8)
+      return (U(engine()) << 64) | U(engine());
+    else
+      return U(engine());
+  };
+  for (long long bits : {0LL,1LL,31LL,32LL,33LL,63LL,64LL,65LL,127LL,128LL}) {
+    if (bits > width) continue;
+    const U span = bits == width ? std::numeric_limits<U>::max() : (U{1} << bits)-1;
+    for (T base : {lo, std::bit_cast<T>(static_cast<U>(hi)-span)}) {
+      const T upper = std::bit_cast<T>(static_cast<U>(base)+span);
+      WM bounded(base,upper);
+      assert(bounded.bit_width() == bits);
+      for (long long n : {1LL,63LL,64LL,65LL,129LL,3073LL}) {
+        std::vector<T> input(n);
+        for (auto& x : input)
+          x = std::bit_cast<T>(static_cast<U>(base)+(random_key(rng)&span));
+        input.front() = base;
+        input.back() = upper;
+        bounded.assign(input);
+        check_values(bounded,input);
+        check_range(bounded,input,0,n,base,upper,n/2);
+        if (base != lo) check_range(bounded,input,0,n,base-1,base,n/2);
+        if (upper != hi) check_range(bounded,input,0,n,upper+1,hi,n/2);
+        assert(bounded.set(n/2,upper) == input[n/2]);
+        input[n/2] = upper;
+        bounded.insert(n/2,base);
+        input.insert(input.begin()+n/2,base);
+        assert(bounded.erase(n/2) == base);
+        input.erase(input.begin()+n/2);
+        check_values(bounded,input);
+      }
+    }
+  }
+  auto full = [&](auto& engine) { return std::bit_cast<T>(random_key(engine)); };
+  random_test(WM(a),a,full,489128);
+  auto registered = [&](auto& engine) { return a[engine()%a.size()]; };
+  random_test(CWM(a),a,registered,490128);
+
+  // 異なる幅・符号のvector、初期化リスト、登録表の再構築。
+  WM mixed(std::vector<long long>{0,1});
+  assert(mixed[1] == T{1});
+  mixed.assign({lo,hi});
+  assert(mixed[0] == lo && mixed[1] == hi);
+  CWM compressed(std::vector<long long>{0}, std::vector<T>{lo,0,1,hi});
+  compressed.insert(1,hi);
+  assert(compressed.set(0,lo) == T{0});
+  compressed.assign({hi,lo},{lo,hi});
+  assert(compressed.bit_width() == 1 && compressed[0] == hi && compressed[1] == lo);
+  compressed.assign({hi},{hi});
+  assert(compressed.bit_width() == 0 && compressed[0] == hi);
+  assert(!compressed.registered(lo));
+  std::cerr << "wide integer tests passed!\n";
+}
+
+void wide_value_template_tests() {
+  using dynamic_wavelet_matrix_detail::integer_less;
+  wide_integer_tests<std::uint64_t,32>();
+  wide_integer_tests<std::uint64_t,64>();
+  static_assert(integer_less(-1LL,std::uint64_t{0}));
+  static_assert(!integer_less(std::uint64_t{0},-1LL));
+#if defined(__SIZEOF_INT128__)
+  wide_integer_tests<__int128_t,32>();
+  wide_integer_tests<__int128_t,64>();
+  wide_integer_tests<__uint128_t,32>();
+  wide_integer_tests<__uint128_t,64>();
+  static_assert(integer_less(std::numeric_limits<__int128_t>::max(),
+                            std::numeric_limits<__uint128_t>::max()));
+  static_assert(!integer_less(std::numeric_limits<__uint128_t>::max(),
+                             std::numeric_limits<__int128_t>::max()));
+  static_assert(integer_less(std::numeric_limits<__int128_t>::min(),0ULL));
+  static_assert(!integer_less(0ULL,std::numeric_limits<__int128_t>::min()));
+  // 入力の型が主型より広くても、実際の値が範囲内なら構築可能。
+  DynamicWaveletMatrix<std::int32_t> small(std::vector<__uint128_t>{0,1,2});
+  CompressedDynamicWaveletMatrix<std::int32_t> compressed(std::vector<__int128_t>{-1,0,1});
+  check_small(small,{0,1,2});
+  check_small(compressed,{-1,0,1});
+#endif
 }
 
 signed main() {
   template_api_tests();
   value_template_tests();
+  wide_value_template_tests();
   all_tests<DynamicWaveletMatrix<long long, 64>, CompressedDynamicWaveletMatrix<long long, 64>>();
   all_tests<DynamicWaveletMatrix<>, CompressedDynamicWaveletMatrix<>>();
 }
