@@ -135,6 +135,25 @@ on:
           - btree/segtree/mixed_shrink
           - btree/lazysegtree/mixed_growth
           - btree/lazysegtree/mixed_shrink
+          - integer-set
+          - integer-set/set
+          - integer-set/multiset
+          - integer-set/multiset/access
+          - integer-set/multiset/erase
+          - integer-set/multiset/insert
+          - integer-set/multiset/iterate
+          - integer-set/multiset/lower_bound
+          - integer-set/multiset/mixed12
+          - integer-set/multiset/rank
+          - integer-set/set/access
+          - integer-set/set/erase
+          - integer-set/set/insert
+          - integer-set/set/iterate
+          - integer-set/set/lower_bound
+          - integer-set/set/mixed20
+          - integer-set/set/mixed30
+          - integer-set/set/mixed64
+          - integer-set/set/rank
         default: all
       caps:
         description: Node capacities
