@@ -3,7 +3,6 @@
 #include <chrono>
 #include <iostream>
 #include <limits>
-#include <type_traits>
 #include <vector>
 
 #include "data-structure/wavelet-matrix/compressed-dynamic-wavelet-matrix.hpp"
@@ -14,7 +13,7 @@ namespace dynamic_wavelet_bench {
 enum class Op { build, query, insert, erase, set, mixed };
 struct Query { long long t, l, r, x, y; };
 
-template <bool Compressed, bool Wide, Op op, bool Prefix32 = false>
+template <bool Compressed, bool Wide, Op op, long long PrefixBits = 64>
 signed benchmark() {
   using Clock = std::chrono::steady_clock;
   std::ios::sync_with_stdio(false);
@@ -31,8 +30,8 @@ signed benchmark() {
 
   const auto build_begin = Clock::now();
   auto wm = [&] {
-    using WM = std::conditional_t<Prefix32, DynamicWaveletMatrix32, DynamicWaveletMatrix>;
-    using CWM = std::conditional_t<Prefix32, CompressedDynamicWaveletMatrix32, CompressedDynamicWaveletMatrix>;
+    using WM = DynamicWaveletMatrix<PrefixBits>;
+    using CWM = CompressedDynamicWaveletMatrix<PrefixBits>;
     if constexpr (Compressed) return CWM(a,universe);
     else if constexpr (Wide) return WM(a);
     else return WM(a,-100000,100000);
