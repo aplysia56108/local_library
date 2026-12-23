@@ -10,10 +10,11 @@
 namespace bit_vector_bench {
 
 enum class Op { build, rank, rank_pair, access_rank, select, insert, erase, set, mixed };
+enum class RankPairRange { mixed, local, random };
 
 // 独立した std::vector の参照実装。
 // 読み取り専用では累積和・1の位置配列、更新時は逐次計算により期待値を生成する。
-template <Op op, long long Density = 50>
+template <Op op, long long Density = 50, RankPairRange PairRange = RankPairRange::mixed>
 signed generate() {
   constexpr long long n = op == Op::erase ? 200000 : 100000;
   constexpr long long q = op == Op::build ? 0 : 100000;
@@ -68,7 +69,12 @@ signed generate() {
     const long long m = a.size();
     long long p = rng()%(m+1), v = 0;
     if (t == 1) {
-      v = j%2 ? std::min(m,p+static_cast<long long>(rng()%256)) : rng()%(m+1);
+      if constexpr (PairRange == RankPairRange::local)
+        v = std::min(m,p+1+static_cast<long long>(rng()%64));
+      else if constexpr (PairRange == RankPairRange::random)
+        v = rng()%(m+1);
+      else
+        v = j%2 ? std::min(m,p+static_cast<long long>(rng()%256)) : rng()%(m+1);
       if (p > v) std::swap(p,v);
     } else if (t == 3) p = rng()%(ones+1);
     else if (t == 2 || t == 5 || t == 6) p = rng()%m;
