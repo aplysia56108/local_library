@@ -18,9 +18,25 @@ class WaveletMatrixBenchmarkTest(unittest.TestCase):
             for op in ("build", "access", "kth", "freq")
             for width in ("narrow", "wide")
         }
+        dynamic = {
+            f"wavelet-matrix/dynamic/{op}_{width}/{impl}"
+            for op in ("build", "query", "insert", "erase", "set", "mixed")
+            for width in ("narrow", "wide")
+            for impl in ("normal", "compressed")
+        }
+        dynamic.update(
+            f"wavelet-matrix/dynamic/{case}/normal32"
+            for case in ("query_narrow", "query_wide", "insert_narrow",
+                         "insert_wide", "mixed_narrow", "set_wide")
+        )
         self.assertEqual(
             {benchmark.case_name_flags(source, None)[0] for source in cases},
-            expected,
+            expected | dynamic,
+        )
+        self.assertEqual(
+            {benchmark.case_name_flags(source, None)[0]
+             for source in benchmark.choose_cases("wavelet-matrix/dynamic")},
+            dynamic,
         )
         self.assertEqual(
             {benchmark.case_name_flags(source, None)[0]

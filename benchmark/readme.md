@@ -89,6 +89,40 @@ Setでは `split / merge` と `erase(first,last)` を公開していないため
 - Setの新しいキーは一意に生成。正解は `std::set`、他3種類は `std::vector` と独立したモノイド・作用の逐次計算で生成。**検索結果と全要素の最終状態**をバイト単位で照合する。
 - フィクスチャは実行時生成し、4Cap間で同一の入力を共有。`generator.cpp` / `benchmark.cpp` は薄いラッパーで、共通実装は `mixed_generator.hpp` / `mixed_benchmark.hpp` に置く。
 
+## DynamicBitVector の比較
+
+`--target bit-vector` でビット圧縮 B+tree と既存の `Bplustree_Segtree<SumMonoid, 8>` を比較する。
+build、rank、rank_pair、access_rank、select（1のみ）、insert、erase、set と、1の割合50% / 1% / 99%の混合操作の計11ワークロード×2実装=22ケース。
+通常は初期10万ビット・10万操作（eraseのみ初期20万ビット）、buildは10万ビットの初期構築のみを計測。
+融合操作は既存 B+tree の prod と対応する公開操作を組み合わせる。Cap8固定のため --caps は影響しない。
+独立した vector を使い期待値を生成し、全クエリの結果・最終状態を毎回照合する。
+
+```bash
+python3 benchmark/run.py --target bit-vector/mixed --runs 5
+python3 benchmark/run.py --target bit-vector --runs 5
+```
+
+詳細は [DynamicBitVector](../data-structure/bit-vector/README.md)。通常の Performance benchmarks で2実装を同一ランナー上で計測できる。
+
+## DynamicWaveletMatrix の比較
+
+`--target wavelet-matrix/dynamic` で通常版と座標圧縮版を同一フィクスチャで比較する。
+値域は狭い整数値域（-100000〜100000）と符号付き64bit全域の2種類。
+build / query（access・kth・freq・count の混合）/ insert / erase / set / mixed の
+計12ワークロード×2実装=24ケース。初期10万要素・10万操作（erase は初期20万要素、build は構築のみ）。
+圧縮版には初期列と将来挿入・更新される値を universe として渡す。
+混合ケースの比率は insert / erase / set 各20%、クエリ40%。
+区間クエリは短区間中心で、ときどき広いランダム区間も含む。
+独立した vector + nth_element / count_if で各クエリの結果と最終状態を照合する。
+静的版の既存ワークロードとはフィクスチャが異なるため、直接の速度比較には同一入力の定義が必要。
+
+```bash
+python3 benchmark/run.py --target wavelet-matrix/dynamic --runs 5
+python3 benchmark/run.py --target wavelet-matrix/dynamic/mixed_wide --runs 5
+```
+
+詳細は [DynamicWaveletMatrix](../data-structure/wavelet-matrix/dynamic-README.md)。Capの指定は影響しない。
+
 ## 実行方法
 
 ```bash
