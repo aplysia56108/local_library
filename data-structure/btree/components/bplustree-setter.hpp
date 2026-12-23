@@ -45,7 +45,6 @@ class Setter {
  public:
   /** @brief 更新する要素を指す Iterator をコピーして保持する。 */
   Setter(Iterator it) : it_(it) {}
-  // Setter(typename Tree::Leaf* leaf) : it_(leaf) {}
   Setter(const Setter&) = default;
   Setter(Setter&&) = default;
 

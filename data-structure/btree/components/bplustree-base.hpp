@@ -418,9 +418,9 @@ class Base {
 
   /**
    * @brief 指定 Leaf の直前で木を左右に分割し、右側の根 ID を返す。
-   * @details 中間の空の内部ノード は、端の経路を ID でたどって除去・統合する。
+   * @details 中間の空の内部ノードは、端の経路を ID でたどって除去・統合する。
    */
-  static id_type devide(id_type& root, id_type leaf_id) {
+  static id_type divide(id_type& root, id_type leaf_id) {
     auto& leaf = get_leaf(leaf_id);
     materialize_path(leaf.parent);
     id_type parent_id = leaf.parent;
@@ -682,6 +682,7 @@ class Base {
     return erase(locate_iterator(index));
   }
 
+  // 非 Lazy の集約木だけ noinline とする既存の性能対策を維持する。
   /**
    * @brief pos の実要素を削除し、その次の iterator を返す。
    * @details 削除した Leaf ID を指す iterator は失効する。
@@ -727,8 +728,8 @@ class Base {
   iterator erase(iterator first, iterator last) {
     if (first == last) return last;
     reserve_for_restructure(root_);
-    const id_type right = devide(root_, last.leaf_id_);
-    const id_type removed = devide(root_, first.leaf_id_);
+    const id_type right = divide(root_, last.leaf_id_);
+    const id_type removed = divide(root_, first.leaf_id_);
     root_ = unite(root_, right);
     Pools::recycle(removed);
     Epoch::invalidate_all();
@@ -793,7 +794,7 @@ class Base {
     }
     reserve_for_restructure(root_);
     const id_type old_right_root = right.root_;
-    right.root_ = devide(root_, pos.leaf_id_);
+    right.root_ = divide(root_, pos.leaf_id_);
     get_node(old_right_root).count = 0;
     Pools::recycle(old_right_root);
     {
@@ -861,8 +862,8 @@ class Base {
   void reverse(iterator first, iterator last) {
     if (first == last) return;
     reserve_for_restructure(root_);
-    auto right = devide(root_, last.leaf_id_);
-    auto middle = devide(root_, first.leaf_id_);
+    auto right = divide(root_, last.leaf_id_);
+    auto middle = divide(root_, first.leaf_id_);
     Access::push_reverse(middle);
     root_ = unite(root_, middle);
     root_ = unite(root_, right);

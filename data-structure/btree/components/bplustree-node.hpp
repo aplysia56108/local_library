@@ -32,8 +32,6 @@ struct NodeCRTP;
  * @tparam value_type 実要素の型。
  * @tparam Capacity 内部ノードの子 ID 配列容量（4～255）。
  */
-// using value_type = long long;
-// constexpr std::size_t Capacity = 32;
 template <class value_type, std::size_t Capacity = 32>
 struct Traits {
   static_assert(4 <= Capacity && Capacity <= 255,
@@ -117,7 +115,6 @@ struct Node : Traits::NodeBase {
   static constexpr pos_type NodeCap = Traits::kNodeCapacity;
   using Pools = NodePools<Traits>;
   using id_type = typename Pools::id_type;
-  // using NodeType = Bplustree::NodeType;
 
   pos_type count = 0;
   std::size_t size = 0;
@@ -147,8 +144,6 @@ struct Node : Traits::NodeBase {
  * 子の型付き参照・キャッシュ参照は O(1)、局所の移動・反転・分割は O(NodeCap)。
  * locate は最悪 O(NodeCap * 木の高さ)。Pool 再確保と派生 hook の計算量は別途考慮する。
  */
-// using Derived = Traits::UpperNode;
-// constexpr bool IsBottom = false;
 template <class Traits, class Derived, bool IsBottom>
 struct NodeCRTP : Traits::Node {
   using Pools = NodePools<Traits>;
@@ -160,17 +155,11 @@ struct NodeCRTP : Traits::Node {
 
  private:
   Derived& self() {
-    if constexpr (IsBottom)
-      return static_cast<typename Traits::BottomNode&>(*this);
-    else
-      return static_cast<typename Traits::UpperNode&>(*this);
+    return static_cast<Derived&>(*this);
   }
 
   const Derived& self() const {
-    if constexpr (IsBottom)
-      return static_cast<const typename Traits::BottomNode&>(*this);
-    else
-      return static_cast<const typename Traits::UpperNode&>(*this);
+    return static_cast<const Derived&>(*this);
   }
 
  public:
@@ -205,8 +194,6 @@ struct NodeCRTP : Traits::Node {
     if constexpr (IsBottom) {
       return 1;
     } else {
-      // if (this->level == 1) return get_child<NodeType::Bottom>(index).count;
-      // return get_child<NodeType::Upper>(index).count;
       return self().counts[index];
     }
   }

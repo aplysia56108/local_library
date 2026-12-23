@@ -261,52 +261,57 @@ class AggregateTree : public Base<AggregateTraits<M, A, R, C>> {
   static T prod_recursive(id_type node_id, std::size_t first,
                           std::size_t last) {
     if (first == last) return M::e();
-    return Access::with(node_id, [&](auto& node) -> T { return prod_node<Reversed>(node, first, last); });
+    return Access::with(node_id, [&](auto& node) -> T {
+      return prod_node<Reversed>(node, first, last);
+    });
   }
 
   template <bool Reversed = false, class N>
   static T prod_node(N& node, std::size_t first, std::size_t last) {
-      if (first == 0 && last == node.size) {
-        if constexpr (Reversed) return node.backward;
-        return node.forward;
-      }
-      node.materialize();
-      T result = M::e();
-      if (node.level == 0) {
-        if constexpr (Reversed) {
-          for (std::size_t i = last; i > first; --i)
-            result = M::op(result, Pools::leaves()[node.children[i - 1]].get());
-        } else {
-          for (std::size_t i = first; i < last; ++i)
-            result = M::op(result, Pools::leaves()[node.children[i]].get());
-        }
-        return result;
-      }
+    if (first == 0 && last == node.size) {
+      if constexpr (Reversed) return node.backward;
+      return node.forward;
+    }
+    node.materialize();
+    T result = M::e();
+    if (node.level == 0) {
       if constexpr (Reversed) {
-        std::size_t offset = node.size;
-        for (std::size_t i = node.count; i > 0; --i) {
-          const id_type child_id = node.children[i - 1];
-          const std::size_t length = node.child_size(i - 1);
-          offset -= length;
-          if (first < offset + length && offset < last)
-            result =
-                M::op(result, Access::with(child_id, [&](auto& child) { return prod_node<true>(child, first > offset ? first - offset : 0, std::min(last - offset, length)); }));
-          if (offset <= first) break;
-        }
+        for (std::size_t i = last; i > first; --i)
+          result = M::op(result, Pools::leaves()[node.children[i - 1]].get());
       } else {
-        std::size_t offset = 0;
-        for (std::size_t i = 0; i < node.count; ++i) {
-          const id_type child_id = node.children[i];
-          const std::size_t length = node.child_size(i);
-          if (first < offset + length && offset < last)
-            result = M::op(
-                result,
-                Access::with(child_id, [&](auto& child) { return prod_node(child, first > offset ? first - offset : 0, std::min(last - offset, length)); }));
-          offset += length;
-          if (offset >= last) break;
-        }
+        for (std::size_t i = first; i < last; ++i)
+          result = M::op(result, Pools::leaves()[node.children[i]].get());
       }
       return result;
+    }
+    if constexpr (Reversed) {
+      std::size_t offset = node.size;
+      for (std::size_t i = node.count; i > 0; --i) {
+        const id_type child_id = node.children[i - 1];
+        const std::size_t length = node.child_size(i - 1);
+        offset -= length;
+        if (first < offset + length && offset < last)
+          result = M::op(result, Access::with(child_id, [&](auto& child) {
+            return prod_node<true>(child, first > offset ? first - offset : 0,
+                                   std::min(last - offset, length));
+          }));
+        if (offset <= first) break;
+      }
+    } else {
+      std::size_t offset = 0;
+      for (std::size_t i = 0; i < node.count; ++i) {
+        const id_type child_id = node.children[i];
+        const std::size_t length = node.child_size(i);
+        if (first < offset + length && offset < last)
+          result = M::op(result, Access::with(child_id, [&](auto& child) {
+            return prod_node(child, first > offset ? first - offset : 0,
+                             std::min(last - offset, length));
+          }));
+        offset += length;
+        if (offset >= last) break;
+      }
+    }
+    return result;
   }
 
   /** @brief 作用を具象ノードへ再帰適用し、メタデータを更新する。 */
@@ -320,26 +325,29 @@ class AggregateTree : public Base<AggregateTraits<M, A, R, C>> {
 
   template <class N>
   static void apply_node(N& node, std::size_t first, std::size_t last, const F& f) {
-      if (first == 0 && last == node.size) {
-        node.push_lazy(f);
-        return;
+    if (first == 0 && last == node.size) {
+      node.push_lazy(f);
+      return;
+    }
+    node.materialize();
+    if (node.level == 0) {
+      for (std::size_t i = first; i < last; ++i)
+        Pools::leaves()[node.children[i]].push_lazy(f);
+    } else {
+      std::size_t offset = 0;
+      for (std::size_t i = 0; i < node.count; ++i) {
+        const id_type child_id = node.children[i];
+        const std::size_t length = node.child_size(i);
+        if (first < offset + length && offset < last)
+          Access::with(child_id, [&](auto& child) {
+            apply_node(child, first > offset ? first - offset : 0,
+                       std::min(last - offset, length), f);
+          });
+        offset += length;
+        if (offset >= last) break;
       }
-      node.materialize();
-      if (node.level == 0) {
-        for (std::size_t i = first; i < last; ++i)
-          Pools::leaves()[node.children[i]].push_lazy(f);
-      } else {
-        std::size_t offset = 0;
-        for (std::size_t i = 0; i < node.count; ++i) {
-          const id_type child_id = node.children[i];
-          const std::size_t length = node.child_size(i);
-          if (first < offset + length && offset < last)
-            Access::with(child_id, [&](auto& child) { apply_node(child, first > offset ? first - offset : 0, std::min(last - offset, length), f); });
-          offset += length;
-          if (offset >= last) break;
-        }
-      }
-      node.refresh_metadata();
+    }
+    node.refresh_metadata();
   }
 
   // predicate が初めて偽になる部分木だけを深掘りして境界を探す。
@@ -347,54 +355,65 @@ class AggregateTree : public Base<AggregateTraits<M, A, R, C>> {
   static bool search(id_type node_id, std::size_t offset, std::size_t first,
                      std::size_t last, T& value, Predicate& predicate,
                      std::size_t& result) {
-    return Access::with(node_id, [&](auto& node) -> bool { return search_node<Leftward>(node, offset, first, last, value, predicate, result); });
+    return Access::with(node_id, [&](auto& node) -> bool {
+      return search_node<Leftward>(node, offset, first, last, value, predicate,
+                                   result);
+    });
   }
 
   template <bool Leftward, class Predicate, class N>
-  static bool search_node(N& node, std::size_t offset, std::size_t first, std::size_t last, T& value, Predicate& predicate, std::size_t& result) {
-      const std::size_t end = offset + node.size;
-      if (end <= first || last <= offset) return true;
-      if (first <= offset && end <= last) {
-        T next =
-            Leftward ? M::op(node.forward, value) : M::op(value, node.forward);
-        if (predicate(next)) {
-          value = std::move(next);
-          result = Leftward ? offset : end;
-          return true;
-        }
-      }
-      node.materialize();
-      if (node.level == 0) {
-        for (std::size_t j = 0; j < node.count; ++j) {
-          const std::size_t i = Leftward ? node.count - 1 - j : j;
-          const std::size_t pos = offset + i;
-          if (pos < first || pos >= last) continue;
-          const T& x = Pools::leaves()[node.children[i]].get();
-          T next = Leftward ? M::op(x, value) : M::op(value, x);
-          if (!predicate(next)) return false;
-          value = std::move(next);
-          result = Leftward ? pos : pos + 1;
-        }
+  static bool search_node(N& node, std::size_t offset, std::size_t first,
+                          std::size_t last, T& value, Predicate& predicate,
+                          std::size_t& result) {
+    const std::size_t end = offset + node.size;
+    if (end <= first || last <= offset) return true;
+    if (first <= offset && end <= last) {
+      T next =
+          Leftward ? M::op(node.forward, value) : M::op(value, node.forward);
+      if (predicate(next)) {
+        value = std::move(next);
+        result = Leftward ? offset : end;
         return true;
       }
-      if constexpr (Leftward) {
-        std::size_t pos = end;
-        for (std::size_t i = node.count; i > 0; --i) {
-          const id_type child_id = node.children[i - 1];
-          pos -= node.child_size(i - 1);
-          if (!Access::with(child_id, [&](auto& child) { return search_node<true>(child, pos, first, last, value, predicate, result); }))
-            return false;
-        }
-      } else {
-        std::size_t pos = offset;
-        for (std::size_t i = 0; i < node.count; ++i) {
-          const id_type child_id = node.children[i];
-          if (!Access::with(child_id, [&](auto& child) { return search_node<false>(child, pos, first, last, value, predicate, result); }))
-            return false;
-          pos += node.child_size(i);
-        }
+    }
+    node.materialize();
+    if (node.level == 0) {
+      for (std::size_t j = 0; j < node.count; ++j) {
+        const std::size_t i = Leftward ? node.count - 1 - j : j;
+        const std::size_t pos = offset + i;
+        if (pos < first || pos >= last) continue;
+        const T& x = Pools::leaves()[node.children[i]].get();
+        T next = Leftward ? M::op(x, value) : M::op(value, x);
+        if (!predicate(next)) return false;
+        value = std::move(next);
+        result = Leftward ? pos : pos + 1;
       }
       return true;
+    }
+    if constexpr (Leftward) {
+      std::size_t pos = end;
+      for (std::size_t i = node.count; i > 0; --i) {
+        const id_type child_id = node.children[i - 1];
+        pos -= node.child_size(i - 1);
+        if (!Access::with(child_id, [&](auto& child) {
+              return search_node<true>(child, pos, first, last, value, predicate,
+                                       result);
+            }))
+          return false;
+      }
+    } else {
+      std::size_t pos = offset;
+      for (std::size_t i = 0; i < node.count; ++i) {
+        const id_type child_id = node.children[i];
+        if (!Access::with(child_id, [&](auto& child) {
+              return search_node<false>(child, pos, first, last, value, predicate,
+                                       result);
+            }))
+          return false;
+        pos += node.child_size(i);
+      }
+    }
+    return true;
   }
 
  public:
@@ -526,7 +545,9 @@ class AggregateTree : public Base<AggregateTraits<M, A, R, C>> {
   }
   /** @brief position 以降を分離して Derived 型で返す。 */
   Derived split(iterator position) {
-    return split(static_cast<size_type>(position - this->begin()));
+    Derived right;
+    static_cast<Parent&>(right) = Parent::split(position);
+    return right;
   }
   /**
    * @brief right の実要素を末尾へ連結して空にする。

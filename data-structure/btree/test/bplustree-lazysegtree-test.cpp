@@ -62,10 +62,36 @@ void lazy_composition_tests() {
             << Capacity << ")\n";
 }
 
+template <std::size_t Capacity>
+void lazy_iterator_split_tests() {
+  SumLazy<Capacity> a{1, 2, 3, 4, 5, 6};
+  const auto saved = a.nth(1);
+  const auto end = a.end();
+  a.apply(0, 4, 10);
+  a.reverse();
+  auto right = a.split(saved);
+  assert(a.all_prod() == 38);
+  assert(right.all_prod() == 23);
+  assert(saved == right.begin() && *saved == 12);
+  assert(a.end() == end);
+  a.merge(right);
+  assert(a.all_prod() == 61 && right.empty());
+  assert(saved == a.nth(4));
+  assert(std::vector<long long>(a.begin(), a.end()) ==
+         std::vector<long long>({6, 5, 14, 13, 12, 11}));
+  auto empty = a.split(a.end());
+  assert(empty.empty() && a.all_prod() == 61);
+  auto all = a.split(a.begin());
+  assert(a.empty() && all.all_prod() == 61);
+  assert(saved == all.nth(4));
+}
+
 int main() {
   lazy_sequence_tests<4>();
   lazy_sequence_tests<8>();
   lazy_composition_tests<4>();
   lazy_composition_tests<8>();
+  lazy_iterator_split_tests<4>();
+  lazy_iterator_split_tests<8>();
   std::cerr << "All B+tree lazysegtree test cases passed!\n";
 }

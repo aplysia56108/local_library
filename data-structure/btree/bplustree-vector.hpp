@@ -52,7 +52,6 @@ class Bplustree_Vector
     return right;
   }
   /** @brief right の全実要素を末尾へ連結し、right を空にする。 */
-  
   void merge(Bplustree_Vector& right) {
     Parent::merge(static_cast<Parent&>(right));
   }
