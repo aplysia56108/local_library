@@ -237,8 +237,10 @@ class Iterator {
                                                  : std::size_t(parent.count));
         if (sibling < parent.count) {
           auto child_id = parent.children[sibling];
-          while (!Pools::is_bottom(child_id)) {
+          // 兄弟の高さは親の高さから確定する。
+          for (auto level = parent.level; level > 1; --level) {
             auto& child = Pools::template get<NodeType::Upper>(child_id);
+            assert(child.level == level - 1);
             child.apply_reverse();
             child_id = child.children[Forward ? 0 : child.count - 1];
           }
