@@ -136,27 +136,38 @@ struct AggregateNodeCRTP : NodeCRTP<Traits, Derived, IsBottom> {
   }
 
   /**
-   * @brief pending を子へ渡し、Leaf なら値を直接更新する。
+   * @brief 子型が既知の場合に pending を子へ渡す。
    * @details 作用は合成順序を維持して伝搬し、伝搬後 pending を解除する。
    */
-  void apply_lazy() {
+  template <NodeType Type>
+  void apply_lazy_to_children() {
+    static_assert(IsBottom == (Type == NodeType::Leaf));
     if constexpr (Traits::lazy) {
       if (!this->pending) return;
       F f = *this->pending;
       this->pending.reset();
-      if constexpr (IsBottom) {
-        for (std::size_t i = 0; i < this->count; ++i)
+      for (std::size_t i = 0; i < this->count; ++i) {
+        if constexpr (Type == NodeType::Leaf)
           Pools::leaves()[this->children[i]].push_lazy(f);
-      } else {
-        auto propagate = [&]<NodeType Type>() {
-          for (std::size_t i = 0; i < this->count; ++i)
-            Pools::template get<Type>(this->children[i]).push_lazy(f);
-        };
-        if (this->level == 1) propagate.template operator()<NodeType::Bottom>();
-        else propagate.template operator()<NodeType::Upper>();
+        else
+          Pools::template get<Type>(this->children[i]).push_lazy(f);
       }
     }
   }
+
+  /** @brief pending を子へ渡し、Leaf なら値を直接更新する。 */
+  void apply_lazy() {
+    if constexpr (Traits::lazy) {
+      if (!this->pending) return;
+      if constexpr (IsBottom)
+        apply_lazy_to_children<NodeType::Leaf>();
+      else if (this->level == 1)
+        apply_lazy_to_children<NodeType::Bottom>();
+      else
+        apply_lazy_to_children<NodeType::Upper>();
+    }
+  }
+
 };
 
 /**

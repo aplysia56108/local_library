@@ -303,34 +303,39 @@ struct NodeCRTP : Traits::Node {
     self().refresh_metadata();
   }
 
+ private:
+  template <NodeType Type>
+  void reverse_children() {
+    static_assert(IsBottom == (Type == NodeType::Leaf));
+    this->is_reversed = false;
+    auto update = [&](std::size_t i) {
+      auto& child = Pools::template get<Type>(this->children[i]);
+      child.position = static_cast<pos_type>(i);
+      if constexpr (!IsBottom) child.push_reverse();
+    };
+    const std::size_t count = this->count;
+    for (std::size_t i = 0; i < count / 2; ++i) {
+      const std::size_t j = count - 1 - i;
+      std::swap(this->children[i], this->children[j]);
+      if constexpr (!IsBottom) {
+        std::swap(self().sizes[i], self().sizes[j]);
+        std::swap(self().counts[i], self().counts[j]);
+      }
+      update(i);
+      update(j);
+    }
+    if (count % 2) update(count / 2);
+  }
+
+ public:
   void apply_reverse() {
     if (!this->is_reversed) return;
-    this->is_reversed = false;
-    auto reverse_children = [&]<NodeType Type>() {
-      auto update = [&](std::size_t i) {
-        auto& child = Pools::template get<Type>(this->children[i]);
-        child.position = static_cast<pos_type>(i);
-        if constexpr (!IsBottom) child.push_reverse();
-      };
-      const std::size_t count = this->count;
-      for (std::size_t i = 0; i < count / 2; ++i) {
-        const std::size_t j = count - 1 - i;
-        std::swap(this->children[i], this->children[j]);
-        if constexpr (!IsBottom) {
-          std::swap(self().sizes[i], self().sizes[j]);
-          std::swap(self().counts[i], self().counts[j]);
-        }
-        update(i);
-        update(j);
-      }
-      if (count % 2) update(count / 2);
-    };
     if constexpr (IsBottom)
-      reverse_children.template operator()<NodeType::Leaf>();
+      reverse_children<NodeType::Leaf>();
     else if (this->level == 1)
-      reverse_children.template operator()<NodeType::Bottom>();
+      reverse_children<NodeType::Bottom>();
     else
-      reverse_children.template operator()<NodeType::Upper>();
+      reverse_children<NodeType::Upper>();
   }
 
   void push_reverse() {
@@ -411,36 +416,69 @@ struct NodeCRTP : Traits::Node {
     return false;
   }
 
-  template <bool WithLazy = false>
-  id_type locate(std::size_t index, bool* value_clean = nullptr) {
-    apply_reverse();
+ private:
+  /** @brief 位置探索用。子型を静的に指定して反転・Lazy を伝搬する。 */
+  template <bool WithLazy, NodeType ChildType>
+  void prepare_locate(bool* value_clean) {
+    if (this->is_reversed) reverse_children<ChildType>();
     if constexpr (WithLazy) {
-      self().apply_lazy();
+      if constexpr (requires { self().template apply_lazy_to_children<ChildType>(); })
+        self().template apply_lazy_to_children<ChildType>();
+      else
+        self().apply_lazy();
     } else if constexpr (requires { Traits::lazy; }) {
       if constexpr (Traits::lazy) {
         if (value_clean && *value_clean && static_cast<Node*>(this)->pending)
           *value_clean = false;
       }
     }
-    if constexpr (IsBottom) {
-      assert(index < this->count);
-      return this->children[index];
-    } else {
-      for (pos_type i = 0; i < this->count; ++i) {
-        auto sz = child_size(i);
-        if (index < sz) {
-          if (this->level == 1)
-            return get_child<NodeType::Bottom>(i).template locate<WithLazy>(
-                index, value_clean);
-          return get_child<NodeType::Upper>(i).template locate<WithLazy>(
-              index, value_clean);
-        }
-        index -= sz;
-      }
+  }
+
+  template <bool WithLazy, NodeType ChildType>
+  id_type locate_child(std::size_t& index, bool* value_clean) {
+    prepare_locate<WithLazy, ChildType>(value_clean);
+    for (pos_type i = 0; i < this->count; ++i) {
+      const auto sz = child_size(i);
+      if (index < sz) return this->children[i];
+      index -= sz;
     }
     assert(false);
     return null_id;
   }
+
+ public:
+  /**
+   * @brief 位置を Leaf ID に変換する。
+   * @details UpperNode の level を入口で一度読み、カウンタで下降する。
+   * level > 1 の間は Upper 子、最後の level == 1 では Bottom 子を選ぶ。
+   * 反転・標準 Lazy の伝搬先も子型から静的に決める。
+   * ### 計算量
+   * O(NodeCap * 木の高さ)。
+   */
+  template <bool WithLazy = false>
+  id_type locate(std::size_t index, bool* value_clean = nullptr) {
+    if constexpr (IsBottom) {
+      prepare_locate<WithLazy, NodeType::Leaf>(value_clean);
+      assert(index < this->count);
+      return this->children[index];
+    } else {
+      auto* node = &self();
+      for (auto level = this->level; level > 1; --level) {
+        assert(node->level == level);
+        const auto child = node->template locate_child<WithLazy, NodeType::Upper>(
+            index, value_clean);
+        if (child == null_id) return null_id;
+        node = &Pools::template get<NodeType::Upper>(child);
+      }
+      assert(node->level == 1);
+      const auto child = node->template locate_child<WithLazy, NodeType::Bottom>(
+          index, value_clean);
+      if (child == null_id) return null_id;
+      return Pools::template get<NodeType::Bottom>(child).template locate<WithLazy>(
+          index, value_clean);
+    }
+  }
+
   void integrate() {
     if (this->parent == null_id) return;
     self().get_parent().integrate_child(this->position);

@@ -183,6 +183,10 @@ Set / Aggregate はそれぞれこの CRTP を継承し、metadata の更新 hoo
   `apply_reverse()` は子の物理順・position・キャッシュを同期して反転を子へ伝搬。
   `materialize()` は反転を実体化してから Lazy を伝搬する。
   `locate<false>` は位置のみ確定し、`locate<true>` は値も確定する。
+  UpperNode からの位置探索では入口の `level` をカウンタに保持し、
+  level > 1 の間は Upper 子へ下降し、level == 1 で Bottom 子へ移る。
+  ノードごとの level 読み出しや階層ごとのコード実体化は不要。
+  反転と標準 Lazy の伝搬先も子型で固定する。
 - `recycle<true>(id)` は部分木全体、`recycle<false>(id)` はノード自身だけを回収する。
   固定番兵を再利用する場合は、旧木から回収されないように切り離す。
 
@@ -198,6 +202,8 @@ Set / Aggregate はそれぞれこの CRTP を継承し、metadata の更新 hoo
 Lazy なしは `lazy = false`（省略可）、Lazy ありは `lazy = true` とし、
 `pending` の真偽で未伝搬作用が分かるようにします。
 `apply_lazy()` はその作用を子へ伝搬、`push_reverse_impl()` は反転と追加 metadata の整合性を維持します。
+位置探索中は、子型が既知ならオプションの `apply_lazy_to_children<NodeType>` を使い、
+未定義なら通常の `apply_lazy()` を呼び出します。
 独自の作用を登録した時は `IteratorEpoch<Traits>::invalidate_value()` を呼ぶ必要があります。
 [Lazy の経路テスト](test/bplustree-lazy-locate-test.cpp) も参照してください。
 
