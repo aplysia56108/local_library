@@ -183,6 +183,9 @@ Set / Aggregate はそれぞれこの CRTP を継承し、metadata の更新 hoo
   `apply_reverse()` は子の物理順・position・キャッシュを同期して反転を子へ伝搬。
   `materialize()` は反転を実体化してから Lazy を伝搬する。
   `locate<false>` は位置のみ確定し、`locate<true>` は値も確定する。
+  UpperNode の位置探索では入口の `level` をカウンタとして保持する。
+  level > 1 の間は Upper 子へ下降し、level == 1 で Bottom 子へ移る。
+  子の型判定に各ノードの level を読み直さず、反転と Lazy の伝搬には従来の hook を使う。
 - `recycle<true>(id)` は部分木全体、`recycle<false>(id)` はノード自身だけを回収する。
   固定番兵を再利用する場合は、旧木から回収されないように切り離す。
 
