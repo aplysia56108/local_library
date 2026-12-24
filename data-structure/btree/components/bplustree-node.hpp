@@ -411,8 +411,10 @@ struct NodeCRTP : Traits::Node {
     return false;
   }
 
-  template <bool WithLazy = false>
-  id_type locate(std::size_t index, bool* value_clean = nullptr) {
+ private:
+  /** @brief 位置探索用。従来の反転・Lazy hook を呼び出す。 */
+  template <bool WithLazy>
+  void prepare_locate(bool* value_clean) {
     apply_reverse();
     if constexpr (WithLazy) {
       self().apply_lazy();
@@ -422,25 +424,53 @@ struct NodeCRTP : Traits::Node {
           *value_clean = false;
       }
     }
-    if constexpr (IsBottom) {
-      assert(index < this->count);
-      return this->children[index];
-    } else {
-      for (pos_type i = 0; i < this->count; ++i) {
-        auto sz = child_size(i);
-        if (index < sz) {
-          if (this->level == 1)
-            return get_child<NodeType::Bottom>(i).template locate<WithLazy>(
-                index, value_clean);
-          return get_child<NodeType::Upper>(i).template locate<WithLazy>(
-              index, value_clean);
-        }
-        index -= sz;
-      }
+  }
+
+  template <bool WithLazy>
+  id_type locate_child(std::size_t& index, bool* value_clean) {
+    prepare_locate<WithLazy>(value_clean);
+    for (pos_type i = 0; i < this->count; ++i) {
+      const auto sz = child_size(i);
+      if (index < sz) return this->children[i];
+      index -= sz;
     }
     assert(false);
     return null_id;
   }
+
+ public:
+  /**
+   * @brief 位置を Leaf ID に変換する。
+   * @details UpperNode の level を入口で一度読み、カウンタで下降する。
+   * level > 1 の間は Upper 子、最後の level == 1 では Bottom 子を選ぶ。
+   * 反転・Lazy の伝搬は従来の hook を維持する。
+   * ### 計算量
+   * O(NodeCap * 木の高さ)。
+   */
+  template <bool WithLazy = false>
+  id_type locate(std::size_t index, bool* value_clean = nullptr) {
+    if constexpr (IsBottom) {
+      prepare_locate<WithLazy>(value_clean);
+      assert(index < this->count);
+      return this->children[index];
+    } else {
+      auto* node = &self();
+      for (auto level = this->level; level > 1; --level) {
+        assert(node->level == level);
+        const auto child = node->template locate_child<WithLazy>(
+            index, value_clean);
+        if (child == null_id) return null_id;
+        node = &Pools::template get<NodeType::Upper>(child);
+      }
+      assert(node->level == 1);
+      const auto child = node->template locate_child<WithLazy>(
+          index, value_clean);
+      if (child == null_id) return null_id;
+      return Pools::template get<NodeType::Bottom>(child).template locate<WithLazy>(
+          index, value_clean);
+    }
+  }
+
   void integrate() {
     if (this->parent == null_id) return;
     self().get_parent().integrate_child(this->position);
