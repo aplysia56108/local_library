@@ -6,7 +6,9 @@ import os
 from pathlib import Path
 import re
 
-from run import update_best_record
+from run import (
+    case_caps, case_name_flags, choose_cases, parse_caps, update_best_record,
+)
 
 
 def merge(current, candidate, sha, url):
@@ -14,12 +16,23 @@ def merge(current, candidate, sha, url):
         raise ValueError("Unsupported schema")
     if not isinstance(candidate["records"], dict):
         raise ValueError("Invalid records")
+    # The publish job checks out the trusted main revision. Derive valid names
+    # from the same benchmark discovery and naming functions as the runner,
+    # rather than maintaining a separate list of benchmark families.
+    caps = parse_caps("all")
+    valid_cases = {
+        case_name_flags(source, cap)[0]
+        for source in choose_cases("all")
+        for cap in case_caps(source, caps)
+    }
     for case, entries in candidate["records"].items():
-        if not re.fullmatch(r"(?:btree|graph|wavelet-matrix)/[a-z0-9_/]+", case):
-            raise ValueError("Invalid case")
+        old_entries = current["records"].get(case, {})
         for key, entry in entries.items():
-            if entry == current["records"].get(case, {}).get(key):
+            if key in old_entries and entry == old_entries[key]:
+                # Already-published records may refer to retired benchmarks.
                 continue
+            if case not in valid_cases:
+                raise ValueError(f"Invalid case: {case}")
             fp = entry["fingerprint"]
             if set(fp) != {"cpu", "compiler", "flags", "fixture_sha256"}:
                 raise ValueError("Invalid fingerprint fields")
