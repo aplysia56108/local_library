@@ -183,6 +183,17 @@ Set / Aggregate はそれぞれこの CRTP を継承し、metadata の更新 hoo
   `apply_reverse()` は子の物理順・position・キャッシュを同期して反転を子へ伝搬。
   `materialize()` は反転を実体化してから Lazy を伝搬する。
   `locate<false>` は位置のみ確定し、`locate<true>` は値も確定する。
+  UpperNode の位置探索では入口の `level` をカウンタとして保持する。
+  level > 1 の間は Upper 子へ下降し、level == 1 で Bottom 子へ移る。
+  子の型判定に各ノードの level を読み直さず、反転と Lazy の伝搬には従来の hook を使う。
+- Set の境界探索、非Lazy iterator の兄弟部分木の端への下降、Base の
+  `cut_root` / `end_nodes` / `cut_zero_node` / `unite` の下降も同じ高さカウンタ方式。
+- AggregateTree の `prod` / `reverse_prod` / `apply` / `max_right` / `min_left`
+  は入口で型と level を確定し、再帰呼び出しに `level - 1` を渡す。
+  Upper の全ての子は同一型なので、子のループの外側で Bottom / Upper を選ぶ。
+  高さごとのテンプレート実体化は行わない。`materialize` と metadata hook は従来通り。
+- 任意 ID を受ける境界（`NodeAccess::with`、Pool の汎用回収など）では
+  ID による型判定を維持する。単一ノードの局所操作は従来の型分岐を使用する。
 - `recycle<true>(id)` は部分木全体、`recycle<false>(id)` はノード自身だけを回収する。
   固定番兵を再利用する場合は、旧木から回収されないように切り離す。
 

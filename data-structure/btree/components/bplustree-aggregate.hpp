@@ -256,25 +256,27 @@ class AggregateTree : public Base<AggregateTraits<M, A, R, C>> {
 
   using Access = NodeAccess<Traits>;
 
-  /** @brief 具象型へ1回分岐して区間積を再帰計算する。 */
+  /** @brief 入口で具象型と高さを確定し、区間積を再帰計算する。 */
   template <bool Reversed = false>
   static T prod_recursive(id_type node_id, std::size_t first,
                           std::size_t last) {
     if (first == last) return M::e();
     return Access::with(node_id, [&](auto& node) -> T {
-      return prod_node<Reversed>(node, first, last);
+      return prod_node<Reversed>(node, node.level, first, last);
     });
   }
 
   template <bool Reversed = false, class N>
-  static T prod_node(N& node, std::size_t first, std::size_t last) {
+  static T prod_node(N& node, pos_type level, std::size_t first,
+                     std::size_t last) {
+    assert(node.level == level);
     if (first == 0 && last == node.size) {
       if constexpr (Reversed) return node.backward;
       return node.forward;
     }
     node.materialize();
     T result = M::e();
-    if (node.level == 0) {
+    if constexpr (std::same_as<N, typename Traits::BottomNode>) {
       if constexpr (Reversed) {
         for (std::size_t i = last; i > first; --i)
           result = M::op(result, Pools::leaves()[node.children[i - 1]].get());
@@ -282,34 +284,37 @@ class AggregateTree : public Base<AggregateTraits<M, A, R, C>> {
         for (std::size_t i = first; i < last; ++i)
           result = M::op(result, Pools::leaves()[node.children[i]].get());
       }
-      return result;
-    }
-    if constexpr (Reversed) {
-      std::size_t offset = node.size;
-      for (std::size_t i = node.count; i > 0; --i) {
-        const id_type child_id = node.children[i - 1];
-        const std::size_t length = node.child_size(i - 1);
-        offset -= length;
-        if (first < offset + length && offset < last)
-          result = M::op(result, Access::with(child_id, [&](auto& child) {
-            return prod_node<true>(child, first > offset ? first - offset : 0,
-                                   std::min(last - offset, length));
-          }));
-        if (offset <= first) break;
-      }
     } else {
-      std::size_t offset = 0;
-      for (std::size_t i = 0; i < node.count; ++i) {
-        const id_type child_id = node.children[i];
-        const std::size_t length = node.child_size(i);
-        if (first < offset + length && offset < last)
-          result = M::op(result, Access::with(child_id, [&](auto& child) {
-            return prod_node(child, first > offset ? first - offset : 0,
-                             std::min(last - offset, length));
-          }));
-        offset += length;
-        if (offset >= last) break;
-      }
+      // 一つの階層の子は全て同じ型。子ごとの ID 判定を避ける。
+      auto descend = [&]<NodeType Type>() {
+        if constexpr (Reversed) {
+          std::size_t offset = node.size;
+          for (std::size_t i = node.count; i > 0; --i) {
+            const auto length = node.child_size(i - 1);
+            offset -= length;
+            if (first < offset + length && offset < last)
+              result = M::op(result, prod_node<true>(
+                  Pools::template get<Type>(node.children[i - 1]), level - 1,
+                  first > offset ? first - offset : 0,
+                  std::min(last - offset, length)));
+            if (offset <= first) break;
+          }
+        } else {
+          std::size_t offset = 0;
+          for (std::size_t i = 0; i < node.count; ++i) {
+            const auto length = node.child_size(i);
+            if (first < offset + length && offset < last)
+              result = M::op(result, prod_node(
+                  Pools::template get<Type>(node.children[i]), level - 1,
+                  first > offset ? first - offset : 0,
+                  std::min(last - offset, length)));
+            offset += length;
+            if (offset >= last) break;
+          }
+        }
+      };
+      if (level == 1) descend.template operator()<NodeType::Bottom>();
+      else descend.template operator()<NodeType::Upper>();
     }
     return result;
   }
@@ -320,32 +325,38 @@ class AggregateTree : public Base<AggregateTraits<M, A, R, C>> {
     requires(Traits::lazy)
   {
     if (first == last) return;
-    Access::with(node_id, [&](auto& node) { apply_node(node, first, last, f); });
+    Access::with(node_id, [&](auto& node) {
+      apply_node(node, node.level, first, last, f);
+    });
   }
 
   template <class N>
-  static void apply_node(N& node, std::size_t first, std::size_t last, const F& f) {
+  static void apply_node(N& node, pos_type level, std::size_t first,
+                         std::size_t last, const F& f) {
+    assert(node.level == level);
     if (first == 0 && last == node.size) {
       node.push_lazy(f);
       return;
     }
     node.materialize();
-    if (node.level == 0) {
+    if constexpr (std::same_as<N, typename Traits::BottomNode>) {
       for (std::size_t i = first; i < last; ++i)
         Pools::leaves()[node.children[i]].push_lazy(f);
     } else {
-      std::size_t offset = 0;
-      for (std::size_t i = 0; i < node.count; ++i) {
-        const id_type child_id = node.children[i];
-        const std::size_t length = node.child_size(i);
-        if (first < offset + length && offset < last)
-          Access::with(child_id, [&](auto& child) {
-            apply_node(child, first > offset ? first - offset : 0,
+      auto descend = [&]<NodeType Type>() {
+        std::size_t offset = 0;
+        for (std::size_t i = 0; i < node.count; ++i) {
+          const auto length = node.child_size(i);
+          if (first < offset + length && offset < last)
+            apply_node(Pools::template get<Type>(node.children[i]), level - 1,
+                       first > offset ? first - offset : 0,
                        std::min(last - offset, length), f);
-          });
-        offset += length;
-        if (offset >= last) break;
-      }
+          offset += length;
+          if (offset >= last) break;
+        }
+      };
+      if (level == 1) descend.template operator()<NodeType::Bottom>();
+      else descend.template operator()<NodeType::Upper>();
     }
     node.refresh_metadata();
   }
@@ -356,15 +367,16 @@ class AggregateTree : public Base<AggregateTraits<M, A, R, C>> {
                      std::size_t last, T& value, Predicate& predicate,
                      std::size_t& result) {
     return Access::with(node_id, [&](auto& node) -> bool {
-      return search_node<Leftward>(node, offset, first, last, value, predicate,
-                                   result);
+      return search_node<Leftward>(node, node.level, offset, first, last, value,
+                                   predicate, result);
     });
   }
 
   template <bool Leftward, class Predicate, class N>
-  static bool search_node(N& node, std::size_t offset, std::size_t first,
-                          std::size_t last, T& value, Predicate& predicate,
-                          std::size_t& result) {
+  static bool search_node(N& node, pos_type level, std::size_t offset,
+                          std::size_t first, std::size_t last, T& value,
+                          Predicate& predicate, std::size_t& result) {
+    assert(node.level == level);
     const std::size_t end = offset + node.size;
     if (end <= first || last <= offset) return true;
     if (first <= offset && end <= last) {
@@ -377,7 +389,7 @@ class AggregateTree : public Base<AggregateTraits<M, A, R, C>> {
       }
     }
     node.materialize();
-    if (node.level == 0) {
+    if constexpr (std::same_as<N, typename Traits::BottomNode>) {
       for (std::size_t j = 0; j < node.count; ++j) {
         const std::size_t i = Leftward ? node.count - 1 - j : j;
         const std::size_t pos = offset + i;
@@ -389,31 +401,32 @@ class AggregateTree : public Base<AggregateTraits<M, A, R, C>> {
         result = Leftward ? pos : pos + 1;
       }
       return true;
-    }
-    if constexpr (Leftward) {
-      std::size_t pos = end;
-      for (std::size_t i = node.count; i > 0; --i) {
-        const id_type child_id = node.children[i - 1];
-        pos -= node.child_size(i - 1);
-        if (!Access::with(child_id, [&](auto& child) {
-              return search_node<true>(child, pos, first, last, value, predicate,
-                                       result);
-            }))
-          return false;
-      }
     } else {
-      std::size_t pos = offset;
-      for (std::size_t i = 0; i < node.count; ++i) {
-        const id_type child_id = node.children[i];
-        if (!Access::with(child_id, [&](auto& child) {
-              return search_node<false>(child, pos, first, last, value, predicate,
-                                       result);
-            }))
-          return false;
-        pos += node.child_size(i);
-      }
+      auto descend = [&]<NodeType Type>() {
+        if constexpr (Leftward) {
+          std::size_t pos = end;
+          for (std::size_t i = node.count; i > 0; --i) {
+            pos -= node.child_size(i - 1);
+            if (!search_node<true>(
+                    Pools::template get<Type>(node.children[i - 1]), level - 1,
+                    pos, first, last, value, predicate, result))
+              return false;
+          }
+        } else {
+          std::size_t pos = offset;
+          for (std::size_t i = 0; i < node.count; ++i) {
+            if (!search_node<false>(
+                    Pools::template get<Type>(node.children[i]), level - 1,
+                    pos, first, last, value, predicate, result))
+              return false;
+            pos += node.child_size(i);
+          }
+        }
+        return true;
+      };
+      if (level == 1) return descend.template operator()<NodeType::Bottom>();
+      return descend.template operator()<NodeType::Upper>();
     }
-    return true;
   }
 
  public:
