@@ -303,6 +303,7 @@ struct NodeCRTP : Traits::Node {
     self().refresh_metadata();
   }
 
+  template <long long Level = -1>
   void apply_reverse() {
     if (!this->is_reversed) return;
     this->is_reversed = false;
@@ -327,7 +328,7 @@ struct NodeCRTP : Traits::Node {
     };
     if constexpr (IsBottom)
       reverse_children.template operator()<NodeType::Leaf>();
-    else if (this->level == 1)
+    else if (Level == 1 || (Level == -1 && this->level == 1))
       reverse_children.template operator()<NodeType::Bottom>();
     else
       reverse_children.template operator()<NodeType::Upper>();
@@ -411,11 +412,24 @@ struct NodeCRTP : Traits::Node {
     return false;
   }
 
-  template <bool WithLazy = false>
+  /**
+   * @brief 位置を Leaf ID に変換する。Level >= 0 なら下降時の子型を静的に選ぶ。
+   * @tparam Level -1 は実行時判定、0 は Bottom、1～31 は Upper の高さ。
+   * @details 反転・Lazy / value_clean の処理は実行時版と共通。
+   * ### 計算量
+   * O(NodeCap * 木の高さ)。
+   */
+  template <bool WithLazy = false, long long Level = -1>
   id_type locate(std::size_t index, bool* value_clean = nullptr) {
-    apply_reverse();
+    static_assert(-1 <= Level && Level < 32);
+    static_assert(Level == -1 || (Level == 0) == IsBottom);
+    assert(Level == -1 || this->level == Level);
+    apply_reverse<Level>();
     if constexpr (WithLazy) {
-      self().apply_lazy();
+      if constexpr (requires { self().template apply_lazy<Level>(); })
+        self().template apply_lazy<Level>();
+      else
+        self().apply_lazy();
     } else if constexpr (requires { Traits::lazy; }) {
       if constexpr (Traits::lazy) {
         if (value_clean && *value_clean && static_cast<Node*>(this)->pending)
@@ -429,11 +443,19 @@ struct NodeCRTP : Traits::Node {
       for (pos_type i = 0; i < this->count; ++i) {
         auto sz = child_size(i);
         if (index < sz) {
-          if (this->level == 1)
-            return get_child<NodeType::Bottom>(i).template locate<WithLazy>(
+          if constexpr (Level == 1) {
+            return get_child<NodeType::Bottom>(i).template locate<WithLazy, 0>(
                 index, value_clean);
-          return get_child<NodeType::Upper>(i).template locate<WithLazy>(
-              index, value_clean);
+          } else if constexpr (Level > 1) {
+            return get_child<NodeType::Upper>(i)
+                .template locate<WithLazy, Level - 1>(index, value_clean);
+          } else {
+            if (this->level == 1)
+              return get_child<NodeType::Bottom>(i).template locate<WithLazy>(
+                  index, value_clean);
+            return get_child<NodeType::Upper>(i).template locate<WithLazy>(
+                index, value_clean);
+          }
         }
         index -= sz;
       }
