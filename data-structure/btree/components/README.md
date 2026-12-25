@@ -188,10 +188,12 @@ Set / Aggregate はそれぞれこの CRTP を継承し、metadata の更新 hoo
   子の型判定に各ノードの level を読み直さず、反転と Lazy の伝搬には従来の hook を使う。
 - Set の境界探索、非Lazy iterator の兄弟部分木の端への下降、Base の
   `cut_root` / `end_nodes` / `cut_zero_node` / `unite` の下降も同じ高さカウンタ方式。
-- AggregateTree の `prod` / `reverse_prod` / `apply` / `max_right` / `min_left`
+- AggregateTree の `apply` / `max_right` / `min_left`
   は入口で型と level を確定し、再帰呼び出しに `level - 1` を渡す。
   Upper の全ての子は同一型なので、子のループの外側で Bottom / Upper を選ぶ。
   高さごとのテンプレート実体化は行わない。`materialize` と metadata hook は従来通り。
+  `prod` / `reverse_prod` は GCC 15.2 の大容量ノードでの性能を維持するため、
+  子ごとに `NodeAccess::with` で具象型を選ぶ従来の再帰経路を維持する。
 - 任意 ID を受ける境界（`NodeAccess::with`、Pool の汎用回収など）では
   ID による型判定を維持する。単一ノードの局所操作は従来の型分岐を使用する。
 - `recycle<true>(id)` は部分木全体、`recycle<false>(id)` はノード自身だけを回収する。
