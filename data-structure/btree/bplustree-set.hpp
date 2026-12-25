@@ -68,34 +68,47 @@ class Bplustree_Set
   }
 
   using Leaf = typename Parent::Leaf;
-  /**
-   * @brief 最右の「key より小さい／以下」の Leaf ID を探索する。
-   * @details Equal=false では <、true では <=。先頭番兵を下限として
-   * 各内部ノード の子の先頭キーを比較し、1経路を下降する。
-   */
-  template <bool Equal>
-  id_type max_l(id_type node_id, const Key& key) const {
-    const auto& node =
-        Bplustree::NodeAccess<Bplustree::SetTraits<Key, NodeCapacity>>::get(
-            node_id);
+  // 子の型を決めてから二分探索する。Upper の子は全て同じ型。
+  template <bool Equal, Bplustree::NodeType ChildType, class N>
+  id_type max_l_child(const N& node, const Key& key) const {
     std::size_t l = 0;
     std::size_t r = node.count;
-
     while (l + 1 < r) {
-      const std::size_t m = (l + r) / 2;
-      const id_type id =
-          node.level ? Pools::with_node(node.children[m],
-                                        [](const auto& child) -> id_type {
-                                          return child.min_leaf_id;
-                                        })
-                     : node.children[m];
+      const auto m = (l + r) / 2;
+      const auto id = [&] {
+        if constexpr (ChildType == Bplustree::NodeType::Leaf)
+          return node.children[m];
+        else
+          return Pools::template get<ChildType>(node.children[m]).min_leaf_id;
+      }();
       if (comp<Equal>(id, key))
         l = m;
       else
         r = m;
     }
-    if (node.level) return max_l<Equal>(node.children[l], key);
     return node.children[l];
+  }
+
+  /**
+   * @brief 最右の「key より小さい／以下」の Leaf ID を探索する。
+   * @details Equal=false では <、true では <=。先頭番兵を下限とし、
+   * 入口で取得した level を減らしながら1経路を下降する。
+   */
+  template <bool Equal>
+  id_type max_l(id_type node_id, const Key& key) const {
+    using Bplustree::NodeType;
+    if (!Pools::is_bottom(node_id)) {
+      const auto* node = &Pools::template get<NodeType::Upper>(node_id);
+      for (auto level = node->level; level > 1; --level) {
+        assert(node->level == level);
+        node_id = max_l_child<Equal, NodeType::Upper>(*node, key);
+        node = &Pools::template get<NodeType::Upper>(node_id);
+      }
+      assert(node->level == 1);
+      node_id = max_l_child<Equal, NodeType::Bottom>(*node, key);
+    }
+    return max_l_child<Equal, NodeType::Leaf>(
+        Pools::template get<NodeType::Bottom>(node_id), key);
   }
 
  public:

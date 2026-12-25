@@ -155,16 +155,25 @@ class Base {
 
   /** @brief 子が1つだけの根を縮め、古い内部ノード を回収する。 */
   static void cut_root(id_type& root) {
-    while (!Pools::is_bottom(root)) {
+    if (Pools::is_bottom(root)) return;
+    auto level = Pools::template get<NodeType::Upper>(root).level;
+    for (; level > 0; --level) {
       auto& node = Pools::template get<NodeType::Upper>(root);
+      assert(node.level == level);
       if (node.count != 1) break;
       node.materialize();
       const id_type child = node.children[0];
       Pools::template recycle<false>(root);
       root = child;
-      auto& next = get_node(root);
-      next.parent = null_id;
-      next.position = 0;
+      // 切り離した子を根にする。level から型が分かっている。
+      auto reset_parent = [](auto& next) {
+        next.parent = null_id;
+        next.position = 0;
+      };
+      if (level == 1)
+        reset_parent(Pools::template get<NodeType::Bottom>(root));
+      else
+        reset_parent(Pools::template get<NodeType::Upper>(root));
     }
   }
 
@@ -344,37 +353,46 @@ class Base {
   template <bool Left>
   static EndNodes end_nodes(id_type root) {
     EndNodes nodes;
-    id_type current_id = root;
-    while (true) {
-      nodes.push_back(current_id);
-      current_id = Access::with(current_id, [](auto& current) -> id_type {
-        current.materialize();
-        if (current.level == 0) return null_id;
-        if constexpr (Left) return current.children[0];
-        else return current.children[current.count - 1];
-      });
-      if (current_id == null_id) break;
+    id_type id = root;
+    if (!Pools::is_bottom(id)) {
+      auto level = Pools::template get<NodeType::Upper>(id).level;
+      for (; level > 0; --level) {
+        auto& node = Pools::template get<NodeType::Upper>(id);
+        assert(node.level == level);
+        nodes.push_back(id);
+        node.materialize();
+        id = node.children[Left ? 0 : node.count - 1];
+      }
     }
+    nodes.push_back(id);
+    Pools::template get<NodeType::Bottom>(id).materialize();
     return nodes;
   }
 
   static void cut_zero_node(id_type& root) {
     for (bool left : {true, false}) {
-      id_type node_id = root;
-
-      while (true) {
-        const id_type next = Access::with(node_id, [&](auto& node) -> id_type {
-          node.materialize();
-          if (node.size == 0 && node.parent != null_id) {
-            erase(node.parent, node.position, root);
-            return null_id;
+      id_type id = root;
+      auto materialize = [&](auto& node) {
+        node.materialize();
+        if (node.size != 0 || node.parent == null_id) return false;
+        erase(node.parent, node.position, root);
+        return true;
+      };
+      bool erased = false;
+      if (!Pools::is_bottom(id)) {
+        auto level = Pools::template get<NodeType::Upper>(id).level;
+        for (; level > 0; --level) {
+          auto& node = Pools::template get<NodeType::Upper>(id);
+          assert(node.level == level);
+          if (materialize(node)) {
+            erased = true;
+            break;
           }
-          if (node.level == 0) return null_id;
-          return node.children[left ? 0 : node.count - 1];
-        });
-        if (next == null_id) break;
-        node_id = next;
+          id = node.children[left ? 0 : node.count - 1];
+        }
       }
+      if (!erased)
+        materialize(Pools::template get<NodeType::Bottom>(id));
     }
   }
 
@@ -486,10 +504,12 @@ class Base {
     const id_type shorter = to_left ? left_id : right_id;
     const pos_type target_level = get_node(shorter).level + 1;
     id_type target_id = taller;
-    while (true) {
+    for (auto level = Pools::template get<NodeType::Upper>(target_id).level;
+         ; --level) {
       auto& target = Pools::template get<NodeType::Upper>(target_id);
+      assert(target.level == level);
       target.materialize();
-      if (target.level == target_level) {
+      if (level == target_level) {
         const id_type split_id = insert_recursive_node(
             target, to_left ? 0 : target.count, shorter, 0);
         if (split_id != null_id)
