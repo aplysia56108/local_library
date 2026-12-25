@@ -2,7 +2,7 @@
   "records": {
     "bit-vector/access_rank/btree": {
       "52c1904cb8e15bb4": {
-        "best_ns": 29705596,
+        "best_ns": 29677809,
         "best_rss_kb": 11732,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
@@ -22,7 +22,7 @@
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       }
     },
     "bit-vector/access_rank/packed": {
@@ -52,7 +52,7 @@
     },
     "bit-vector/build/btree": {
       "90f83ddf9db25942": {
-        "best_ns": 1861424,
+        "best_ns": 1743086,
         "best_rss_kb": 8520,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
@@ -72,13 +72,13 @@
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       }
     },
     "bit-vector/build/packed": {
       "90f83ddf9db25942": {
         "best_ns": 133534,
-        "best_rss_kb": 4392,
+        "best_rss_kb": 4320,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
@@ -96,13 +96,13 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
       }
     },
     "bit-vector/build_packed/packed": {
       "90f83ddf9db25942": {
-        "best_ns": 15135,
+        "best_ns": 14919,
         "best_rss_kb": 3684,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
@@ -122,13 +122,13 @@
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       }
     },
     "bit-vector/erase/btree": {
       "98561625d7622d93": {
         "best_ns": 49151642,
-        "best_rss_kb": 16212,
+        "best_rss_kb": 16168,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
@@ -146,14 +146,14 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
       }
     },
     "bit-vector/erase/packed": {
       "98561625d7622d93": {
         "best_ns": 7272998,
-        "best_rss_kb": 9092,
+        "best_rss_kb": 9024,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
@@ -171,13 +171,13 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
       }
     },
     "bit-vector/erase/packed32": {
       "98561625d7622d93": {
-        "best_ns": 7237445,
+        "best_ns": 7200003,
         "best_rss_kb": 9044,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
@@ -197,13 +197,13 @@
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       }
     },
     "bit-vector/insert/btree": {
       "a6cf1842ed2c316d": {
-        "best_ns": 50497536,
-        "best_rss_kb": 17972,
+        "best_ns": 49537889,
+        "best_rss_kb": 17956,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
@@ -221,13 +221,13 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       }
     },
     "bit-vector/insert/packed": {
       "a6cf1842ed2c316d": {
-        "best_ns": 7746125,
+        "best_ns": 7724051,
         "best_rss_kb": 8304,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
@@ -247,13 +247,13 @@
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       }
     },
     "bit-vector/insert/packed32": {
       "a6cf1842ed2c316d": {
         "best_ns": 7715619,
-        "best_rss_kb": 8328,
+        "best_rss_kb": 8324,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
@@ -271,7 +271,7 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
       }
     },
@@ -352,7 +352,7 @@
     },
     "bit-vector/mixed_dense/btree": {
       "e063008067427d17": {
-        "best_ns": 44932153,
+        "best_ns": 44930067,
         "best_rss_kb": 13300,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
@@ -372,13 +372,13 @@
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       }
     },
     "bit-vector/mixed_dense/packed": {
       "e063008067427d17": {
         "best_ns": 6685528,
-        "best_rss_kb": 8160,
+        "best_rss_kb": 8088,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
@@ -396,14 +396,14 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
       }
     },
     "bit-vector/mixed_sparse/btree": {
       "c1eeb0d8a2316c24": {
         "best_ns": 44398784,
-        "best_rss_kb": 13280,
+        "best_rss_kb": 13268,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
@@ -421,14 +421,14 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
       }
     },
     "bit-vector/mixed_sparse/packed": {
       "c1eeb0d8a2316c24": {
-        "best_ns": 6592345,
-        "best_rss_kb": 8152,
+        "best_ns": 6535685,
+        "best_rss_kb": 8132,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
@@ -446,13 +446,13 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       }
     },
     "bit-vector/move_rank/local": {
       "8c0fa4661de538fd": {
-        "best_ns": 8522369,
+        "best_ns": 8455202,
         "best_rss_kb": 8280,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
@@ -472,13 +472,13 @@
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       }
     },
     "bit-vector/move_rank/random": {
       "4b4a48ade1a80bf0": {
         "best_ns": 15092678,
-        "best_rss_kb": 8316,
+        "best_rss_kb": 8280,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
@@ -496,7 +496,7 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
       }
     },
@@ -528,7 +528,7 @@
     "bit-vector/rank/packed": {
       "d0fbea74638e0672": {
         "best_ns": 3028687,
-        "best_rss_kb": 8176,
+        "best_rss_kb": 8120,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
@@ -546,14 +546,14 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
       }
     },
     "bit-vector/rank/packed32": {
       "d0fbea74638e0672": {
-        "best_ns": 3051768,
-        "best_rss_kb": 8192,
+        "best_ns": 3047937,
+        "best_rss_kb": 8164,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
@@ -571,14 +571,14 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       }
     },
     "bit-vector/rank_pair/btree": {
       "6e2a48619080a949": {
         "best_ns": 45726204,
-        "best_rss_kb": 11768,
+        "best_rss_kb": 11764,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
@@ -596,7 +596,7 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
       }
     },
@@ -652,7 +652,7 @@
     },
     "bit-vector/rank_pair/packed32": {
       "6e2a48619080a949": {
-        "best_ns": 5249384,
+        "best_ns": 5233629,
         "best_rss_kb": 8132,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
@@ -672,13 +672,13 @@
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       }
     },
     "bit-vector/rank_pair/random": {
       "4e45369050cd6ee0": {
         "best_ns": 5602499,
-        "best_rss_kb": 8148,
+        "best_rss_kb": 8076,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
@@ -696,14 +696,14 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
       }
     },
     "bit-vector/select/btree": {
       "5853d8b93c8e1eef": {
         "best_ns": 24715196,
-        "best_rss_kb": 11720,
+        "best_rss_kb": 11716,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
@@ -721,7 +721,7 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
       }
     },
@@ -752,7 +752,7 @@
     },
     "bit-vector/select/packed32": {
       "5853d8b93c8e1eef": {
-        "best_ns": 5440814,
+        "best_ns": 5437853,
         "best_rss_kb": 8124,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
@@ -772,7 +772,7 @@
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       }
     },
     "bit-vector/set/btree": {
@@ -802,7 +802,7 @@
     },
     "bit-vector/set/packed": {
       "c2226a86ef552cf8": {
-        "best_ns": 5155735,
+        "best_ns": 5155567,
         "best_rss_kb": 8104,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
@@ -822,7 +822,7 @@
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       }
     },
     "btree/lazysegtree/access/cap16": {
@@ -850,7 +850,7 @@
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/44110900175"
       },
       "4a77503e842130b3": {
-        "best_ns": 1774011,
+        "best_ns": 1773174,
         "best_rss_kb": 9856,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
@@ -871,7 +871,7 @@
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       },
       "8c7d46f2901d5946": {
         "best_ns": 1374306,
@@ -1089,8 +1089,8 @@
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51124369874"
       },
       "d66200cc65f9c24f": {
-        "best_ns": 2153248,
-        "best_rss_kb": 9596,
+        "best_ns": 2127908,
+        "best_rss_kb": 9568,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
@@ -1109,8 +1109,8 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       },
       "e912dfae8ba91d6a": {
         "best_ns": 2590360,
@@ -1254,8 +1254,8 @@
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/43689824111"
       },
       "8fe283172164d003": {
-        "best_ns": 1976846,
-        "best_rss_kb": 10416,
+        "best_ns": 1966773,
+        "best_rss_kb": 10412,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
@@ -1274,8 +1274,8 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       },
       "b5ffd76ec12363a2": {
         "best_ns": 2762189,
@@ -1350,7 +1350,7 @@
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/45167707114"
       },
       "57cce783b1d4de75": {
-        "best_ns": 5630375,
+        "best_ns": 5605944,
         "best_rss_kb": 9788,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
@@ -1371,7 +1371,7 @@
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       },
       "88474372b79bcc5d": {
         "best_ns": 7748045,
@@ -1446,7 +1446,7 @@
     "btree/lazysegtree/access_random/cap32": {
       "037bacb5ac482d0c": {
         "best_ns": 4969956,
-        "best_rss_kb": 9684,
+        "best_rss_kb": 9680,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
@@ -1465,7 +1465,7 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
       },
       "06622d0b6d7874ac": {
@@ -1633,8 +1633,8 @@
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/44091828198"
       },
       "670e395e209586c1": {
-        "best_ns": 4791380,
-        "best_rss_kb": 9652,
+        "best_ns": 4756092,
+        "best_rss_kb": 9580,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
@@ -1653,8 +1653,8 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       },
       "89361a5c0a464561": {
         "best_ns": 7265295,
@@ -1776,7 +1776,7 @@
       },
       "639b0f41ed04506e": {
         "best_ns": 6975868,
-        "best_rss_kb": 10440,
+        "best_rss_kb": 10356,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
@@ -1795,7 +1795,7 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
       },
       "78f1aa645e430072": {
@@ -2678,7 +2678,7 @@
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/45167707114"
       },
       "8529dd83a8ffd915": {
-        "best_ns": 28929961,
+        "best_ns": 28681009,
         "best_rss_kb": 12512,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
@@ -2699,7 +2699,7 @@
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       }
     },
     "btree/lazysegtree/erase/cap8": {
@@ -2823,7 +2823,7 @@
     },
     "btree/lazysegtree/insert/cap16": {
       "4ddc17974cdb22d3": {
-        "best_ns": 16982875,
+        "best_ns": 16572179,
         "best_rss_kb": 9740,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
@@ -2844,7 +2844,7 @@
         },
         "rss_commit": "5259b5bd7ce9c6e67d30bf66f4215cfd55ebb6df",
         "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/45236019294",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       },
       "5c8fa0f3a444fea8": {
         "best_ns": 17049594,
@@ -2965,7 +2965,7 @@
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/43689824111"
       },
       "8fc6669dfc049358": {
-        "best_ns": 16413104,
+        "best_ns": 16365383,
         "best_rss_kb": 9480,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
@@ -2986,7 +2986,7 @@
         },
         "rss_commit": "5259b5bd7ce9c6e67d30bf66f4215cfd55ebb6df",
         "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/45236019294",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       },
       "b395276a636ee8ba": {
         "best_ns": 18179544,
@@ -3227,7 +3227,7 @@
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/44110900175"
       },
       "4354c395d32909a4": {
-        "best_ns": 20932822,
+        "best_ns": 20219820,
         "best_rss_kb": 10392,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
@@ -3248,7 +3248,7 @@
         },
         "rss_commit": "5259b5bd7ce9c6e67d30bf66f4215cfd55ebb6df",
         "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/45236019294",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       },
       "8a98a0f6da4c983f": {
         "best_ns": 23734672,
@@ -3561,7 +3561,7 @@
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51124369874"
       },
       "d66200cc65f9c24f": {
-        "best_ns": 631290,
+        "best_ns": 629160,
         "best_rss_kb": 9604,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
@@ -3582,7 +3582,7 @@
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       },
       "e912dfae8ba91d6a": {
         "best_ns": 613628,
@@ -3727,7 +3727,7 @@
       },
       "8fe283172164d003": {
         "best_ns": 788558,
-        "best_rss_kb": 10428,
+        "best_rss_kb": 10392,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
@@ -3746,7 +3746,7 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
       },
       "b5ffd76ec12363a2": {
@@ -3800,7 +3800,7 @@
       },
       "82c822751d99e385": {
         "best_ns": 47989721,
-        "best_rss_kb": 6716,
+        "best_rss_kb": 6696,
         "commit": "5259b5bd7ce9c6e67d30bf66f4215cfd55ebb6df",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
@@ -3819,7 +3819,7 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/45236019294"
       },
       "894849f9fdf58ea3": {
@@ -3988,7 +3988,7 @@
       },
       "8fa1c1ec32b5747c": {
         "best_ns": 43906660,
-        "best_rss_kb": 6592,
+        "best_rss_kb": 6512,
         "commit": "5259b5bd7ce9c6e67d30bf66f4215cfd55ebb6df",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
@@ -4007,7 +4007,7 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/45236019294"
       }
     },
@@ -4133,7 +4133,7 @@
     "btree/lazysegtree/iterate_interleaved_apply/cap8": {
       "0c8b0a9b92e4be65": {
         "best_ns": 53842709,
-        "best_rss_kb": 7308,
+        "best_rss_kb": 7224,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
@@ -4152,7 +4152,7 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
       },
       "0e6366c02f9e4020": {
@@ -4464,7 +4464,7 @@
       },
       "e6dddaf8de738a7f": {
         "best_ns": 42185167,
-        "best_rss_kb": 6600,
+        "best_rss_kb": 6552,
         "commit": "5259b5bd7ce9c6e67d30bf66f4215cfd55ebb6df",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
@@ -4483,7 +4483,7 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/45236019294"
       }
     },
@@ -4583,7 +4583,7 @@
       },
       "f29bf2c69b827837": {
         "best_ns": 40837891,
-        "best_rss_kb": 6468,
+        "best_rss_kb": 6392,
         "commit": "5259b5bd7ce9c6e67d30bf66f4215cfd55ebb6df",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
@@ -4602,7 +4602,7 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/45236019294"
       }
     },
@@ -4702,7 +4702,7 @@
       },
       "f7718134dac528fb": {
         "best_ns": 50612168,
-        "best_rss_kb": 7416,
+        "best_rss_kb": 7376,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
@@ -4721,7 +4721,7 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
       }
     },
@@ -4893,7 +4893,7 @@
       },
       "8b7ebfb799a32a54": {
         "best_ns": 21002745,
-        "best_rss_kb": 10672,
+        "best_rss_kb": 10664,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
@@ -4912,7 +4912,7 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
       },
       "bb864aaa3bc21c93": {
@@ -5131,7 +5131,7 @@
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51124369874"
       },
       "4bb39d07cf82fc96": {
-        "best_ns": 23376599,
+        "best_ns": 23254679,
         "best_rss_kb": 11576,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
@@ -5152,7 +5152,7 @@
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       },
       "71c4ba5e95bd92c5": {
         "best_ns": 17291702,
@@ -5250,7 +5250,7 @@
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51124369874"
       },
       "902cddd14d28ab18": {
-        "best_ns": 20114519,
+        "best_ns": 19818003,
         "best_rss_kb": 10892,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
@@ -5271,7 +5271,7 @@
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       },
       "dfcfc586f9ba778c": {
         "best_ns": 26244416,
@@ -5844,7 +5844,7 @@
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/45167707114"
       },
       "d1319f74d931a8c0": {
-        "best_ns": 29622216,
+        "best_ns": 29572346,
         "best_rss_kb": 10844,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
@@ -5865,7 +5865,7 @@
         },
         "rss_commit": "5259b5bd7ce9c6e67d30bf66f4215cfd55ebb6df",
         "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/45236019294",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       },
       "f2effa6e6e0073f8": {
         "best_ns": 26665005,
@@ -6010,7 +6010,7 @@
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/43689824111"
       },
       "ea32cc3d5055000b": {
-        "best_ns": 32025151,
+        "best_ns": 31960521,
         "best_rss_kb": 10692,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
@@ -6031,7 +6031,7 @@
         },
         "rss_commit": "5259b5bd7ce9c6e67d30bf66f4215cfd55ebb6df",
         "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/45236019294",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       }
     },
     "btree/lazysegtree/mixed_edges/cap8": {
@@ -6083,7 +6083,7 @@
       },
       "9ca81e85a90be9b9": {
         "best_ns": 33475377,
-        "best_rss_kb": 11908,
+        "best_rss_kb": 11828,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
@@ -6102,7 +6102,7 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
       },
       "a39a59e0c0bcf3bd": {
@@ -6248,7 +6248,7 @@
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/45167707114"
       },
       "c14c574a390988bd": {
-        "best_ns": 52263040,
+        "best_ns": 52102062,
         "best_rss_kb": 11552,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
@@ -6269,7 +6269,7 @@
         },
         "rss_commit": "835bcbeec050f360ff0837a9913b73427248bef6",
         "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/46264145246",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       }
     },
     "btree/lazysegtree/mixed_growth/cap32": {
@@ -6367,8 +6367,8 @@
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/43689824111"
       },
       "d4ec37fe21e52483": {
-        "best_ns": 49912809,
-        "best_rss_kb": 11504,
+        "best_ns": 49634141,
+        "best_rss_kb": 11464,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
@@ -6387,8 +6387,8 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       }
     },
     "btree/lazysegtree/mixed_growth/cap64": {
@@ -6416,7 +6416,7 @@
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/43689824111"
       },
       "6bd74dacd8a14c71": {
-        "best_ns": 60546101,
+        "best_ns": 60380984,
         "best_rss_kb": 11236,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
@@ -6437,7 +6437,7 @@
         },
         "rss_commit": "835bcbeec050f360ff0837a9913b73427248bef6",
         "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/46264145246",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       },
       "7b82978a5e649911": {
         "best_ns": 58088658,
@@ -6631,8 +6631,8 @@
     },
     "btree/lazysegtree/mixed_hotspot/cap16": {
       "1630c015e3aea615": {
-        "best_ns": 35054570,
-        "best_rss_kb": 11348,
+        "best_ns": 34796288,
+        "best_rss_kb": 11256,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
@@ -6651,8 +6651,8 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       },
       "81a23fb67f38c41b": {
         "best_ns": 30247382,
@@ -6773,7 +6773,7 @@
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/44110900175"
       },
       "2911661546f789ec": {
-        "best_ns": 34688194,
+        "best_ns": 34674444,
         "best_rss_kb": 10864,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
@@ -6794,7 +6794,7 @@
         },
         "rss_commit": "835bcbeec050f360ff0837a9913b73427248bef6",
         "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/46264145246",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       },
       "9273a67874972f6d": {
         "best_ns": 42577486,
@@ -6939,7 +6939,7 @@
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/43689824111"
       },
       "7218c6a1ccb19a46": {
-        "best_ns": 41398513,
+        "best_ns": 41009570,
         "best_rss_kb": 10660,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
@@ -6960,7 +6960,7 @@
         },
         "rss_commit": "835bcbeec050f360ff0837a9913b73427248bef6",
         "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/46264145246",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       },
       "ba82c4be0749df0f": {
         "best_ns": 59684488,
@@ -6989,7 +6989,7 @@
     "btree/lazysegtree/mixed_hotspot/cap8": {
       "2fad98953d4c3f1d": {
         "best_ns": 41789623,
-        "best_rss_kb": 11828,
+        "best_rss_kb": 11808,
         "commit": "5259b5bd7ce9c6e67d30bf66f4215cfd55ebb6df",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
@@ -7008,7 +7008,7 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/45236019294"
       },
       "6a49d8419e0c3687": {
@@ -7200,8 +7200,8 @@
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/43689824111"
       },
       "def102aa39362821": {
-        "best_ns": 54761013,
-        "best_rss_kb": 11264,
+        "best_ns": 54327102,
+        "best_rss_kb": 11188,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
@@ -7220,8 +7220,8 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       }
     },
     "btree/lazysegtree/mixed_shrink/cap32": {
@@ -7249,7 +7249,7 @@
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/44110900175"
       },
       "37df272ab18c044f": {
-        "best_ns": 52355235,
+        "best_ns": 52216237,
         "best_rss_kb": 11012,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
@@ -7270,7 +7270,7 @@
         },
         "rss_commit": "835bcbeec050f360ff0837a9913b73427248bef6",
         "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/46264145246",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       },
       "9e3af9a7418b3290": {
         "best_ns": 56546322,
@@ -7369,7 +7369,7 @@
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51124369874"
       },
       "ac0fe995039d5fe9": {
-        "best_ns": 60801439,
+        "best_ns": 60600747,
         "best_rss_kb": 10848,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
@@ -7390,7 +7390,7 @@
         },
         "rss_commit": "5259b5bd7ce9c6e67d30bf66f4215cfd55ebb6df",
         "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/45236019294",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       },
       "ce51afc837840796": {
         "best_ns": 94958238,
@@ -7488,9 +7488,9 @@
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51124369874"
       },
       "a95e4e840d8e1028": {
-        "best_ns": 68303251,
+        "best_ns": 67959637,
         "best_rss_kb": 12224,
-        "commit": "5259b5bd7ce9c6e67d30bf66f4215cfd55ebb6df",
+        "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
           "cpu": "Intel(R) Xeon(R) 6975P-C",
@@ -7509,7 +7509,7 @@
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/45236019294"
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       },
       "c83ae65abdb3f55c": {
         "best_ns": 66482824,
@@ -7630,7 +7630,7 @@
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51124369874"
       },
       "538b106b8ab4de48": {
-        "best_ns": 51250431,
+        "best_ns": 50956736,
         "best_rss_kb": 11284,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
@@ -7651,7 +7651,7 @@
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       },
       "989165cf1086ab67": {
         "best_ns": 57421364,
@@ -7725,7 +7725,7 @@
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/43689824111"
       },
       "2ac8f0c239dbbaeb": {
-        "best_ns": 48724921,
+        "best_ns": 48317995,
         "best_rss_kb": 11144,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
@@ -7746,7 +7746,7 @@
         },
         "rss_commit": "5259b5bd7ce9c6e67d30bf66f4215cfd55ebb6df",
         "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/45236019294",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       },
       "3e8d96e98f349db0": {
         "best_ns": 52382456,
@@ -7891,7 +7891,7 @@
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51124369874"
       },
       "84a161b6c1ae6320": {
-        "best_ns": 57452594,
+        "best_ns": 57236142,
         "best_rss_kb": 10856,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
@@ -7912,7 +7912,7 @@
         },
         "rss_commit": "5259b5bd7ce9c6e67d30bf66f4215cfd55ebb6df",
         "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/45236019294",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       },
       "f9b0a068d6bb7c28": {
         "best_ns": 61883318,
@@ -8033,7 +8033,7 @@
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51124369874"
       },
       "c9270010cae9352f": {
-        "best_ns": 66494460,
+        "best_ns": 65976025,
         "best_rss_kb": 12420,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
@@ -8054,7 +8054,7 @@
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       }
     },
     "btree/lazysegtree/prod/cap16": {
@@ -8083,8 +8083,8 @@
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51124369874"
       },
       "4212f9b4e2bb9490": {
-        "best_ns": 10169119,
-        "best_rss_kb": 9872,
+        "best_ns": 10013780,
+        "best_rss_kb": 9832,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
@@ -8103,8 +8103,8 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       },
       "4b43f43a5487ff73": {
         "best_ns": 10963660,
@@ -8320,8 +8320,8 @@
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/45167707114"
       },
       "4a43d8f0bcf458a6": {
-        "best_ns": 8004700,
-        "best_rss_kb": 9572,
+        "best_ns": 7950001,
+        "best_rss_kb": 9568,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
@@ -8340,8 +8340,8 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       },
       "72b4edfef757d3f7": {
         "best_ns": 8062334,
@@ -8509,8 +8509,8 @@
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/44111209169"
       },
       "f7aaafe51231a8ce": {
-        "best_ns": 12256127,
-        "best_rss_kb": 10436,
+        "best_ns": 12031003,
+        "best_rss_kb": 10392,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
@@ -8529,8 +8529,8 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       }
     },
     "btree/lazysegtree/range_erase/cap16": {
@@ -8583,7 +8583,7 @@
       },
       "b249fccf537fbb1f": {
         "best_ns": 146142848,
-        "best_rss_kb": 23348,
+        "best_rss_kb": 23288,
         "commit": "835bcbeec050f360ff0837a9913b73427248bef6",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
@@ -8602,7 +8602,7 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/46264145246"
       },
       "c6a904383340e00d": {
@@ -8700,9 +8700,9 @@
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/44010009892"
       },
       "50bba49a4855ab9f": {
-        "best_ns": 154299779,
-        "best_rss_kb": 22144,
-        "commit": "5259b5bd7ce9c6e67d30bf66f4215cfd55ebb6df",
+        "best_ns": 147751657,
+        "best_rss_kb": 22124,
+        "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
           "cpu": "Intel(R) Xeon(R) 6975P-C",
@@ -8720,8 +8720,8 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/45236019294"
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       },
       "fda400f059b19518": {
         "best_ns": 135812245,
@@ -8773,7 +8773,7 @@
     },
     "btree/lazysegtree/range_erase/cap64": {
       "340dd3f0df9df4a2": {
-        "best_ns": 181769017,
+        "best_ns": 180029832,
         "best_rss_kb": 21668,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
@@ -8794,7 +8794,7 @@
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       },
       "52c822d8e7a4eb0a": {
         "best_ns": 281910989,
@@ -9035,7 +9035,7 @@
       },
       "5e757bada5812197": {
         "best_ns": 146467947,
-        "best_rss_kb": 10360,
+        "best_rss_kb": 10300,
         "commit": "835bcbeec050f360ff0837a9913b73427248bef6",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
@@ -9054,7 +9054,7 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/46264145246"
       },
       "6b11428bcc9e402d": {
@@ -9154,8 +9154,8 @@
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51124369874"
       },
       "6c0bedc354ea4146": {
-        "best_ns": 140914067,
-        "best_rss_kb": 9956,
+        "best_ns": 139730806,
+        "best_rss_kb": 9928,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
@@ -9174,8 +9174,8 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       },
       "b2fb0075617f26a5": {
         "best_ns": 161810778,
@@ -9296,8 +9296,8 @@
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/44111209169"
       },
       "a63f34af4281ae44": {
-        "best_ns": 169061879,
-        "best_rss_kb": 9900,
+        "best_ns": 168900687,
+        "best_rss_kb": 9884,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
@@ -9316,8 +9316,8 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       },
       "d03de93829ef8e4b": {
         "best_ns": 280819980,
@@ -9369,7 +9369,7 @@
     "btree/lazysegtree/reverse/cap8": {
       "0385db1a2203a1c2": {
         "best_ns": 179877724,
-        "best_rss_kb": 11060,
+        "best_rss_kb": 11036,
         "commit": "835bcbeec050f360ff0837a9913b73427248bef6",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
@@ -9388,7 +9388,7 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/46264145246"
       },
       "06311a325c559959": {
@@ -9699,9 +9699,9 @@
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/44111209169"
       },
       "d819c0f81061cf0c": {
-        "best_ns": 146834991,
-        "best_rss_kb": 10052,
-        "commit": "5259b5bd7ce9c6e67d30bf66f4215cfd55ebb6df",
+        "best_ns": 146498676,
+        "best_rss_kb": 10044,
+        "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
           "cpu": "Intel(R) Xeon(R) 6975P-C",
@@ -9719,8 +9719,8 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/45236019294"
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       }
     },
     "btree/lazysegtree/split_merge/cap64": {
@@ -9749,7 +9749,7 @@
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51124369874"
       },
       "a83ca7a798d1ba54": {
-        "best_ns": 194245774,
+        "best_ns": 192622724,
         "best_rss_kb": 9976,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
@@ -9770,7 +9770,7 @@
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       },
       "cde8b745cf566114": {
         "best_ns": 239142304,
@@ -10224,7 +10224,7 @@
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/45167707114"
       },
       "13fe59526819c100": {
-        "best_ns": 2099461,
+        "best_ns": 2077369,
         "best_rss_kb": 10564,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
@@ -10245,7 +10245,7 @@
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       },
       "47b42a11afb27d59": {
         "best_ns": 1290060,
@@ -10321,7 +10321,7 @@
     "btree/segtree/access/cap8": {
       "048f48030e87e679": {
         "best_ns": 1838414,
-        "best_rss_kb": 11516,
+        "best_rss_kb": 11512,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
@@ -10340,7 +10340,7 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
       },
       "0d4d91d5288c9ea3": {
@@ -10532,7 +10532,7 @@
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/44110900175"
       },
       "f637ec32c2bb614f": {
-        "best_ns": 5248393,
+        "best_ns": 5219205,
         "best_rss_kb": 10908,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
@@ -10553,12 +10553,12 @@
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       }
     },
     "btree/segtree/access_random/cap32": {
       "0f1d29461d4b4fef": {
-        "best_ns": 4909254,
+        "best_ns": 4714956,
         "best_rss_kb": 10636,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
@@ -10579,7 +10579,7 @@
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       },
       "2e4fd04d71f11a71": {
         "best_ns": 5755045,
@@ -10723,7 +10723,7 @@
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/45167707114"
       },
       "c9c7fb30aae1a5bb": {
-        "best_ns": 4779699,
+        "best_ns": 4626654,
         "best_rss_kb": 10492,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
@@ -10744,7 +10744,7 @@
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       },
       "d4a66fabd378e017": {
         "best_ns": 7285274,
@@ -10796,8 +10796,8 @@
     },
     "btree/segtree/access_random/cap8": {
       "26763480949b1a2a": {
-        "best_ns": 6324757,
-        "best_rss_kb": 11580,
+        "best_ns": 6215340,
+        "best_rss_kb": 11576,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
@@ -10816,8 +10816,8 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       },
       "3196896f4c310085": {
         "best_ns": 7242444,
@@ -10915,9 +10915,9 @@
     },
     "btree/segtree/erase/cap16": {
       "1354d90c2283c313": {
-        "best_ns": 48324933,
-        "best_rss_kb": 15340,
-        "commit": "835bcbeec050f360ff0837a9913b73427248bef6",
+        "best_ns": 48205504,
+        "best_rss_kb": 15328,
+        "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
           "cpu": "Intel(R) Xeon(R) 6975P-C",
@@ -10935,8 +10935,8 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/46264145246"
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       },
       "2c8185bd009aebbf": {
         "best_ns": 60410165,
@@ -11035,7 +11035,7 @@
     "btree/segtree/erase/cap32": {
       "399757e6699415df": {
         "best_ns": 68921234,
-        "best_rss_kb": 14740,
+        "best_rss_kb": 14736,
         "commit": "5259b5bd7ce9c6e67d30bf66f4215cfd55ebb6df",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
@@ -11054,7 +11054,7 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/45236019294"
       },
       "6552fa241412c908": {
@@ -11154,7 +11154,7 @@
     "btree/segtree/erase/cap64": {
       "117e93329840f933": {
         "best_ns": 115329196,
-        "best_rss_kb": 14556,
+        "best_rss_kb": 14540,
         "commit": "5259b5bd7ce9c6e67d30bf66f4215cfd55ebb6df",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
@@ -11173,7 +11173,7 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/45236019294"
       },
       "1fae52da23d0e088": {
@@ -11365,8 +11365,8 @@
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/43689824111"
       },
       "d0f52bd231c98d4a": {
-        "best_ns": 39914567,
-        "best_rss_kb": 16740,
+        "best_ns": 39426968,
+        "best_rss_kb": 16684,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
@@ -11385,8 +11385,8 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       }
     },
     "btree/segtree/insert/cap16": {
@@ -11580,8 +11580,8 @@
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/43689824111"
       },
       "e0b06bd88719de87": {
-        "best_ns": 54807723,
-        "best_rss_kb": 9920,
+        "best_ns": 54115842,
+        "best_rss_kb": 9916,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
@@ -11600,8 +11600,8 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       },
       "fe831d1c3e5205c8": {
         "best_ns": 78099395,
@@ -11652,7 +11652,7 @@
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/44110900175"
       },
       "4b98d781c2e4e5d9": {
-        "best_ns": 86501852,
+        "best_ns": 85879702,
         "best_rss_kb": 9808,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
@@ -11673,7 +11673,7 @@
         },
         "rss_commit": "5259b5bd7ce9c6e67d30bf66f4215cfd55ebb6df",
         "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/45236019294",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       },
       "699e6d8f2d3eecea": {
         "best_ns": 88254369,
@@ -11818,7 +11818,7 @@
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/45167707114"
       },
       "cc252b8157234bb8": {
-        "best_ns": 36014633,
+        "best_ns": 34813378,
         "best_rss_kb": 11228,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
@@ -11839,7 +11839,7 @@
         },
         "rss_commit": "835bcbeec050f360ff0837a9913b73427248bef6",
         "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/46264145246",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       },
       "d845034a8ba8d179": {
         "best_ns": 50766440,
@@ -11867,7 +11867,7 @@
     },
     "btree/segtree/iterate/cap16": {
       "105ff1fff912ba88": {
-        "best_ns": 588891,
+        "best_ns": 580611,
         "best_rss_kb": 10908,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
@@ -11888,7 +11888,7 @@
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       },
       "3e416ccd76c39f8e": {
         "best_ns": 455156,
@@ -11986,7 +11986,7 @@
     },
     "btree/segtree/iterate/cap32": {
       "1f152aeae7e13a70": {
-        "best_ns": 555979,
+        "best_ns": 526073,
         "best_rss_kb": 10640,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
@@ -12007,7 +12007,7 @@
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       },
       "5b17ffd244c450c3": {
         "best_ns": 478590,
@@ -12129,7 +12129,7 @@
       },
       "13fe59526819c100": {
         "best_ns": 512867,
-        "best_rss_kb": 10572,
+        "best_rss_kb": 10552,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
@@ -12148,7 +12148,7 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
       },
       "47b42a11afb27d59": {
@@ -12225,7 +12225,7 @@
     "btree/segtree/iterate/cap8": {
       "048f48030e87e679": {
         "best_ns": 586555,
-        "best_rss_kb": 11580,
+        "best_rss_kb": 11552,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
@@ -12244,7 +12244,7 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
       },
       "0d4d91d5288c9ea3": {
@@ -12486,7 +12486,7 @@
       },
       "4abd4f00ec97e022": {
         "best_ns": 36041393,
-        "best_rss_kb": 7544,
+        "best_rss_kb": 7496,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
@@ -12505,7 +12505,7 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
       },
       "511628246d4718fe": {
@@ -12724,7 +12724,7 @@
       },
       "52b238d381f6cbbe": {
         "best_ns": 41732284,
-        "best_rss_kb": 8976,
+        "best_rss_kb": 8944,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
@@ -12743,7 +12743,7 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
       },
       "b2a2f4258881cc6b": {
@@ -13223,8 +13223,8 @@
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51124369874"
       },
       "4bb39d07cf82fc96": {
-        "best_ns": 22788159,
-        "best_rss_kb": 11548,
+        "best_ns": 22455656,
+        "best_rss_kb": 11508,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
@@ -13243,8 +13243,8 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       },
       "71c4ba5e95bd92c5": {
         "best_ns": 17387993,
@@ -13342,7 +13342,7 @@
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51124369874"
       },
       "902cddd14d28ab18": {
-        "best_ns": 19382360,
+        "best_ns": 19219129,
         "best_rss_kb": 10916,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
@@ -13363,7 +13363,7 @@
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       },
       "dfcfc586f9ba778c": {
         "best_ns": 25963447,
@@ -13414,8 +13414,8 @@
     },
     "btree/segtree/min_left/cap32": {
       "1944d04421d29239": {
-        "best_ns": 21391414,
-        "best_rss_kb": 10636,
+        "best_ns": 21210120,
+        "best_rss_kb": 10616,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
@@ -13434,8 +13434,8 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       },
       "2ab8645c164354af": {
         "best_ns": 22067194,
@@ -13626,8 +13626,8 @@
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/43689824111"
       },
       "fb7d80bd717a30ab": {
-        "best_ns": 24880072,
-        "best_rss_kb": 10540,
+        "best_ns": 24610273,
+        "best_rss_kb": 10508,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
@@ -13646,8 +13646,8 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       }
     },
     "btree/segtree/min_left/cap8": {
@@ -13745,7 +13745,7 @@
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/45167707114"
       },
       "baffdb196752f7e2": {
-        "best_ns": 22500938,
+        "best_ns": 22484599,
         "best_rss_kb": 11544,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
@@ -13766,7 +13766,7 @@
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       }
     },
     "btree/segtree/mixed_edges/cap16": {
@@ -13936,9 +13936,9 @@
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/44110900175"
       },
       "9dc068b94971fd11": {
-        "best_ns": 87752105,
+        "best_ns": 87311225,
         "best_rss_kb": 12340,
-        "commit": "5259b5bd7ce9c6e67d30bf66f4215cfd55ebb6df",
+        "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
           "cpu": "Intel(R) Xeon(R) 6975P-C",
@@ -13957,7 +13957,7 @@
         },
         "rss_commit": "835bcbeec050f360ff0837a9913b73427248bef6",
         "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/46264145246",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/45236019294"
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       },
       "d15ac485c2b80ee2": {
         "best_ns": 78960502,
@@ -14009,7 +14009,7 @@
     },
     "btree/segtree/mixed_edges/cap64": {
       "08d25dc76dde20b2": {
-        "best_ns": 103927474,
+        "best_ns": 103266696,
         "best_rss_kb": 12076,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
@@ -14030,7 +14030,7 @@
         },
         "rss_commit": "5259b5bd7ce9c6e67d30bf66f4215cfd55ebb6df",
         "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/45236019294",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       },
       "585d9d22b0186b15": {
         "best_ns": 139820624,
@@ -14129,7 +14129,7 @@
     "btree/segtree/mixed_edges/cap8": {
       "2ca22c2835b3b11f": {
         "best_ns": 49943899,
-        "best_rss_kb": 13588,
+        "best_rss_kb": 13576,
         "commit": "5259b5bd7ce9c6e67d30bf66f4215cfd55ebb6df",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
@@ -14148,7 +14148,7 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/45236019294"
       },
       "3e0c05dd7cdc6755": {
@@ -14248,7 +14248,7 @@
     "btree/segtree/mixed_growth/cap16": {
       "1ae75a79f59281f2": {
         "best_ns": 88730977,
-        "best_rss_kb": 13144,
+        "best_rss_kb": 13140,
         "commit": "5259b5bd7ce9c6e67d30bf66f4215cfd55ebb6df",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
@@ -14267,7 +14267,7 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/45236019294"
       },
       "1ebf5a659ddf66f3": {
@@ -14460,7 +14460,7 @@
       },
       "c1898f6e8875dde5": {
         "best_ns": 113899266,
-        "best_rss_kb": 12856,
+        "best_rss_kb": 12832,
         "commit": "835bcbeec050f360ff0837a9913b73427248bef6",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
@@ -14479,7 +14479,7 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/46264145246"
       }
     },
@@ -14746,9 +14746,9 @@
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/44111209169"
       },
       "615edb7ce05ceeb8": {
-        "best_ns": 68013803,
-        "best_rss_kb": 13024,
-        "commit": "835bcbeec050f360ff0837a9913b73427248bef6",
+        "best_ns": 67907741,
+        "best_rss_kb": 13004,
+        "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
           "cpu": "Intel(R) Xeon(R) 6975P-C",
@@ -14766,8 +14766,8 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/46264145246"
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       },
       "6d3b6628cf9210e8": {
         "best_ns": 72316578,
@@ -15081,7 +15081,7 @@
     "btree/segtree/mixed_hotspot/cap8": {
       "053056e4d6276e94": {
         "best_ns": 60947481,
-        "best_rss_kb": 13584,
+        "best_rss_kb": 13536,
         "commit": "835bcbeec050f360ff0837a9913b73427248bef6",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
@@ -15100,7 +15100,7 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/46264145246"
       },
       "4928daf6d81e7a63": {
@@ -15411,9 +15411,9 @@
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/44110900175"
       },
       "ccb3dfaf08145d0e": {
-        "best_ns": 113783694,
-        "best_rss_kb": 12020,
-        "commit": "835bcbeec050f360ff0837a9913b73427248bef6",
+        "best_ns": 113713016,
+        "best_rss_kb": 11980,
+        "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
           "cpu": "Intel(R) Xeon(R) 6975P-C",
@@ -15431,8 +15431,8 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/46264145246"
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       }
     },
     "btree/segtree/mixed_shrink/cap64": {
@@ -15530,7 +15530,7 @@
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/43689824111"
       },
       "e9b0d264841fb843": {
-        "best_ns": 169765864,
+        "best_ns": 169511953,
         "best_rss_kb": 12032,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
@@ -15551,7 +15551,7 @@
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       }
     },
     "btree/segtree/mixed_shrink/cap8": {
@@ -15626,9 +15626,9 @@
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/43689824111"
       },
       "8065d4df1df36d92": {
-        "best_ns": 82930147,
+        "best_ns": 82925993,
         "best_rss_kb": 13260,
-        "commit": "835bcbeec050f360ff0837a9913b73427248bef6",
+        "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
           "cpu": "Intel(R) Xeon(R) 6975P-C",
@@ -15647,7 +15647,7 @@
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/46264145246"
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       },
       "93a54af96e9b3fb9": {
         "best_ns": 117364855,
@@ -15913,7 +15913,7 @@
     },
     "btree/segtree/mixed_uniform/cap64": {
       "2264f469c0e67a87": {
-        "best_ns": 181454434,
+        "best_ns": 179073285,
         "best_rss_kb": 12544,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
@@ -15934,7 +15934,7 @@
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       },
       "7e54f4158e092f67": {
         "best_ns": 192694107,
@@ -16341,7 +16341,7 @@
       },
       "83c80fdca0c7371e": {
         "best_ns": 13627561,
-        "best_rss_kb": 10704,
+        "best_rss_kb": 10632,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
@@ -16360,7 +16360,7 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
       },
       "ff139f1cf821e5a1": {
@@ -16459,7 +16459,7 @@
       },
       "c32dbf621f5f8442": {
         "best_ns": 12374327,
-        "best_rss_kb": 10496,
+        "best_rss_kb": 10452,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
@@ -16478,7 +16478,7 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
       },
       "c7625adf6f4a0990": {
@@ -16721,7 +16721,7 @@
       },
       "ef8d042f5d5fbf6a": {
         "best_ns": 243341938,
-        "best_rss_kb": 28688,
+        "best_rss_kb": 28672,
         "commit": "5259b5bd7ce9c6e67d30bf66f4215cfd55ebb6df",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
@@ -16740,15 +16740,15 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/45236019294"
       }
     },
     "btree/segtree/range_erase/cap32": {
       "10a4d50beebb3c6d": {
-        "best_ns": 328237700,
-        "best_rss_kb": 27260,
-        "commit": "835bcbeec050f360ff0837a9913b73427248bef6",
+        "best_ns": 323033865,
+        "best_rss_kb": 27144,
+        "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
           "cpu": "Intel(R) Xeon(R) 6975P-C",
@@ -16766,8 +16766,8 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/46264145246"
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       },
       "1d6921eb6205a6e9": {
         "best_ns": 323967673,
@@ -16958,9 +16958,9 @@
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/44110900175"
       },
       "e2e5a487f6c4a6b0": {
-        "best_ns": 478734753,
-        "best_rss_kb": 26612,
-        "commit": "835bcbeec050f360ff0837a9913b73427248bef6",
+        "best_ns": 465646639,
+        "best_rss_kb": 26596,
+        "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
           "cpu": "Intel(R) Xeon(R) 6975P-C",
@@ -16978,8 +16978,8 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/46264145246"
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       }
     },
     "btree/segtree/range_erase/cap8": {
@@ -17103,9 +17103,9 @@
     },
     "btree/segtree/reverse/cap16": {
       "3508ef35f5ed511f": {
-        "best_ns": 251678938,
+        "best_ns": 251293428,
         "best_rss_kb": 11324,
-        "commit": "5259b5bd7ce9c6e67d30bf66f4215cfd55ebb6df",
+        "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
           "cpu": "Intel(R) Xeon(R) 6975P-C",
@@ -17124,7 +17124,7 @@
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/45236019294"
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       },
       "712d5bf1050f658d": {
         "best_ns": 275545179,
@@ -17269,7 +17269,7 @@
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/44110900175"
       },
       "690113f036060f31": {
-        "best_ns": 319555840,
+        "best_ns": 318822341,
         "best_rss_kb": 10928,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
@@ -17290,7 +17290,7 @@
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       },
       "c27dce089697eecf": {
         "best_ns": 339015075,
@@ -17434,8 +17434,8 @@
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51124369874"
       },
       "fe3849ae574222a0": {
-        "best_ns": 495558478,
-        "best_rss_kb": 10912,
+        "best_ns": 491204140,
+        "best_rss_kb": 10860,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
@@ -17454,8 +17454,8 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       }
     },
     "btree/segtree/reverse/cap8": {
@@ -17530,7 +17530,7 @@
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/45167707114"
       },
       "a2c244d9730265da": {
-        "best_ns": 245166819,
+        "best_ns": 242032923,
         "best_rss_kb": 12636,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
@@ -17551,7 +17551,7 @@
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       },
       "d9d9b47fa3c5d968": {
         "best_ns": 240141976,
@@ -17627,7 +17627,7 @@
       },
       "7d7e35e4d9b48781": {
         "best_ns": 278129654,
-        "best_rss_kb": 11892,
+        "best_rss_kb": 11800,
         "commit": "5259b5bd7ce9c6e67d30bf66f4215cfd55ebb6df",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
@@ -17646,7 +17646,7 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/45236019294"
       },
       "8862952d7e377f2f": {
@@ -17768,9 +17768,9 @@
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51124369874"
       },
       "65f6cca511353cbd": {
-        "best_ns": 393324847,
+        "best_ns": 392376863,
         "best_rss_kb": 11556,
-        "commit": "5259b5bd7ce9c6e67d30bf66f4215cfd55ebb6df",
+        "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
           "cpu": "Intel(R) Xeon(R) 6975P-C",
@@ -17789,7 +17789,7 @@
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/45236019294"
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       },
       "cfcaac966422cbf6": {
         "best_ns": 399758611,
@@ -17841,7 +17841,7 @@
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51124369874"
       },
       "0ebdea67cbf0a540": {
-        "best_ns": 660072647,
+        "best_ns": 653367011,
         "best_rss_kb": 11284,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
@@ -17862,7 +17862,7 @@
         },
         "rss_commit": "835bcbeec050f360ff0837a9913b73427248bef6",
         "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/46264145246",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       },
       "9c54833599dce66f": {
         "best_ns": 648131168,
@@ -17983,7 +17983,7 @@
       },
       "b05456424007be4e": {
         "best_ns": 252943973,
-        "best_rss_kb": 13084,
+        "best_rss_kb": 13048,
         "commit": "5259b5bd7ce9c6e67d30bf66f4215cfd55ebb6df",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
@@ -18002,7 +18002,7 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/45236019294"
       },
       "f2b33b70a04f12b5": {
@@ -18126,7 +18126,7 @@
       },
       "c71250c6fdf1cca4": {
         "best_ns": 1767130,
-        "best_rss_kb": 10688,
+        "best_rss_kb": 10668,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
@@ -18145,7 +18145,7 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
       },
       "df6e50c54284e165": {
@@ -18197,9 +18197,9 @@
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/44111209169"
       },
       "23183c44fce004b3": {
-        "best_ns": 1914615,
-        "best_rss_kb": 10544,
-        "commit": "835bcbeec050f360ff0837a9913b73427248bef6",
+        "best_ns": 1731427,
+        "best_rss_kb": 10524,
+        "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
           "cpu": "Intel(R) Xeon(R) 6975P-C",
@@ -18217,8 +18217,8 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/46264145246"
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       },
       "6e498047b75cc8fe": {
         "best_ns": 2939252,
@@ -18460,7 +18460,7 @@
       },
       "0c36ace9e60fd0e1": {
         "best_ns": 1848960,
-        "best_rss_kb": 11060,
+        "best_rss_kb": 11040,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
@@ -18479,7 +18479,7 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
       },
       "aca54f628fb3388c": {
@@ -18578,7 +18578,7 @@
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/45167707114"
       },
       "abb9728f7efcea25": {
-        "best_ns": 5726224,
+        "best_ns": 5519071,
         "best_rss_kb": 10672,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
@@ -18599,7 +18599,7 @@
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       },
       "b335b64882746aa3": {
         "best_ns": 4896419,
@@ -18696,7 +18696,7 @@
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/45167707114"
       },
       "4607d073e216cfea": {
-        "best_ns": 4951081,
+        "best_ns": 4720251,
         "best_rss_kb": 10484,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
@@ -18717,7 +18717,7 @@
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       },
       "71b579f0eda9bc8b": {
         "best_ns": 6539356,
@@ -18931,8 +18931,8 @@
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/44091828198"
       },
       "e9b87669ee18fae7": {
-        "best_ns": 4906159,
-        "best_rss_kb": 10416,
+        "best_ns": 4585806,
+        "best_rss_kb": 10364,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
@@ -18951,8 +18951,8 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       }
     },
     "btree/set/access_random/cap8": {
@@ -19003,7 +19003,7 @@
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/44111209169"
       },
       "90b6e9c7d4e02ab4": {
-        "best_ns": 6613622,
+        "best_ns": 6483873,
         "best_rss_kb": 11056,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
@@ -19024,7 +19024,7 @@
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       },
       "c603bc77094868cc": {
         "best_ns": 6656932,
@@ -19193,7 +19193,7 @@
       },
       "58d7232b17fe8453": {
         "best_ns": 24171605,
-        "best_rss_kb": 14948,
+        "best_rss_kb": 14880,
         "commit": "5259b5bd7ce9c6e67d30bf66f4215cfd55ebb6df",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
@@ -19212,7 +19212,7 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/45236019294"
       }
     },
@@ -19312,7 +19312,7 @@
       },
       "cffae734c682ecd9": {
         "best_ns": 23530241,
-        "best_rss_kb": 14572,
+        "best_rss_kb": 14512,
         "commit": "5259b5bd7ce9c6e67d30bf66f4215cfd55ebb6df",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
@@ -19331,7 +19331,7 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/45236019294"
       }
     },
@@ -19717,7 +19717,7 @@
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/44110900175"
       },
       "3bd3f25ef048bfb8": {
-        "best_ns": 8637986,
+        "best_ns": 8483837,
         "best_rss_kb": 9964,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
@@ -19738,7 +19738,7 @@
         },
         "rss_commit": "5259b5bd7ce9c6e67d30bf66f4215cfd55ebb6df",
         "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/45236019294",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       },
       "4905493af4b8fc55": {
         "best_ns": 8191357,
@@ -19860,9 +19860,9 @@
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/44110900175"
       },
       "af33f7f85d70d5b9": {
-        "best_ns": 8789301,
+        "best_ns": 8623271,
         "best_rss_kb": 9768,
-        "commit": "5259b5bd7ce9c6e67d30bf66f4215cfd55ebb6df",
+        "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
           "cpu": "Intel(R) Xeon(R) 6975P-C",
@@ -19881,7 +19881,7 @@
         },
         "rss_commit": "835bcbeec050f360ff0837a9913b73427248bef6",
         "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/46264145246",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/45236019294"
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       },
       "d32baf1a175a3162": {
         "best_ns": 8372911,
@@ -20121,7 +20121,7 @@
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51124369874"
       },
       "c71250c6fdf1cca4": {
-        "best_ns": 574070,
+        "best_ns": 562695,
         "best_rss_kb": 10620,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
@@ -20142,7 +20142,7 @@
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       },
       "df6e50c54284e165": {
         "best_ns": 638596,
@@ -20455,8 +20455,8 @@
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51124369874"
       },
       "0c36ace9e60fd0e1": {
-        "best_ns": 588904,
-        "best_rss_kb": 11092,
+        "best_ns": 583173,
+        "best_rss_kb": 11052,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
@@ -20475,8 +20475,8 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       },
       "aca54f628fb3388c": {
         "best_ns": 638284,
@@ -20717,7 +20717,7 @@
       },
       "d2e7330318c113af": {
         "best_ns": 16185803,
-        "best_rss_kb": 10540,
+        "best_rss_kb": 10524,
         "commit": "5259b5bd7ce9c6e67d30bf66f4215cfd55ebb6df",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
@@ -20736,7 +20736,7 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/45236019294"
       },
       "d587bbeb31a46a51": {
@@ -20835,7 +20835,7 @@
       },
       "acf08ee100c7bcee": {
         "best_ns": 15572987,
-        "best_rss_kb": 10432,
+        "best_rss_kb": 10428,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
@@ -20854,7 +20854,7 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
       },
       "e9d79995aa3672ec": {
@@ -21026,9 +21026,9 @@
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/43689824111"
       },
       "77e982a65a3a5a58": {
-        "best_ns": 8766281,
-        "best_rss_kb": 12732,
-        "commit": "5259b5bd7ce9c6e67d30bf66f4215cfd55ebb6df",
+        "best_ns": 8716996,
+        "best_rss_kb": 12720,
+        "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
           "cpu": "Intel(R) Xeon(R) 6975P-C",
@@ -21046,8 +21046,8 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/45236019294"
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       },
       "8e9ea9b3062046a3": {
         "best_ns": 10653454,
@@ -21264,7 +21264,7 @@
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/43689824111"
       },
       "78196711ab1b2369": {
-        "best_ns": 8015248,
+        "best_ns": 7772641,
         "best_rss_kb": 12712,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
@@ -21285,7 +21285,7 @@
         },
         "rss_commit": "5259b5bd7ce9c6e67d30bf66f4215cfd55ebb6df",
         "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/45236019294",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       },
       "a31e76736c64e0c6": {
         "best_ns": 8735584,
@@ -21407,7 +21407,7 @@
       },
       "9d14d20c378c5f47": {
         "best_ns": 11063758,
-        "best_rss_kb": 13364,
+        "best_rss_kb": 13284,
         "commit": "5259b5bd7ce9c6e67d30bf66f4215cfd55ebb6df",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
@@ -21426,7 +21426,7 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/45236019294"
       },
       "ba3478116c3bae95": {
@@ -21599,7 +21599,7 @@
     "btree/set/mixed_growth/cap32": {
       "0db83eb6fa897499": {
         "best_ns": 14629390,
-        "best_rss_kb": 13784,
+        "best_rss_kb": 13764,
         "commit": "5259b5bd7ce9c6e67d30bf66f4215cfd55ebb6df",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
@@ -21618,7 +21618,7 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/45236019294"
       },
       "0ef9daea85502136": {
@@ -21717,7 +21717,7 @@
     },
     "btree/set/mixed_growth/cap64": {
       "2e531df1603b944a": {
-        "best_ns": 14522804,
+        "best_ns": 14217831,
         "best_rss_kb": 13168,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
@@ -21738,7 +21738,7 @@
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       },
       "788e54896ecf5448": {
         "best_ns": 18065037,
@@ -21929,9 +21929,9 @@
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/45167707114"
       },
       "f4fed48b9794adaa": {
-        "best_ns": 18768494,
-        "best_rss_kb": 14884,
-        "commit": "5259b5bd7ce9c6e67d30bf66f4215cfd55ebb6df",
+        "best_ns": 18752420,
+        "best_rss_kb": 14880,
+        "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
           "cpu": "Intel(R) Xeon(R) 6975P-C",
@@ -21949,8 +21949,8 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/45236019294"
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       }
     },
     "btree/set/mixed_hotspot/cap16": {
@@ -22001,8 +22001,8 @@
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/45167707114"
       },
       "7bee0aea88b3547d": {
-        "best_ns": 8958338,
-        "best_rss_kb": 12768,
+        "best_ns": 8951855,
+        "best_rss_kb": 12712,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
@@ -22021,8 +22021,8 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       },
       "ca406ad9f62804b1": {
         "best_ns": 13713644,
@@ -22122,7 +22122,7 @@
       },
       "900aa14efc433ec2": {
         "best_ns": 8502915,
-        "best_rss_kb": 13008,
+        "best_rss_kb": 12968,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
@@ -22141,7 +22141,7 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
       },
       "dca2f556675dc07d": {
@@ -22286,8 +22286,8 @@
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/45167707114"
       },
       "f623575a87419022": {
-        "best_ns": 8294502,
-        "best_rss_kb": 12884,
+        "best_ns": 8222332,
+        "best_rss_kb": 12868,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
@@ -22305,9 +22305,9 @@
             "-DNODE_CAP=64"
           ]
         },
-        "rss_commit": "5259b5bd7ce9c6e67d30bf66f4215cfd55ebb6df",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/45236019294",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
+        "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       }
     },
     "btree/set/mixed_hotspot/cap8": {
@@ -22358,8 +22358,8 @@
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/44110900175"
       },
       "745f5ea33f30778b": {
-        "best_ns": 11275076,
-        "best_rss_kb": 13356,
+        "best_ns": 11259383,
+        "best_rss_kb": 13312,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
@@ -22378,8 +22378,8 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       },
       "9f639ff97067ec08": {
         "best_ns": 11331397,
@@ -22670,7 +22670,7 @@
     "btree/set/mixed_shrink/cap64": {
       "19276bef84cd483a": {
         "best_ns": 17082941,
-        "best_rss_kb": 11704,
+        "best_rss_kb": 11700,
         "commit": "5259b5bd7ce9c6e67d30bf66f4215cfd55ebb6df",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
@@ -22689,7 +22689,7 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/45236019294"
       },
       "1f5c7d770a2e22cc": {
@@ -22858,7 +22858,7 @@
       },
       "a5813b1d67b39dce": {
         "best_ns": 20944628,
-        "best_rss_kb": 12376,
+        "best_rss_kb": 12356,
         "commit": "835bcbeec050f360ff0837a9913b73427248bef6",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
@@ -22877,7 +22877,7 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/46264145246"
       },
       "ad183a6c7d3757e3": {
@@ -23027,7 +23027,7 @@
     "btree/set/mixed_uniform/cap32": {
       "274b270c1c94153a": {
         "best_ns": 16099374,
-        "best_rss_kb": 12960,
+        "best_rss_kb": 12952,
         "commit": "835bcbeec050f360ff0837a9913b73427248bef6",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
@@ -23046,7 +23046,7 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/46264145246"
       },
       "3f3fe70c8bb9c49f": {
@@ -23311,7 +23311,7 @@
       },
       "aabc812f86be52e2": {
         "best_ns": 19778151,
-        "best_rss_kb": 13356,
+        "best_rss_kb": 13312,
         "commit": "835bcbeec050f360ff0837a9913b73427248bef6",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
@@ -23330,7 +23330,7 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/46264145246"
       },
       "c3b05c9518ea94ba": {
@@ -23430,7 +23430,7 @@
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/45309803019"
       },
       "391ab787b4aa2ae4": {
-        "best_ns": 1529558,
+        "best_ns": 1513206,
         "best_rss_kb": 10616,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
@@ -23451,7 +23451,7 @@
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       },
       "3ecc01718b8f79c2": {
         "best_ns": 1480117,
@@ -23716,7 +23716,7 @@
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/44110900175"
       },
       "a459ce3692c2f885": {
-        "best_ns": 2137363,
+        "best_ns": 2106337,
         "best_rss_kb": 10440,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
@@ -23737,7 +23737,7 @@
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       },
       "ce1609a6fd02c6c8": {
         "best_ns": 1256969,
@@ -23882,8 +23882,8 @@
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51124369874"
       },
       "b7a5638269331ecf": {
-        "best_ns": 1910260,
-        "best_rss_kb": 11052,
+        "best_ns": 1877287,
+        "best_rss_kb": 11028,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
@@ -23902,8 +23902,8 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       },
       "e54e234bbf0169ad": {
         "best_ns": 2644488,
@@ -24071,8 +24071,8 @@
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51124369874"
       },
       "ec328e575b5ae798": {
-        "best_ns": 5234123,
-        "best_rss_kb": 10716,
+        "best_ns": 5218086,
+        "best_rss_kb": 10648,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
@@ -24091,8 +24091,8 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       }
     },
     "btree/vector/access_random/cap32": {
@@ -24331,8 +24331,8 @@
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/43892964189"
       },
       "990974fbe3a23c18": {
-        "best_ns": 4842336,
-        "best_rss_kb": 10488,
+        "best_ns": 4580271,
+        "best_rss_kb": 10360,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
@@ -24351,8 +24351,8 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       },
       "cee14fccfdac901f": {
         "best_ns": 3957383,
@@ -24427,7 +24427,7 @@
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/44091828198"
       },
       "5ab31045542a2f21": {
-        "best_ns": 6521780,
+        "best_ns": 6467445,
         "best_rss_kb": 11036,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
@@ -24448,7 +24448,7 @@
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       },
       "5ef254f2e9b26d0a": {
         "best_ns": 6640798,
@@ -24689,7 +24689,7 @@
       },
       "84ed180d1c3ec5e7": {
         "best_ns": 12144038,
-        "best_rss_kb": 14564,
+        "best_rss_kb": 14516,
         "commit": "835bcbeec050f360ff0837a9913b73427248bef6",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
@@ -24708,7 +24708,7 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/46264145246"
       },
       "aa15fa21f90a73d3": {
@@ -24808,7 +24808,7 @@
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51124369874"
       },
       "82270c340d26bb8d": {
-        "best_ns": 12732761,
+        "best_ns": 12489856,
         "best_rss_kb": 14364,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
@@ -24829,7 +24829,7 @@
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       },
       "8debc0de64869458": {
         "best_ns": 15547422,
@@ -24881,7 +24881,7 @@
     "btree/vector/erase/cap8": {
       "00fbc9dfdffb989c": {
         "best_ns": 15922300,
-        "best_rss_kb": 15744,
+        "best_rss_kb": 15688,
         "commit": "835bcbeec050f360ff0837a9913b73427248bef6",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
@@ -24900,7 +24900,7 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/46264145246"
       },
       "2136b3e4b2bf2677": {
@@ -25020,7 +25020,7 @@
     },
     "btree/vector/insert/cap16": {
       "2330163e4fd60ce5": {
-        "best_ns": 11287779,
+        "best_ns": 11145659,
         "best_rss_kb": 8384,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
@@ -25041,7 +25041,7 @@
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       },
       "5fe989766e6f1f18": {
         "best_ns": 10080444,
@@ -25232,9 +25232,9 @@
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/43689824111"
       },
       "f8331f31290bc841": {
-        "best_ns": 10534735,
+        "best_ns": 10401273,
         "best_rss_kb": 8200,
-        "commit": "835bcbeec050f360ff0837a9913b73427248bef6",
+        "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
           "cpu": "Intel(R) Xeon(R) 6975P-C",
@@ -25253,7 +25253,7 @@
         },
         "rss_commit": "835bcbeec050f360ff0837a9913b73427248bef6",
         "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/46264145246",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/46264145246"
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       }
     },
     "btree/vector/insert/cap64": {
@@ -25282,9 +25282,9 @@
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51124369874"
       },
       "35e4d3f127b781c5": {
-        "best_ns": 10574108,
+        "best_ns": 10200406,
         "best_rss_kb": 8088,
-        "commit": "835bcbeec050f360ff0837a9913b73427248bef6",
+        "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
           "cpu": "Intel(R) Xeon(R) 6975P-C",
@@ -25303,7 +25303,7 @@
         },
         "rss_commit": "5259b5bd7ce9c6e67d30bf66f4215cfd55ebb6df",
         "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/45236019294",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/46264145246"
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       },
       "c91a74b021581ca1": {
         "best_ns": 25121694,
@@ -25519,8 +25519,8 @@
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/44091828198"
       },
       "391ab787b4aa2ae4": {
-        "best_ns": 583820,
-        "best_rss_kb": 10748,
+        "best_ns": 556988,
+        "best_rss_kb": 10716,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
@@ -25539,8 +25539,8 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       },
       "3ecc01718b8f79c2": {
         "best_ns": 436156,
@@ -25615,7 +25615,7 @@
     },
     "btree/vector/iterate/cap32": {
       "094af6d25250068c": {
-        "best_ns": 520262,
+        "best_ns": 519308,
         "best_rss_kb": 10544,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
@@ -25636,7 +25636,7 @@
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       },
       "22bc81be846887e5": {
         "best_ns": 465405,
@@ -25781,8 +25781,8 @@
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/44110900175"
       },
       "a459ce3692c2f885": {
-        "best_ns": 525334,
-        "best_rss_kb": 10424,
+        "best_ns": 523919,
+        "best_rss_kb": 10384,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
@@ -25801,8 +25801,8 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       },
       "ce1609a6fd02c6c8": {
         "best_ns": 402486,
@@ -25972,7 +25972,7 @@
     },
     "btree/vector/iterate_interleaved_reverse/cap16": {
       "46a539b44739ae50": {
-        "best_ns": 38890993,
+        "best_ns": 38623494,
         "best_rss_kb": 7568,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
@@ -25993,7 +25993,7 @@
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       },
       "5a1434be8d4563d7": {
         "best_ns": 57466187,
@@ -26372,7 +26372,7 @@
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51124369874"
       },
       "de0cf9e303239507": {
-        "best_ns": 34275184,
+        "best_ns": 34048732,
         "best_rss_kb": 7444,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
@@ -26393,13 +26393,13 @@
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       }
     },
     "btree/vector/iterate_interleaved_reverse/cap8": {
       "14fe41e07427342a": {
-        "best_ns": 43854976,
-        "best_rss_kb": 8140,
+        "best_ns": 43317981,
+        "best_rss_kb": 8128,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
@@ -26418,8 +26418,8 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       },
       "1b2ba3fd976cbd2c": {
         "best_ns": 54129959,
@@ -26633,7 +26633,7 @@
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/43689824111"
       },
       "ff2deccd7e0cb687": {
-        "best_ns": 27056892,
+        "best_ns": 26503968,
         "best_rss_kb": 12304,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
@@ -26654,7 +26654,7 @@
         },
         "rss_commit": "835bcbeec050f360ff0837a9913b73427248bef6",
         "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/46264145246",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       }
     },
     "btree/vector/mixed_edges/cap32": {
@@ -26871,7 +26871,7 @@
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/45167707114"
       },
       "e73010f2d33ce02d": {
-        "best_ns": 27305067,
+        "best_ns": 26979179,
         "best_rss_kb": 11912,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
@@ -26892,7 +26892,7 @@
         },
         "rss_commit": "5259b5bd7ce9c6e67d30bf66f4215cfd55ebb6df",
         "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/45236019294",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       }
     },
     "btree/vector/mixed_edges/cap8": {
@@ -26945,7 +26945,7 @@
       },
       "1fcd017a4da5bae2": {
         "best_ns": 34851170,
-        "best_rss_kb": 13380,
+        "best_rss_kb": 13292,
         "commit": "5259b5bd7ce9c6e67d30bf66f4215cfd55ebb6df",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
@@ -26964,7 +26964,7 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/45236019294"
       },
       "6c260c26a707c7e4": {
@@ -27086,8 +27086,8 @@
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51124369874"
       },
       "6a0cdae8df9d1168": {
-        "best_ns": 38979623,
-        "best_rss_kb": 13152,
+        "best_ns": 38508977,
+        "best_rss_kb": 13148,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
@@ -27106,8 +27106,8 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       },
       "ea4e1041eeb16cf6": {
         "best_ns": 52889435,
@@ -27324,8 +27324,8 @@
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/45167707114"
       },
       "b7044599740594f0": {
-        "best_ns": 38137801,
-        "best_rss_kb": 12980,
+        "best_ns": 37630773,
+        "best_rss_kb": 12924,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
@@ -27344,8 +27344,8 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       },
       "b8a9d10b1caa102c": {
         "best_ns": 63180108,
@@ -27515,8 +27515,8 @@
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/45167707114"
       },
       "4559eb060ddda3d8": {
-        "best_ns": 33125619,
-        "best_rss_kb": 11824,
+        "best_ns": 32992645,
+        "best_rss_kb": 11764,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
@@ -27535,8 +27535,8 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       },
       "68f157176825287b": {
         "best_ns": 45173446,
@@ -27776,8 +27776,8 @@
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/45167707114"
       },
       "69a22309aea80acc": {
-        "best_ns": 33948918,
-        "best_rss_kb": 11424,
+        "best_ns": 33811122,
+        "best_rss_kb": 11364,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
@@ -27796,8 +27796,8 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       },
       "8c7289748859943b": {
         "best_ns": 53302280,
@@ -27896,7 +27896,7 @@
       },
       "37fe119d76c5a122": {
         "best_ns": 40692935,
-        "best_rss_kb": 12280,
+        "best_rss_kb": 12268,
         "commit": "5259b5bd7ce9c6e67d30bf66f4215cfd55ebb6df",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
@@ -27915,7 +27915,7 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/45236019294"
       },
       "853e45d25272e1c7": {
@@ -27991,7 +27991,7 @@
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/44110900175"
       },
       "b58b6cd37e104735": {
-        "best_ns": 43925634,
+        "best_ns": 43783934,
         "best_rss_kb": 12128,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
@@ -28012,7 +28012,7 @@
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       },
       "bde4cd7dd19c33cf": {
         "best_ns": 59606477,
@@ -28207,7 +28207,7 @@
     "btree/vector/mixed_shrink/cap64": {
       "28f3c65236064bba": {
         "best_ns": 42485693,
-        "best_rss_kb": 11872,
+        "best_rss_kb": 11812,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
@@ -28226,7 +28226,7 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
       },
       "4dcfd48ae4995386": {
@@ -28467,7 +28467,7 @@
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/44110900175"
       },
       "9a8b8588011c18e2": {
-        "best_ns": 45666206,
+        "best_ns": 45396394,
         "best_rss_kb": 11776,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
@@ -28488,7 +28488,7 @@
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       },
       "ae921f9ed613d308": {
         "best_ns": 49253729,
@@ -28682,7 +28682,7 @@
     },
     "btree/vector/mixed_uniform/cap64": {
       "288542a7c1ac3115": {
-        "best_ns": 44520999,
+        "best_ns": 44461402,
         "best_rss_kb": 11716,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
@@ -28703,7 +28703,7 @@
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       },
       "548936ae6676406d": {
         "best_ns": 42366548,
@@ -28944,9 +28944,9 @@
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51124369874"
       },
       "3bcfc66729b68f8f": {
-        "best_ns": 110685153,
-        "best_rss_kb": 27516,
-        "commit": "5259b5bd7ce9c6e67d30bf66f4215cfd55ebb6df",
+        "best_ns": 102638381,
+        "best_rss_kb": 27492,
+        "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
           "cpu": "Intel(R) Xeon(R) 6975P-C",
@@ -28964,8 +28964,8 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/45236019294"
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       },
       "4ae14f054ddcce10": {
         "best_ns": 150867882,
@@ -29158,7 +29158,7 @@
     },
     "btree/vector/range_erase/cap64": {
       "1db2b140edd3ea8d": {
-        "best_ns": 112101353,
+        "best_ns": 112004954,
         "best_rss_kb": 26288,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
@@ -29179,7 +29179,7 @@
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       },
       "3943e165974c3c95": {
         "best_ns": 127219712,
@@ -29396,8 +29396,8 @@
     },
     "btree/vector/reverse/cap16": {
       "17f504dfb551e046": {
-        "best_ns": 104773482,
-        "best_rss_kb": 11164,
+        "best_ns": 101465390,
+        "best_rss_kb": 11120,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
@@ -29416,8 +29416,8 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       },
       "3aa12bc35a92ae29": {
         "best_ns": 90228036,
@@ -29658,7 +29658,7 @@
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51124369874"
       },
       "82f04778886f3e40": {
-        "best_ns": 98886977,
+        "best_ns": 98754067,
         "best_rss_kb": 10660,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
@@ -29679,7 +29679,7 @@
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       },
       "8324584f5cda9c12": {
         "best_ns": 195038028,
@@ -29801,7 +29801,7 @@
       },
       "ac5cf51c67aceb83": {
         "best_ns": 138510891,
-        "best_rss_kb": 11664,
+        "best_rss_kb": 11532,
         "commit": "5259b5bd7ce9c6e67d30bf66f4215cfd55ebb6df",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
@@ -29820,7 +29820,7 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/45236019294"
       },
       "c7e819d1a66618fa": {
@@ -29965,7 +29965,7 @@
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/43689824111"
       },
       "dcde8a3927fd7533": {
-        "best_ns": 88865849,
+        "best_ns": 87031310,
         "best_rss_kb": 11528,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
@@ -29986,7 +29986,7 @@
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       }
     },
     "btree/vector/split_merge/cap32": {
@@ -30300,7 +30300,7 @@
       },
       "c769bfdbfa22429d": {
         "best_ns": 119934951,
-        "best_rss_kb": 12040,
+        "best_rss_kb": 12024,
         "commit": "5259b5bd7ce9c6e67d30bf66f4215cfd55ebb6df",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
@@ -30319,7 +30319,7 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/45236019294"
       },
       "e21ca287c301567d": {
@@ -30540,7 +30540,7 @@
     },
     "integer-set/multiset/access/btree": {
       "39833effc5e1d554": {
-        "best_ns": 6554013,
+        "best_ns": 6542618,
         "best_rss_kb": 10404,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
@@ -30560,13 +30560,13 @@
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       }
     },
     "integer-set/multiset/access/patricia": {
       "39833effc5e1d554": {
-        "best_ns": 9351289,
-        "best_rss_kb": 7800,
+        "best_ns": 9310506,
+        "best_rss_kb": 7784,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
@@ -30584,13 +30584,13 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       }
     },
     "integer-set/multiset/erase/btree": {
       "cb7b01eb0661221c": {
-        "best_ns": 13981137,
+        "best_ns": 13798827,
         "best_rss_kb": 15292,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
@@ -30610,7 +30610,7 @@
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       }
     },
     "integer-set/multiset/erase/patricia": {
@@ -30640,8 +30640,8 @@
     },
     "integer-set/multiset/insert/btree": {
       "78ea66706c5b30aa": {
-        "best_ns": 26880984,
-        "best_rss_kb": 10764,
+        "best_ns": 26310561,
+        "best_rss_kb": 10720,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
@@ -30659,13 +30659,13 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       }
     },
     "integer-set/multiset/insert/patricia": {
       "78ea66706c5b30aa": {
-        "best_ns": 6832379,
+        "best_ns": 6754340,
         "best_rss_kb": 6968,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
@@ -30685,12 +30685,12 @@
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       }
     },
     "integer-set/multiset/iterate/btree": {
       "ae6922262fb5a0c4": {
-        "best_ns": 597892,
+        "best_ns": 577527,
         "best_rss_kb": 8868,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
@@ -30710,13 +30710,13 @@
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       }
     },
     "integer-set/multiset/iterate/patricia": {
       "ae6922262fb5a0c4": {
-        "best_ns": 174922,
-        "best_rss_kb": 6268,
+        "best_ns": 159835,
+        "best_rss_kb": 6208,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
@@ -30734,14 +30734,14 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       }
     },
     "integer-set/multiset/lower_bound/btree": {
       "d7f7820f0a0a34d9": {
         "best_ns": 18874145,
-        "best_rss_kb": 10512,
+        "best_rss_kb": 10492,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
@@ -30759,7 +30759,7 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
       }
     },
@@ -30790,8 +30790,8 @@
     },
     "integer-set/multiset/mixed12/btree": {
       "0986fe7b8cb665ac": {
-        "best_ns": 35131238,
-        "best_rss_kb": 11996,
+        "best_ns": 34829539,
+        "best_rss_kb": 11940,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
@@ -30809,8 +30809,8 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       }
     },
     "integer-set/multiset/mixed12/patricia": {
@@ -30841,7 +30841,7 @@
     "integer-set/multiset/rank/btree": {
       "5a51c45c08e3fb6d": {
         "best_ns": 24544727,
-        "best_rss_kb": 10464,
+        "best_rss_kb": 10444,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
@@ -30859,7 +30859,7 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
       }
     },
@@ -30916,7 +30916,7 @@
     "integer-set/set/access/patricia": {
       "5e320678535fe185": {
         "best_ns": 30923676,
-        "best_rss_kb": 14116,
+        "best_rss_kb": 14072,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
@@ -30934,14 +30934,14 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
       }
     },
     "integer-set/set/erase/btree": {
       "98307820d1d00b77": {
-        "best_ns": 30775788,
-        "best_rss_kb": 14400,
+        "best_ns": 30417923,
+        "best_rss_kb": 14392,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
@@ -30959,13 +30959,13 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       }
     },
     "integer-set/set/erase/patricia": {
       "98307820d1d00b77": {
-        "best_ns": 30164258,
+        "best_ns": 29836498,
         "best_rss_kb": 23056,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
@@ -30985,13 +30985,13 @@
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       }
     },
     "integer-set/set/insert/btree": {
       "ab48559286f0ae25": {
         "best_ns": 26996783,
-        "best_rss_kb": 10412,
+        "best_rss_kb": 10332,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
@@ -31009,7 +31009,7 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
       }
     },
@@ -31041,7 +31041,7 @@
     "integer-set/set/iterate/btree": {
       "c0ba313d9fdd6c69": {
         "best_ns": 580036,
-        "best_rss_kb": 8920,
+        "best_rss_kb": 8904,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
@@ -31059,13 +31059,13 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
       }
     },
     "integer-set/set/iterate/patricia": {
       "c0ba313d9fdd6c69": {
-        "best_ns": 4375395,
+        "best_ns": 4220193,
         "best_rss_kb": 12548,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
@@ -31085,13 +31085,13 @@
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       }
     },
     "integer-set/set/lower_bound/btree": {
       "3cfb9b908f8a6d94": {
-        "best_ns": 19295898,
-        "best_rss_kb": 10464,
+        "best_ns": 19154634,
+        "best_rss_kb": 10440,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
@@ -31109,13 +31109,13 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       }
     },
     "integer-set/set/lower_bound/patricia": {
       "3cfb9b908f8a6d94": {
-        "best_ns": 20196544,
+        "best_ns": 20103842,
         "best_rss_kb": 14060,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
@@ -31135,7 +31135,7 @@
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       }
     },
     "integer-set/set/mixed20/btree": {
@@ -31165,8 +31165,8 @@
     },
     "integer-set/set/mixed20/patricia": {
       "a58f5bcac73ee6ed": {
-        "best_ns": 23234773,
-        "best_rss_kb": 14124,
+        "best_ns": 22739607,
+        "best_rss_kb": 14044,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
@@ -31184,14 +31184,14 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       }
     },
     "integer-set/set/mixed30/btree": {
       "7823e0f5a736ad63": {
         "best_ns": 30758247,
-        "best_rss_kb": 11964,
+        "best_rss_kb": 11944,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
@@ -31209,7 +31209,7 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
       }
     },
@@ -31241,7 +31241,7 @@
     "integer-set/set/mixed64/btree": {
       "17dda769380e7102": {
         "best_ns": 31755679,
-        "best_rss_kb": 12024,
+        "best_rss_kb": 11956,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
@@ -31259,7 +31259,7 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
       }
     },
@@ -31291,7 +31291,7 @@
     "integer-set/set/rank/btree": {
       "5ca0032c6566f3b9": {
         "best_ns": 25225558,
-        "best_rss_kb": 10528,
+        "best_rss_kb": 10472,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
@@ -31309,7 +31309,7 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
       }
     },
@@ -31340,8 +31340,8 @@
     },
     "wavelet-matrix/access_narrow": {
       "aae8ac63cbf026c6": {
-        "best_ns": 18557924,
-        "best_rss_kb": 9352,
+        "best_ns": 18440933,
+        "best_rss_kb": 9292,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
@@ -31359,14 +31359,14 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       }
     },
     "wavelet-matrix/access_wide": {
       "9205f5cfb60b21d9": {
         "best_ns": 85278529,
-        "best_rss_kb": 10400,
+        "best_rss_kb": 10376,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
@@ -31384,14 +31384,14 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
       }
     },
     "wavelet-matrix/build_narrow": {
       "499dccf0e9d1c0dd": {
         "best_ns": 4963368,
-        "best_rss_kb": 6224,
+        "best_rss_kb": 6164,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
@@ -31409,7 +31409,7 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
       }
     },
@@ -31440,7 +31440,7 @@
     },
     "wavelet-matrix/compressed/access_narrow": {
       "aae8ac63cbf026c6": {
-        "best_ns": 17770785,
+        "best_ns": 17564223,
         "best_rss_kb": 10728,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
@@ -31460,7 +31460,7 @@
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       }
     },
     "wavelet-matrix/compressed/access_wide": {
@@ -31490,7 +31490,7 @@
     },
     "wavelet-matrix/compressed/build_narrow": {
       "499dccf0e9d1c0dd": {
-        "best_ns": 18819201,
+        "best_ns": 18748798,
         "best_rss_kb": 7592,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
@@ -31510,13 +31510,13 @@
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       }
     },
     "wavelet-matrix/compressed/build_wide": {
       "5982d632633c7f52": {
         "best_ns": 18332913,
-        "best_rss_kb": 7808,
+        "best_rss_kb": 7744,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
@@ -31534,14 +31534,14 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
       }
     },
     "wavelet-matrix/compressed/freq_narrow": {
       "e3c25a0e13a409cd": {
-        "best_ns": 42240275,
-        "best_rss_kb": 10800,
+        "best_ns": 42185155,
+        "best_rss_kb": 10716,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
@@ -31559,13 +31559,13 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       }
     },
     "wavelet-matrix/compressed/freq_wide": {
       "f1a90783a70aa570": {
-        "best_ns": 43711369,
+        "best_ns": 43373296,
         "best_rss_kb": 10808,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
@@ -31585,13 +31585,13 @@
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       }
     },
     "wavelet-matrix/compressed/kth_narrow": {
       "48ee6106c3673473": {
-        "best_ns": 23065365,
-        "best_rss_kb": 10796,
+        "best_ns": 22743942,
+        "best_rss_kb": 10776,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
@@ -31609,8 +31609,8 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       }
     },
     "wavelet-matrix/compressed/kth_wide": {
@@ -31641,7 +31641,7 @@
     "wavelet-matrix/dynamic/build_narrow/compressed": {
       "2310909b70aba514": {
         "best_ns": 17556469,
-        "best_rss_kb": 8432,
+        "best_rss_kb": 8396,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
@@ -31659,7 +31659,7 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
       }
     },
@@ -31691,7 +31691,7 @@
     "wavelet-matrix/dynamic/build_wide/compressed": {
       "0ebf8e23d43ab2b2": {
         "best_ns": 17391562,
-        "best_rss_kb": 8624,
+        "best_rss_kb": 8572,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
@@ -31709,7 +31709,7 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
       }
     },
@@ -31740,7 +31740,7 @@
     },
     "wavelet-matrix/dynamic/erase_narrow/compressed": {
       "d11a2628d97d13f5": {
-        "best_ns": 120715755,
+        "best_ns": 119094359,
         "best_rss_kb": 17748,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
@@ -31760,12 +31760,12 @@
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       }
     },
     "wavelet-matrix/dynamic/erase_narrow/normal": {
       "d11a2628d97d13f5": {
-        "best_ns": 127828237,
+        "best_ns": 126821739,
         "best_rss_kb": 15188,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
@@ -31785,7 +31785,7 @@
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       }
     },
     "wavelet-matrix/dynamic/erase_wide/compressed": {
@@ -31816,7 +31816,7 @@
     "wavelet-matrix/dynamic/erase_wide/normal": {
       "1c6e8369a1c93685": {
         "best_ns": 513746371,
-        "best_rss_kb": 17004,
+        "best_rss_kb": 16992,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
@@ -31834,7 +31834,7 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
       }
     },
@@ -31865,8 +31865,8 @@
     },
     "wavelet-matrix/dynamic/insert_narrow/normal": {
       "cf5c1f39c331b4b8": {
-        "best_ns": 141295664,
-        "best_rss_kb": 12564,
+        "best_ns": 141258940,
+        "best_rss_kb": 12524,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
@@ -31884,13 +31884,13 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       }
     },
     "wavelet-matrix/dynamic/insert_narrow/normal32": {
       "cf5c1f39c331b4b8": {
-        "best_ns": 140070449,
+        "best_ns": 139739246,
         "best_rss_kb": 12464,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
@@ -31910,7 +31910,7 @@
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       }
     },
     "wavelet-matrix/dynamic/insert_wide/compressed": {
@@ -31966,7 +31966,7 @@
     "wavelet-matrix/dynamic/insert_wide/normal32": {
       "b75b775712452557": {
         "best_ns": 548914764,
-        "best_rss_kb": 14228,
+        "best_rss_kb": 14184,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
@@ -31984,14 +31984,14 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
       }
     },
     "wavelet-matrix/dynamic/mixed_narrow/compressed": {
       "19456f07cc513493": {
-        "best_ns": 128501787,
-        "best_rss_kb": 13620,
+        "best_ns": 127800431,
+        "best_rss_kb": 13616,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
@@ -32009,14 +32009,14 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       }
     },
     "wavelet-matrix/dynamic/mixed_narrow/normal": {
       "19456f07cc513493": {
-        "best_ns": 126855113,
-        "best_rss_kb": 12004,
+        "best_ns": 126287012,
+        "best_rss_kb": 11996,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
@@ -32034,13 +32034,13 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       }
     },
     "wavelet-matrix/dynamic/mixed_narrow/normal32": {
       "19456f07cc513493": {
-        "best_ns": 126653652,
+        "best_ns": 125154279,
         "best_rss_kb": 11960,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
@@ -32060,13 +32060,13 @@
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       }
     },
     "wavelet-matrix/dynamic/mixed_wide/compressed": {
       "e0e9c00f5a16ff38": {
-        "best_ns": 134132680,
-        "best_rss_kb": 13892,
+        "best_ns": 133648462,
+        "best_rss_kb": 13820,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
@@ -32084,13 +32084,13 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       }
     },
     "wavelet-matrix/dynamic/mixed_wide/normal": {
       "e0e9c00f5a16ff38": {
-        "best_ns": 441446963,
+        "best_ns": 441139023,
         "best_rss_kb": 12836,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
@@ -32110,13 +32110,13 @@
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       }
     },
     "wavelet-matrix/dynamic/query_narrow/compressed": {
       "25a0e72d5ef01f29": {
-        "best_ns": 65959951,
-        "best_rss_kb": 13200,
+        "best_ns": 65417934,
+        "best_rss_kb": 13136,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
@@ -32134,14 +32134,14 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       }
     },
     "wavelet-matrix/dynamic/query_narrow/normal": {
       "25a0e72d5ef01f29": {
         "best_ns": 61465241,
-        "best_rss_kb": 11804,
+        "best_rss_kb": 11756,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
@@ -32159,7 +32159,7 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
       }
     },
@@ -32191,7 +32191,7 @@
     "wavelet-matrix/dynamic/query_wide/compressed": {
       "01b72c162b628bb8": {
         "best_ns": 62453640,
-        "best_rss_kb": 13332,
+        "best_rss_kb": 13264,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
@@ -32209,13 +32209,13 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
       }
     },
     "wavelet-matrix/dynamic/query_wide/normal": {
       "01b72c162b628bb8": {
-        "best_ns": 147947900,
+        "best_ns": 147813676,
         "best_rss_kb": 12628,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
@@ -32235,7 +32235,7 @@
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       }
     },
     "wavelet-matrix/dynamic/query_wide/normal32": {
@@ -32266,7 +32266,7 @@
     "wavelet-matrix/dynamic/set_narrow/compressed": {
       "cc868a3126261624": {
         "best_ns": 225063963,
-        "best_rss_kb": 14300,
+        "best_rss_kb": 14256,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
@@ -32284,14 +32284,14 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
       }
     },
     "wavelet-matrix/dynamic/set_narrow/normal": {
       "cc868a3126261624": {
-        "best_ns": 223512576,
-        "best_rss_kb": 12452,
+        "best_ns": 222710760,
+        "best_rss_kb": 12448,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
@@ -32309,14 +32309,14 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       }
     },
     "wavelet-matrix/dynamic/set_wide/compressed": {
       "79a634b4bb6f4871": {
         "best_ns": 237476116,
-        "best_rss_kb": 14804,
+        "best_rss_kb": 14736,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
@@ -32334,14 +32334,14 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
       }
     },
     "wavelet-matrix/dynamic/set_wide/normal": {
       "79a634b4bb6f4871": {
-        "best_ns": 864468858,
-        "best_rss_kb": 13380,
+        "best_ns": 862703034,
+        "best_rss_kb": 13372,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
@@ -32359,14 +32359,14 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       }
     },
     "wavelet-matrix/dynamic/set_wide/normal32": {
       "79a634b4bb6f4871": {
         "best_ns": 881187114,
-        "best_rss_kb": 13416,
+        "best_rss_kb": 13320,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
@@ -32384,13 +32384,13 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
         "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
       }
     },
     "wavelet-matrix/freq_narrow": {
       "e3c25a0e13a409cd": {
-        "best_ns": 25884046,
+        "best_ns": 25772378,
         "best_rss_kb": 9264,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
@@ -32410,13 +32410,13 @@
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       }
     },
     "wavelet-matrix/freq_wide": {
       "f1a90783a70aa570": {
-        "best_ns": 27058052,
-        "best_rss_kb": 10504,
+        "best_ns": 27001857,
+        "best_rss_kb": 10376,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
@@ -32434,13 +32434,13 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       }
     },
     "wavelet-matrix/kth_narrow": {
       "48ee6106c3673473": {
-        "best_ns": 24248099,
+        "best_ns": 24193331,
         "best_rss_kb": 9352,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
@@ -32460,13 +32460,13 @@
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       }
     },
     "wavelet-matrix/kth_wide": {
       "e7a878eb327fe44d": {
-        "best_ns": 105141200,
-        "best_rss_kb": 10416,
+        "best_ns": 105058577,
+        "best_rss_kb": 10372,
         "commit": "d6348dc452519084cb4425e62e1164a05868026a",
         "fingerprint": {
           "compiler": "g++ (GCC) 15.2.0",
@@ -32484,8 +32484,8 @@
           ]
         },
         "rss_commit": "d6348dc452519084cb4425e62e1164a05868026a",
-        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007",
-        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51584250007"
+        "rss_run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245",
+        "run_url": "https://github.com/aplysia56108/local_library/actions/runs/51703382245"
       }
     }
   },
