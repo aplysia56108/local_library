@@ -1,5 +1,7 @@
 ## Documentation
 
+- [Dynamic Li Chao Tree](data-structure/cht/README.md) — 直線・線分のオンライン追加と点での最小値・最大値取得。
+
 - [DynamicBitVector](data-structure/bit-vector/README.md) — ビット列への挿入・削除・rank・select。
 
 - [DynamicWaveletMatrix](data-structure/wavelet-matrix/dynamic-README.md) — 動的整数列の順位・頻度・挿入・削除・点更新（通常版・座標圧縮版）。
