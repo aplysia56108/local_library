@@ -6,41 +6,43 @@
 #include <utility>
 #include <vector>
 
+#include "geometry/point.hpp"
+
 namespace convex_hull_impl {
 
-// a, b are differences of at most 64-bit integers. Their absolute
-// product fits in unsigned __int128, even if it does not fit in __int128.
-inline auto signed_product(__int128 a, __int128 b) {
-  using U = unsigned __int128;
-  const U mag = static_cast<U>(a < 0 ? -a : a) *
-                static_cast<U>(b < 0 ? -b : b);
-  const bool neg = mag != 0 && ((a < 0) != (b < 0));
-  return std::pair{neg, mag};
-}
+template <class P>
+inline std::vector<P> build(std::vector<P> points, bool include_collinear) {
+  std::sort(points.begin(), points.end());
+  points.erase(std::unique(points.begin(), points.end()), points.end());
+  if (points.size() <= 2) return points;
 
-// Sign of (b-a) x (c-a).
-template <class T>
-inline long long orientation(const std::pair<T, T>& a,
-                             const std::pair<T, T>& b,
-                             const std::pair<T, T>& c) {
-  if constexpr (std::integral<T>) {
-    const __int128 bx = static_cast<__int128>(b.first) - a.first;
-    const __int128 by = static_cast<__int128>(b.second) - a.second;
-    const __int128 cx = static_cast<__int128>(c.first) - a.first;
-    const __int128 cy = static_cast<__int128>(c.second) - a.second;
-    const auto [ln, lm] = signed_product(bx, cy);
-    const auto [rn, rm] = signed_product(by, cx);
-    if (ln != rn) return ln ? -1 : 1;
-    if (lm == rm) return 0;
-    return ((lm > rm) != ln) ? 1 : -1;
-  } else {
-    const long double bx = static_cast<long double>(b.first) - a.first;
-    const long double by = static_cast<long double>(b.second) - a.second;
-    const long double cx = static_cast<long double>(c.first) - a.first;
-    const long double cy = static_cast<long double>(c.second) - a.second;
-    const auto cross = bx * cy - by * cx;
-    return (cross > 0) - (cross < 0);
+  // 共線点も含める場合、全点が共線だと上下の鎖が重複する。
+  if (include_collinear &&
+      std::all_of(points.begin() + 1, points.end() - 1, [&](const auto& p) {
+        return orientation(points.front(), points.back(), p) == 0;
+      })) {
+    return points;
   }
+
+  std::vector<P> hull;
+  hull.reserve(points.size() + 1);
+  auto append = [&](const auto& p, std::size_t start) {
+    while (hull.size() >= start + 2) {
+      const auto s = orientation(hull[hull.size() - 2], hull.back(), p);
+      if (s > 0 || (include_collinear && s == 0)) break;
+      hull.pop_back();
+    }
+    hull.push_back(p);
+  };
+
+  // 下側の鎖と上側の鎖を一つの vector に構築する。
+  for (const auto& p : points) append(p, 0);
+  const auto start = hull.size() - 1;
+  for (auto it = points.rbegin() + 1; it != points.rend(); ++it) {
+    append(*it, start);
+  }
+  hull.pop_back();  // 始点の重複を除く。
+  return hull;
 }
 
 }  // namespace convex_hull_impl
@@ -62,40 +64,18 @@ inline long long orientation(const std::pair<T, T>& a,
  * ### 計算量
  * 時間 O(N log N)、空間 O(N)
  */
-template <class T>
-  requires ((std::integral<T> && sizeof(T) <= 8) || std::floating_point<T>)
+template <geometry_impl::Coordinate T>
 inline std::vector<std::pair<T, T>> convex_hull(
     std::vector<std::pair<T, T>> points, bool include_collinear = false) {
-  std::sort(points.begin(), points.end());
-  points.erase(std::unique(points.begin(), points.end()), points.end());
-  if (points.size() <= 2) return points;
+  return convex_hull_impl::build(std::move(points), include_collinear);
+}
 
-  using convex_hull_impl::orientation;
-  // 共線点も含める場合、全点が共線だと上下の鎖が重複する。
-  if (include_collinear &&
-      std::all_of(points.begin() + 1, points.end() - 1, [&](const auto& p) {
-        return orientation(points.front(), points.back(), p) == 0;
-      })) {
-    return points;
-  }
-
-  std::vector<std::pair<T, T>> hull;
-  hull.reserve(points.size() + 1);
-  auto append = [&](const auto& p, std::size_t start) {
-    while (hull.size() >= start + 2) {
-      const auto s = orientation(hull[hull.size() - 2], hull.back(), p);
-      if (s > 0 || (include_collinear && s == 0)) break;
-      hull.pop_back();
-    }
-    hull.push_back(p);
-  };
-
-  // 下側の鎖と上側の鎖を一つの vector に構築する。
-  for (const auto& p : points) append(p, 0);
-  const auto start = hull.size() - 1;
-  for (auto it = points.rbegin() + 1; it != points.rend(); ++it) {
-    append(*it, start);
-  }
-  hull.pop_back();  // 始点の重複を除く。
-  return hull;
+/// @brief Point 型の点集合の凸包。仕様・計算量は std::pair 版と同じ。
+// T を明示して初期化リストを渡す既存の std::pair 版と曖昧に
+// ならないよう、こちらは点型 P そのものから推論する。
+template <class P>
+  requires std::same_as<P, Point<typename P::value_type>>
+inline std::vector<P> convex_hull(
+    std::vector<P> points, bool include_collinear = false) {
+  return convex_hull_impl::build(std::move(points), include_collinear);
 }

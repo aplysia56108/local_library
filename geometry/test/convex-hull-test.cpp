@@ -14,6 +14,8 @@ using V = std::vector<P>;
 void degenerate_tests() {
   assert(convex_hull(V{}).empty());
   assert(convex_hull(V{}, true).empty());
+  assert(convex_hull<long long>({{1, 1}, {0, 0}}) == (V{{0, 0}, {1, 1}}));
+  assert(convex_hull(std::vector<Point<>>{}).empty());
   assert(convex_hull(V{{1, 2}, {1, 2}}) == (V{{1, 2}}));
   assert(convex_hull(V{{1, 2}, {1, 2}}, true) == (V{{1, 2}}));
   assert(convex_hull(V{{3, 1}, {1, 4}}) == (V{{1, 4}, {3, 1}}));
@@ -40,6 +42,9 @@ void boundary_tests() {
   using F = std::vector<std::pair<double, double>>;
   assert(convex_hull(F{{0.5, 0.5}, {0, 0}, {1, 0}, {1, 1}, {0, 1}}) ==
          (F{{0, 0}, {1, 0}, {1, 1}, {0, 1}}));
+  using PF = std::vector<Point<double>>;
+  assert(convex_hull(PF{{0.5, 0.5}, {0, 0}, {1, 0}, {1, 1}, {0, 1}}) ==
+         (PF{{0, 0}, {1, 0}, {1, 1}, {0, 1}}));
   std::cerr << "boundary tests all passed!\n";
 }
 
@@ -56,6 +61,9 @@ void extreme_tests() {
   constexpr auto max = std::numeric_limits<U>::max();
   assert(convex_hull(UV{{max, max}, {0, max}, {max, 0}, {0, 0}, {1, 1}}) ==
          (UV{{0, 0}, {max, 0}, {max, max}, {0, max}}));
+  std::vector<Point<>> points{{lo, lo}, {hi, hi - 1}, {hi - 1, hi - 2}};
+  assert(convex_hull(std::move(points)) ==
+         (std::vector<Point<>>{{lo, lo}, {hi - 1, hi - 2}, {hi, hi - 1}}));
   std::cerr << "extreme tests all passed!\n";
 }
 
@@ -116,7 +124,14 @@ void randomized_tests() {
                      static_cast<long long>(rng() % 11) - 5);
     }
     for (bool include : {false, true}) {
-      assert(convex_hull(p, include) == reference(p, include));
+      const auto expected = reference(p, include);
+      assert(convex_hull(p, include) == expected);
+      std::vector<Point<>> points;
+      for (const auto& [x, y] : p) points.push_back({x, y});
+      const auto hull = convex_hull(std::move(points), include);
+      V actual;
+      for (const auto& q : hull) actual.push_back(q.val());
+      assert(actual == expected);
     }
   }
   std::cerr << "randomized tests all passed!\n";
