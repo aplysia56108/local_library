@@ -12,6 +12,8 @@
 
 - [Wavelet Matrix](data-structure/wavelet-matrix/README.md)
 
+- [離散対数（拡張 Baby-step Giant-step）](utility/discrete-logarithm.hpp) — 合成数の法にも対応し、最小の非負整数解を求める。
+
 ## License
 
 This library is released under [CC0 1.0 Universal](https://creativecommons.org/publicdomain/zero/1.0/).

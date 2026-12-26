@@ -5,6 +5,8 @@
 #include <iostream>
 #include <vector>
 
+#include "utility/discrete-logarithm.hpp"
+
 // ==========================================
 // 1. Binomial (二項係数ライブラリ)
 // ==========================================
