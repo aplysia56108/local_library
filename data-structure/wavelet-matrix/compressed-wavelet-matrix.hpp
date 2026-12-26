@@ -14,6 +14,9 @@
  * クエリに渡す値と返す値は、いずれも圧縮前の long long。
  */
 class CompressedWaveletMatrix {
+  template <class Weight>
+  friend class WeightedWaveletMatrix;
+
   std::vector<long long> values;
   WaveletMatrix wm;
 
@@ -180,3 +183,4 @@ class CompressedWaveletMatrix {
    */
   long long max(long long l, long long r) const { return kth_largest(l, r, 0); }
 };
+
