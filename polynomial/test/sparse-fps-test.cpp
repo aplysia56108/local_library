@@ -69,6 +69,29 @@ int main() {
     lhs=mul(e,df,n);
     for(ll i=1;i<n;++i)assert(e[i]*mint(i)==lhs[i-1]);
   }
+  for (ll rep=0; rep<250; ++rep) {
+    const ll n=rng()%100;
+    V f(n);
+    // 任意の密な平方根を生成。先頭の零と精度で決まらない項も検証。
+    const ll lead=rng()%12;
+    for(ll i=lead; i<n; ++i) if(rng()%3==0) f[i]=rng()%mint::mod();
+    auto square=mul(f,f,n);
+    std::vector<SparseFPS<mint>::Term> terms;
+    for(ll i=0;i<n;++i)if(square[i]!=mint(0))terms.emplace_back(i,square[i]);
+    const auto r=SparseFPS<mint>(terms).sqrt(n);
+    assert(r && mul(*r,*r,n)==square);
+    if(!terms.empty()) {
+      const auto [d,c]=terms.front();
+      assert((*r)[d/2].val()<=mint::mod()-(*r)[d/2].val());
+      for(ll i=n-d/2;i<n;++i)assert((*r)[i]==mint(0));
+    }
+  }
+  assert(!SparseFPS<mint>({{1,1}}).sqrt(5));
+  assert(!SparseFPS<mint>({{0,3}}).sqrt(5));
+  assert((SparseFPS<mint>({{4,4}}).sqrt(7)==V{0,0,2,0,0,0,0}));
+  assert(SparseFPS<mint>({{17,3}}).sqrt(15)==V(15));
+  using tiny=atcoder::static_modint<7>;
+  assert((SparseFPS<tiny>({{0,1}}).sqrt(7)==std::vector<tiny>{1,0,0,0,0,0,0}));
   SparseFPS<mint> empty;
   assert(empty.exp(4)==V({1,0,0,0}));
   assert(empty.pow(0,4)==V({1,0,0,0}));

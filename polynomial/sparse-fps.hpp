@@ -2,10 +2,13 @@
 
 #include <algorithm>
 #include <cassert>
+#include <optional>
 #include <utility>
 #include <vector>
 
 #include <atcoder/modint>
+
+#include "number-theory/mod-sqrt.hpp"
 
 /**
  * @brief 非零係数が少ない形式的冪級数。結果は密な係数列として返す。
@@ -28,6 +31,25 @@ class SparseFPS {
     for (long long i = 2; i < n; ++i)
       inv[i] = -Mint(Mint::mod() / i) * inv[Mint::mod() % i];
     return inv;
+  }
+
+  // 先頭を x^lead で割った f の alpha 乗の漸化式。
+  // 初項 g[shift] は呼び出し側で選ぶ（整数乗または平方根）。
+  void power_recurrence(std::vector<Mint>& g, long long shift,
+                        long long len, Mint alpha) const {
+    const auto [lead,c] = a.front();
+    const auto invs = inverses(len);
+    const Mint inv0 = c.inv(), beta = alpha+Mint(1);
+    // f*g' = alpha*f'*g
+    for (long long i = 1; i < len; ++i) {
+      Mint x = 0;
+      for (long long t = 1; t < static_cast<long long>(a.size()); ++t) {
+        const long long j = a[t].first-lead;
+        if (j > i) break;
+        x += (beta*Mint(j)-Mint(i))*a[t].second*g[shift+i-j];
+      }
+      g[shift+i] = x*inv0*invs[i];
+    }
   }
 
  public:
@@ -160,19 +182,31 @@ class SparseFPS {
     if (a.empty() || a.front().first > (n - 1) / k) return g;
     const auto [lead, c] = a.front();
     const long long shift = lead * k, len = n - shift;
-    const auto invs = inverses(len);
-    const Mint inv0 = c.inv(), alpha = Mint(k) + Mint(1);
     g[shift] = c.pow(k);
-    // f*g'=k*f'*g。先頭を x^lead で割ってから漸化式を適用。
-    for (long long i = 1; i < len; ++i) {
-      Mint x = 0;
-      for (long long t = 1; t < static_cast<long long>(a.size()); ++t) {
-        const long long j = a[t].first - lead;
-        if (j > i) break;
-        x += (alpha * Mint(j) - Mint(i)) * a[t].second * g[shift + i - j];
-      }
-      g[shift + i] = x * inv0 * invs[i];
-    }
+    power_recurrence(g,shift,len,Mint(k));
+    return g;
+  }
+
+  /**
+   * @brief g^2=f mod x^n を満たす平方根。存在しなければ nullopt。
+   * 最初の非零係数は小さい方の平方根を選び、不定な上位係数は0。
+   * @pre 0<=n<=mod、奇素数mod（n=0 はmodの条件不要）。
+   * ### 計算量
+   * O(n(K+1)) 時間 + 定数項の mod_sqrt、O(n) 空間
+   */
+  std::optional<std::vector<Mint>> sqrt(long long n) const {
+    assert(n >= 0 && n <= Mint::mod());
+    std::vector<Mint> g(n);
+    if (n == 0) return g;
+    assert(Mint::mod() > 2);
+    if (a.empty() || a.front().first >= n) return g;
+    const auto [lead,c] = a.front();
+    if (lead&1) return std::nullopt;
+    const long long root = mod_sqrt(c.val(),Mint::mod());
+    if (root < 0) return std::nullopt;
+    const long long shift = lead/2, len = n-lead;
+    g[shift] = Mint(root);
+    power_recurrence(g,shift,len,Mint(2).inv());
     return g;
   }
 };
