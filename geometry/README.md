@@ -69,6 +69,73 @@ a == b の場合は c == a なら 0、それ以外は -2 とする。
 浮動小数点座標は有限値・途中計算がオーバーフローしないことを前提とし、
 EPS は使用せず、ほぼ共線の場合は丸め誤差があり得る。
 
+## 直線・線分 (Line / Segment)
+
+`#include "geometry/line.hpp"` / `#include "geometry/segment.hpp"`
+
+```cpp
+Line<> l{{0, 0}, {3, 0}};  // 無限直線
+Segment<> s{{0, 0}, {3, 0}}, t{{1, -1}, {1, 1}};
+Point<> p{2, 3};
+
+bool b = intersects(s, t);             // true
+auto k = intersection_kind(s, t);     // IntersectionKind::Point
+auto q = intersection_point(s, t);    // optional<Point<long double>>: (1, 0)
+auto proj = projection(l, p);         // (2, 0)
+auto closest = closest_point(s, p);   // (2, 0)
+auto d = distance(s, p);               // 3
+```
+
+- `Line<T>` は異なる 2 点 `a,b` を通る無限直線。幾何演算には
+  `valid()`（a != b）が必要。デフォルト構築後に入力・代入できる。
+- `Segment<T>` は両端点を含む閉線分。長さ 0 の線分も有効。
+  `degenerate()` で長さ 0 を判定し、非退化の場合は `line()` で支持直線を得る。
+- 両型は `Point` と同様、`utility/io.hpp` で 4 座標を入出力できる。
+- テンプレート引数は `Point` と同じ。2 つの図形・点を指定する操作は同一座標型を使用する。
+- 各操作の時間・補助空間計算量は O(1)。
+
+### API
+
+| API | 意味 |
+| --- | --- |
+| `contains(l,p)`, `contains(s,p)` | 点が直線・閉線分上にあるか |
+| `is_parallel(l,m)` | 2 直線が平行（一致を含む）か |
+| `is_orthogonal(l,m)` | 2 直線が直交するか |
+| `intersects(x,y)` | 共通点があるか（端点接触を含む） |
+| `intersection_kind(x,y)` | 交差の分類 |
+| `intersection_point(x,y)` | 唯一の交点、なければ nullopt |
+| `overlap_segment(s,t)` | 正の長さの共通線分を元の座標型で返す。端点は辞書順 |
+| `projection(l,p)` | 垂線の足 |
+| `reflection(l,p)` | 直線に関する反射点 |
+| `closest_point(s,p)` | 線分上で点に最も近い点 |
+| `distance(x,y)` | 点・直線・線分の最短距離（引数順は任意） |
+| `length(s)` | 線分の長さ |
+
+交差 API は直線・直線、直線・線分、線分・線分に対応。
+交差分類の戻り値は `IntersectionKind::None`（共通部分なし）、
+`Point`（1 点のみ）、`Overlap`（正の長さの線分または一致する直線）。
+`intersection_point` は `Point` の場合にのみ交点を返し、重複の場合は nullopt。
+`overlap_segment` は正の長さの重複のみを返し、1 点接触の場合は nullopt。
+
+### 精度
+
+- 整数座標の交差・包含・平行・直交判定は符号付き・符号なし 64 bit の全値域で厳密。
+  数値の外積・内積を符号付き 128 bit に収める必要はない。
+- 交点・射影・反射・最近点は `Point<long double>`、距離・長さは `long double`。
+  整数入力では巨大な積の差を整数のまま計算してから浮動小数点に変換し、桁落ちを軽減する。
+  返却値自体の丸め誤差は残るため、有理数として厳密な交点を返す API ではない。
+- 浮動小数点入力は有限値かつ途中計算にオーバーフロー・アンダーフローがないことを前提とする。
+  EPS は用いないため、ほぼ平行・共線の場合の判定精度は保証しない。
+
+### Verify
+
+- [AOJ: Projection (CGL_1_A)](https://onlinejudge.u-aizu.ac.jp/problems/CGL_1_A)
+- [AOJ: Reflection (CGL_1_B)](https://onlinejudge.u-aizu.ac.jp/problems/CGL_1_B)
+- [AOJ: Parallel/Orthogonal (CGL_2_A)](https://onlinejudge.u-aizu.ac.jp/problems/CGL_2_A)
+- [AOJ: Intersection (CGL_2_B)](https://onlinejudge.u-aizu.ac.jp/problems/CGL_2_B)
+- [AOJ: Cross Point (CGL_2_C)](https://onlinejudge.u-aizu.ac.jp/problems/CGL_2_C)
+- [AOJ: Distance (CGL_2_D)](https://onlinejudge.u-aizu.ac.jp/problems/CGL_2_D)
+
 ## 凸包 (Convex Hull)
 
 `#include "geometry/convex-hull.hpp"`
