@@ -10,6 +10,8 @@
 
 - [IntegerSet / IntegerMultiSet](data-structure/integer-set/README.md) — 整数専用の順序付き set / multiset。
 
+- [永続データ構造](data-structure/persistent/README.md) — 完全永続配列・セグメント木・Union Find・可変長列。
+
 - [最短経路（Dijkstra・BFS・0-1 BFSの自動選択）](graph/README.md)
 
 - [全方位木 DP（Rerooting）](graph/rerooting-README.md)
