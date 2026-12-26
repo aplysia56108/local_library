@@ -18,6 +18,9 @@
  * (0 <= B <= 64) だけ階層を構築する。
  */
 class WaveletMatrix {
+  template <class Weight>
+  friend class WeightedWaveletMatrix;
+
   using U = std::uint64_t;
 
   struct Data {
@@ -276,3 +279,4 @@ class WaveletMatrix {
     return kth_largest(l, r, 0);
   }
 };
+
