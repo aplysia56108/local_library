@@ -136,16 +136,6 @@ class Iterator {
     }
   }
 
-  template <class N>
-  static void refresh_path(N& node) {
-    node.refresh_metadata();
-    if (node.parent != null_id) refresh_path(node.get_parent());
-  }
-
-  void refresh_path() const {
-    refresh_path(this_leaf().get_parent());
-  }
-
   /**
    * @brief 現在の Leaf から offset 個だけ移動する。
    * @details Lazy を値に反映せず、位置情報だけ確定する。
@@ -310,7 +300,7 @@ class Iterator {
   {
     ensure_value_path();
     this_leaf().set(value);
-    refresh_path();
+    Access::template refresh_path<false>(this_leaf().get_parent());
   }
 
   Iterator& operator++() {

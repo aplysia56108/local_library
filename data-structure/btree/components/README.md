@@ -9,8 +9,8 @@
 | --- | --- |
 | `node-pools` | 3種類の Pool、ID の符号化、事前確保、部分木回収 |
 | `node` | NodeBase / Leaf / Node / NodeCRTP / BottomNode / UpperNode、局所構造操作 |
-| `node-access` | 内部ノード ID から具象型への呼び出し境界 |
-| `base` | 木の所有権・番兵・位置操作・経路更新・split / merge / reverse |
+| `node-access` | 内部ノード ID から具象型への呼び出し境界、共通の経路更新 |
+| `base` | 木の所有権・番兵・位置操作・split / merge / reverse |
 | `iterator` | Leaf ID による安定 iterator、position / value epoch |
 | `setter` | iterator を持つ点更新 Proxy |
 | `aggregate` | Segtree / LazySegtree の Traits、積・境界探索・遅延作用 |
@@ -182,6 +182,11 @@ Set / Aggregate はそれぞれこの CRTP を継承し、metadata の更新 hoo
 - `push_reverse()` は反転フラグを切り替え、派生 hook を呼ぶ。
   `apply_reverse()` は子の物理順・position・キャッシュを同期して反転を子へ伝搬。
   `materialize()` は反転を実体化してから Lazy を伝搬する。
+  Base と Iterator の根からの経路実体化は、インライン化・コード配置上の性能差を
+  避けるため独立に維持している。Iterator の位置確認は反転のみ伝搬する。
+  `NodeAccess::refresh_path<WithSizeDelta>()` は対象から根へ逆順に再計算する。
+  点更新 (`false`) はメタデータのみ、構造変更 (`true`) はサイズ差分と親の
+  sizes も反映する。
   `locate<false>` は位置のみ確定し、`locate<true>` は値も確定する。
 - `recycle<true>(id)` は部分木全体、`recycle<false>(id)` はノード自身だけを回収する。
   固定番兵を再利用する場合は、旧木から回収されないように切り離す。

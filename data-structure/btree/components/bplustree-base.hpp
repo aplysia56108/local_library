@@ -248,16 +248,10 @@ class Base {
     Access::with(node_id, [](auto& node) { materialize_path_node(node); });
   }
 
-  /** @brief 下位の構造変更に伴う要素数の増減を祖先へ伝える。 */
+  /** @brief 要素数の増減を自ノードと親のサイズキャッシュに反映する。 */
   static void add_size_delta(Node& node, difference_type delta) {
     if (delta == 0) return;
-    if (delta > 0) {
-      node.size += static_cast<size_type>(delta);
-    } else {
-      const size_type removed = static_cast<size_type>(-delta);
-      assert(node.size >= removed);
-      node.size -= removed;
-    }
+    Access::change_size(node, delta);
 
     if (node.parent != null_id)
       Pools::template get<NodeType::Upper>(node.parent).sizes[node.position] =
@@ -269,30 +263,9 @@ class Base {
                            : -static_cast<difference_type>(before - after);
   }
 
-  /**
-   * @brief node_id から根までサイズ差分と派生メタデータを反映する。
-   * @details delta==0 ならサイズは変えず refresh_metadata のみ再計算する。
-   */
-  template <class N>
-  static void refresh_recursive_node(N& node, difference_type delta) {
-    if (delta >= 0) {
-      node.size += static_cast<size_type>(delta);
-    } else {
-      const size_type removed = static_cast<size_type>(-delta);
-      assert(node.size >= removed);
-      node.size -= removed;
-    }
-    node.refresh();
-    if (node.parent != null_id) {
-      auto& parent = node.get_parent();
-      if (delta != 0) parent.sizes[node.position] = node.size;
-      refresh_recursive_node(parent, delta);
-    }
-  }
-
   static void refresh_recursive(id_type node_id, difference_type delta = 0) {
     Access::with(node_id, [&](auto& node) {
-      refresh_recursive_node(node, delta);
+      Access::template refresh_path<true>(node, delta);
     });
   }
 
@@ -315,7 +288,8 @@ class Base {
       parent.refresh();
     }
     if (parent.parent != null_id)
-      refresh_recursive_node(parent.get_parent(), size_delta(old_size, parent.size));
+      Access::template refresh_path<true>(parent.get_parent(),
+                                         size_delta(old_size, parent.size));
     return null_id;
   }
 
@@ -401,7 +375,7 @@ class Base {
     if (empty)
       erase_recursive_node(ancestor, upper_pos, change);
     else
-      refresh_recursive_node(ancestor, change);
+      Access::template refresh_path<true>(ancestor, change);
   }
 
   static void erase_recursive(id_type parent_id, pos_type index,

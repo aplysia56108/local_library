@@ -290,6 +290,39 @@ void iterator_split_epoch_lazy_deferral_tests() {
   assert(std::equal(tree.begin(), tree.end(), expected.begin(), expected.end()));
   assert(std::equal(snapshot.begin(), snapshot.end(),
                     expected.begin(), expected.end()));
+  // 保持済み iterator を、再度の作用・反転・点更新・構造変更で併用する。
+  // 位置だけの確定には作用が不要で、点更新は祖先の積だけを更新する。
+  tree.all_apply(3);
+  tree.reverse();
+  for (auto& x : expected) x += 3;
+  std::reverse(expected.begin(), expected.end());
+  const auto mappings_before_distance = lazy_mapping_calls;
+  const auto pos = static_cast<std::size_t>(it - tree.begin());
+  assert(lazy_mapping_calls == mappings_before_distance);
+  assert(pos == 13);
+  it.set(1000);
+  expected[pos] = 1000;
+  assert(tree.size() == expected.size());
+  assert(tree.all_prod() == std::accumulate(expected.begin(), expected.end(), 0LL));
+
+  // 構造変更は差分を祖先のサイズにも反映し、既存 Leaf ID を維持する。
+  auto inserted = tree.insert(it, 77);
+  expected.insert(expected.begin() + pos, 77);
+  assert(it - tree.begin() == static_cast<std::ptrdiff_t>(pos + 1));
+  assert(tree.size() == expected.size());
+  assert(tree.all_prod() == std::accumulate(expected.begin(), expected.end(), 0LL));
+  assert(tree.erase(inserted) == it);
+  expected.erase(expected.begin() + pos);
+  auto suffix = tree.split(it);
+  assert(tree.size() == pos);
+  assert(suffix.size() == expected.size() - pos);
+  assert(suffix.begin() == it);
+  tree.merge(suffix);
+  assert(suffix.empty());
+  assert(tree.size() == expected.size());
+  assert(tree.all_prod() == std::accumulate(expected.begin(), expected.end(), 0LL));
+  assert(std::equal(tree.begin(), tree.end(), expected.begin(), expected.end()));
+
   std::cerr << "split epoch lazy deferral tests passed! (capacity="
             << Capacity << ")\n";
 }

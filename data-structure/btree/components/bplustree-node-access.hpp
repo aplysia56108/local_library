@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cassert>
 #include <cstddef>
 #include <utility>
 
@@ -8,7 +9,7 @@
 namespace Bplustree {
 
 /**
- * @brief ID だけを保持する Base / Iterator のための型付き呼び出し境界。
+ * @brief Base / Iterator の型付き呼び出し境界と祖先への共通更新。
  * @details
  * 内部ノード ID を BottomNode / UpperNode に一度振り分けた後は
  * CRTP の具象型メンバを静的に呼び出す。
@@ -16,7 +17,7 @@ namespace Bplustree {
  * 具象型の hook や子操作には with() を使う。
  *
  * ### 計算量
- * 各操作は ID 判定 O(1) と呼び出すノード操作の計算量。
+ * ID 判定は O(1)。経路更新は O(NodeCapacity * 木の高さ)。
  */
 template <class Traits>
 struct NodeAccess {
@@ -45,6 +46,45 @@ struct NodeAccess {
     with(id, [](auto& node) {
       node.integrate();
     });
+  }
+
+  /**
+   * @brief 部分木サイズに符号付き差分を反映する（親は更新しない）。
+   * ### 計算量
+   * O(1)。
+   */
+  static void change_size(Node& node, std::ptrdiff_t delta) {
+    if (delta >= 0) {
+      node.size += static_cast<std::size_t>(delta);
+    } else {
+      const auto removed = static_cast<std::size_t>(-delta);
+      assert(node.size >= removed);
+      node.size -= removed;
+    }
+  }
+
+  /**
+   * @brief node から根までのメタデータを下から順に再計算する。
+   * @details 構造変更時のみサイズ差分と親の sizes を更新する。
+   * 点更新は refresh_metadata() のみを呼ぶ。
+   * ### 計算量
+   * O(NodeCapacity * 木の高さ)。
+   */
+  template <bool WithSizeDelta, class N>
+  static void refresh_path(N& node, std::ptrdiff_t delta = 0) {
+    if constexpr (WithSizeDelta) {
+      change_size(node, delta);
+      node.refresh();
+    } else {
+      node.refresh_metadata();
+    }
+    if (node.parent != Pools::null_id) {
+      auto& parent = node.get_parent();
+      if constexpr (WithSizeDelta) {
+        if (delta != 0) parent.sizes[node.position] = node.size;
+      }
+      refresh_path<WithSizeDelta>(parent, delta);
+    }
   }
 
   template <bool WithLazy = false>
