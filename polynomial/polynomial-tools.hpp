@@ -12,9 +12,9 @@
  * ### 計算量
  * O(N log(N+2)) 時間、O(N) 空間
  */
-template <class Mint>
-inline FPS<Mint> taylor_shift(const FPS<Mint>& f,Mint c) {
-  using F=FPS<Mint>;
+template <class Mint, auto Convolution>
+inline FPS<Mint, Convolution> taylor_shift(const FPS<Mint, Convolution>& f,Mint c) {
+  using F=FPS<Mint, Convolution>;
   const long long n=f.size();
   assert(n<=Mint::mod());
   if(n==0)return {};
@@ -47,9 +47,9 @@ inline FPS<Mint> taylor_shift(const FPS<Mint>& f,Mint c) {
  * interpolate は O(K log²(K+2)) 時間。追加空間 O(N+K log(K+2))。
  * FPS と同じ NTT 長制約がある。
  */
-template <class Mint>
+template <class Mint, auto Convolution = fps_ntt_convolution<Mint>>
 class PolynomialProductTree {
-  using F=FPS<Mint>;
+  using F=FPS<Mint, Convolution>;
   long long k,base=1;
   std::vector<F> tree;
 
@@ -107,14 +107,15 @@ class PolynomialProductTree {
   }
 };
 
-template <class Mint>
-inline std::vector<Mint> multipoint_evaluation(const FPS<Mint>& f,
+template <class Mint, auto Convolution>
+inline std::vector<Mint> multipoint_evaluation(const FPS<Mint, Convolution>& f,
                                                 const std::vector<Mint>& xs) {
-  return PolynomialProductTree<Mint>(xs).evaluate(f);
+  return PolynomialProductTree<Mint, Convolution>(xs).evaluate(f);
 }
 
-template <class Mint>
-inline FPS<Mint> polynomial_interpolation(const std::vector<Mint>& xs,
+template <class Mint, auto Convolution = fps_ntt_convolution<Mint>>
+inline FPS<Mint, Convolution> polynomial_interpolation(const std::vector<Mint>& xs,
                                            const std::vector<Mint>& ys) {
-  return PolynomialProductTree<Mint>(xs).interpolate(ys);
+  return PolynomialProductTree<Mint, Convolution>(xs).interpolate(ys);
 }
+

@@ -12,17 +12,29 @@
 #include "number-theory/mod-sqrt.hpp"
 
 /**
+ * @brief FPS の標準畳み込みバックエンド（ACL NTT）。
+ */
+template <class Mint>
+inline std::vector<Mint> fps_ntt_convolution(std::vector<Mint> a,
+                                             std::vector<Mint> b) {
+  return atcoder::convolution(std::move(a), std::move(b));
+}
+
+/**
  * @brief 形式的冪級数と多項式。
- * @tparam Mint ACL static_modint（素数 mod、既定は 998244353）。
+ * @tparam Mint 素数 mod の modint（既定は ACL modint998244353）。
+ * @tparam Convolution 係数列2つから全畳み込みを返す関数（既定は ACL NTT）。
  *
  * 係数は昇順。存在しない高次係数は0とみなす。
  * inv/log/exp/pow/sqrt は指定精度 n の係数をちょうど n 個返す。
- * 積は ACL convolution（短い場合は直接計算）を使用するので、
+ * 既定の積は ACL convolution（短い場合は直接計算）。
  * NTT の必要長が mod-1 を割り切ることが前提。
+ * 任意mod向けの畳み込み関数を指定した場合はその制約に従う。
  * 積以外の field 演算は素数 mod を前提とする。
  * 積の計算量を M(n) = O(n log(n+2)) とする。
  */
-template <class Mint = atcoder::modint998244353>
+template <class Mint = atcoder::modint998244353,
+          auto Convolution = fps_ntt_convolution<Mint>>
 class FormalPowerSeries : public std::vector<Mint> {
   using Base = std::vector<Mint>;
   using Self = FormalPowerSeries;
@@ -130,7 +142,7 @@ class FormalPowerSeries : public std::vector<Mint> {
     }
     Base a(this->begin(), this->begin() + l);
     Base c(b.begin(), b.begin() + r);
-    Self res(atcoder::convolution(std::move(a), std::move(c)));
+    Self res(Convolution(std::move(a), std::move(c)));
     res.resize(n);
     return res;
   }
@@ -303,5 +315,7 @@ class FormalPowerSeries : public std::vector<Mint> {
   }
 };
 
-template <class Mint = atcoder::modint998244353>
-using FPS = FormalPowerSeries<Mint>;
+template <class Mint = atcoder::modint998244353,
+          auto Convolution = fps_ntt_convolution<Mint>>
+using FPS = FormalPowerSeries<Mint, Convolution>;
+
