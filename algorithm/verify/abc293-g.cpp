@@ -3,7 +3,7 @@
 #include <iostream>
 #include <vector>
 
-#include "utility/mo.hpp"
+#include "algorithm/mo.hpp"
 
 signed main() {
   std::ios::sync_with_stdio(false);

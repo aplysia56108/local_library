@@ -12,7 +12,7 @@
 
 - [Wavelet Matrix](data-structure/wavelet-matrix/README.md)
 
-- [Mo's Algorithm](utility/mo.md) — 静的な区間クエリのオフライン処理。
+- [Mo's Algorithm](algorithm/mo.md) — 静的な区間クエリのオフライン処理。
 
 ## License
 

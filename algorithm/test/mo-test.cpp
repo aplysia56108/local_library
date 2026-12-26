@@ -6,7 +6,7 @@
 #include <utility>
 #include <vector>
 
-#include "utility/mo.hpp"
+#include "algorithm/mo.hpp"
 
 void test_empty() {
   const auto unexpected = [](long long) { assert(false); };

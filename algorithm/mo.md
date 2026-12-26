@@ -6,7 +6,7 @@
 ## 使用例：区間の異なる値の個数
 
 ```cpp
-#include "utility/mo.hpp"
+#include "algorithm/mo.hpp"
 
 // a の値は [0, m) に座標圧縮済み。
 // queries は0-indexedの半開区間 [l, r) の列。
