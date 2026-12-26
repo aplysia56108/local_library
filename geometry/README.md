@@ -117,3 +117,57 @@ N 点に対して時間 O(N log N)、空間 O(N)。
 
 - [Library Checker: Static Convex Hull](https://judge.yosupo.jp/problem/static_convex_hull)
 - [AOJ: Convex Hull](https://onlinejudge.u-aizu.ac.jp/problems/CGL_4_A)
+
+## 偏角ソート (Polar Sort)
+
+`#include "geometry/polar-sort.hpp"`
+
+```cpp
+std::vector<Point<>> p{{1, 1}, {-1, 0}, {0, 0}, {0, -1}};
+
+polar_sort(p);  // (0,-1), (0,0), (1,1), (-1,0)
+
+polar_sort<PolarOrder::Unsigned>(p);  // (0,0), (1,1), (-1,0), (0,-1)
+
+// Point{2,3} を中心として、同じ偏角なら中心に近い順にする。
+polar_sort<PolarOrder::Signed, true>(p, Point<>{2, 3});
+
+// std::sort 等に比較関数だけを渡すことも可能。
+std::sort(p.begin(), p.end(), PolarLess<>{});
+```
+
+- `polar_sort` は点列をその場でソートする。`Point<T>` と
+  `std::pair<T,T>` に対応し、重複点も保持する。
+- 偏角は反時計回りに比較する。テンプレート引数 `Order` は
+  `PolarOrder::Signed`（既定、-π < θ ≤ π）、
+  `PolarOrder::Unsigned`（0 ≤ θ < 2π）を指定できる。
+- 中心そのものの偏角は 0 とする。負の x 軸は π。
+- 第 2 テンプレート引数 `NearFirst` の既定値は false。
+  同じ偏角の点は比較関数上で同値となるため、順序を固定する必要があれば
+  `std::stable_sort` を使う。true の場合は同じ偏角なら中心に近い順になる。
+- 任意中心は `Point<T>` で指定し、省略時は原点。
+- `PolarLess<T, Order, NearFirst>` は比較関数（集約型）。
+  `PolarLess<>{center}` のように中心を指定できる。
+
+### 精度
+
+整数型は符号付き・符号なしとも 64 bit 以下の座標型の全値域で
+厳密に比較する。偏角・距離の二乗は実際には求めない。
+原点中心では 128 bit の積、任意中心では厳密な `orientation` を使う
+（32 bit 以下なら任意中心でも直接計算）。
+同じ半直線上の距離比較は辞書順で決定するので、
+距離の二乗が 128 bit に収まらない場合も安全。
+
+浮動小数点型では、外積の丸め誤差によって比較関数の厳密弱順序性が
+破れることを避けるため、半平面と `atan2` による角度を比較する。
+同じ角度で距離順を指定した場合は `hypot` による距離を比較する。
+有限な座標と有限な座標差を要求し、角度・距離には丸め誤差がある。
+EPS は使用しない。
+
+### 計算量
+
+比較 1 回 O(1)、ソート O(N log N)。補助空間は std::sort の実装に従う。
+
+### Verify
+
+- [Library Checker: Sort Points by Argument](https://judge.yosupo.jp/problem/sort_points_by_argument)
