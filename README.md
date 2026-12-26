@@ -14,6 +14,8 @@
 
 - [Wavelet Matrix](data-structure/wavelet-matrix/README.md)
 
+- [Mo's Algorithm](algorithm/mo.md) — 静的な区間クエリのオフライン処理。
+
 ## License
 
 This library is released under [CC0 1.0 Universal](https://creativecommons.org/publicdomain/zero/1.0/).
