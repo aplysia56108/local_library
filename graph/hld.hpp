@@ -19,7 +19,7 @@
  * `[index(v), index(v) + subtree_size(v))`
  * に対応する。
  *
- * 森に対して使用する場合は `build()` に各木の根を指定する。
+ * 森にも対応し、各連結成分の最小番号の頂点を根とする。
  *
  * @tparam T 辺の重みの型
  */
@@ -259,6 +259,66 @@ class HLD {
    */
   std::pair<long long, long long> subtree_edge_range(long long v) const {
     return {edge_index_[v] + 1, edge_index_[v] + subtree_size_[v]};
+  }
+
+  /**
+   * @brief u と v の最小共通祖先（異なる連結成分なら -1）
+   * ### 計算量
+   * O(log V) 時間、O(1) 追加空間
+   */
+  long long lca(long long u, long long v) const {
+    if (component_[u] != component_[v]) return -1;
+    while (head_[u] != head_[v]) {
+      if (depth_[head_[u]] < depth_[head_[v]]) std::swap(u, v);
+      u = parent_[head_[u]];
+    }
+    return depth_[u] < depth_[v] ? u : v;
+  }
+
+  /**
+   * @brief u-v 間の辺数（異なる連結成分なら -1）
+   * @note 辺の重みは考慮しない。
+   * ### 計算量
+   * O(log V) 時間、O(1) 追加空間
+   */
+  long long dist(long long u, long long v) const {
+    const long long a = lca(u, v);
+    if (a == -1) return -1;
+    return (depth_[u] - depth_[a]) + (depth_[v] - depth_[a]);
+  }
+
+  /**
+   * @brief v から k 辺上った頂点
+   * @return k=0 なら v、k<0 または根を越える場合は -1
+   * ### 計算量
+   * O(log V) 時間、O(1) 追加空間
+   */
+  long long kth_ancestor(long long v, long long k) const {
+    if (k < 0 || k > depth_[v]) return -1;
+    while (true) {
+      const long long h = head_[v];
+      const long long d = depth_[v] - depth_[h];
+      if (k <= d) return vertex_[index_[v] - k];
+      k -= d + 1;
+      v = parent_[h];
+    }
+  }
+
+  /**
+   * @brief u から v へのパス上で u から k 辺進んだ頂点
+   * @return 範囲外または異なる連結成分なら -1
+   * ### 計算量
+   * O(log V) 時間、O(1) 追加空間
+   */
+  long long jump(long long u, long long v, long long k) const {
+    if (k < 0) return -1;
+    const long long a = lca(u, v);
+    if (a == -1) return -1;
+    const long long up = depth_[u] - depth_[a];
+    const long long down = depth_[v] - depth_[a];
+    if (k <= up) return kth_ancestor(u, k);
+    if (k - up > down) return -1;
+    return kth_ancestor(v, down - (k - up));
   }
 
   struct PathSegment {
