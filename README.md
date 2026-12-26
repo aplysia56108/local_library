@@ -12,7 +12,7 @@
 
 - [Wavelet Matrix](data-structure/wavelet-matrix/README.md)
 
-- [離散対数（拡張 Baby-step Giant-step）](utility/discrete-logarithm.hpp) — 合成数の法にも対応し、最小の非負整数解を求める。
+- [数論（Number Theory）](number-theory/README.md) — 素数判定・素因数分解・素数計数・離散対数。
 
 ## License
 

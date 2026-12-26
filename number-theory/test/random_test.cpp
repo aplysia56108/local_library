@@ -1,6 +1,6 @@
 #include <bits/stdc++.h>
 #define int long long
-#include "prime/prime.hpp"
+#include "number-theory/prime.hpp"
 using namespace std;
 signed main() {
   mt19937_64 rng(123456);

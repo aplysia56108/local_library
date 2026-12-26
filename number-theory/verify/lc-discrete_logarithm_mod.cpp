@@ -1,7 +1,7 @@
 // https://judge.yosupo.jp/problem/discrete_logarithm_mod
 #include <iostream>
 
-#include "utility/discrete-logarithm.hpp"
+#include "number-theory/discrete-logarithm.hpp"
 
 signed main() {
   std::ios::sync_with_stdio(false);

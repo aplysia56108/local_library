@@ -94,7 +94,7 @@ inline const double eps = 1e-9;
 // #include "data-structure/btree/bplustree-vector.hpp"
 // 挿入、削除、区間反転可能なseg木
 // #include "data-structure/btree/bplustree-segtree.hpp"
-#include "prime/prime_counting.hpp"
+#include "number-theory/prime.hpp"
 ////////////////////////////////////////////////////////////////////////////////
 void solve();
 
@@ -107,8 +107,19 @@ signed main() {
 }
 
 void solve() {
-  PrimeCounting pc;
-  int n;
-  cin >> n;
-  out(pc.count(n));
+  Prime prime_manager;
+
+  int q;
+  cin >> q;
+  rep(i, q) {
+    int a;
+    cin >> a;
+
+    vi ans;
+    for (auto [p, c] : prime_manager.factorize(a)) {
+      rep(c) ans.push_back(p);
+    }
+    ans.insert(ans.begin(), sz(ans));
+    out(ans);
+  }
 }

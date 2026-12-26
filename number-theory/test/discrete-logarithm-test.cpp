@@ -3,7 +3,7 @@
 #include <limits>
 #include <vector>
 
-#include "utility/discrete-logarithm.hpp"
+#include "number-theory/discrete-logarithm.hpp"
 
 void test_examples() {
   assert(discrete_logarithm(2, 8, 13) == 3);

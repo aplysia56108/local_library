@@ -7,7 +7,7 @@
 #include <utility>
 #include <vector>
 
-#include "prime/miller_rabin.hpp"
+#include "number-theory/miller_rabin.hpp"
 
 /** @brief Pollard's Rho 法による64bit整数の素因数分解。 */
 struct PollardRho {
