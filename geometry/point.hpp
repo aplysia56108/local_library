@@ -25,6 +25,21 @@ inline constexpr auto signed_product(__int128 a, __int128 b) {
   return std::pair{neg, mag};
 }
 
+// W は Wide<T>。整数の場合、成分は 64 bit 座標の差の範囲内。
+template <class W>
+inline constexpr long long det_sign(W ax, W ay, W bx, W by) {
+  if constexpr (std::same_as<W, __int128>) {
+    const auto [ln, lm] = signed_product(ax, by);
+    const auto [rn, rm] = signed_product(ay, bx);
+    if (ln != rn) return ln ? -1 : 1;
+    if (lm == rm) return 0;
+    return ((lm > rm) != ln) ? 1 : -1;
+  } else {
+    const auto v = ax * by - ay * bx;
+    return v > 0 ? 1 : v < 0 ? -1 : 0;
+  }
+}
+
 }  // namespace geometry_impl
 
 /**
@@ -239,16 +254,7 @@ inline constexpr long long orientation(const Point<T>& a, const Point<T>& b,
   using W = geometry_impl::Wide<T>;
   const W bx = W(b.x) - W(a.x), by = W(b.y) - W(a.y);
   const W cx = W(c.x) - W(a.x), cy = W(c.y) - W(a.y);
-  if constexpr (std::integral<T>) {
-    const auto [ln, lm] = geometry_impl::signed_product(bx, cy);
-    const auto [rn, rm] = geometry_impl::signed_product(by, cx);
-    if (ln != rn) return ln ? -1 : 1;
-    if (lm == rm) return 0;
-    return ((lm > rm) != ln) ? 1 : -1;
-  } else {
-    const auto v = bx * cy - by * cx;
-    return v > 0 ? 1 : v < 0 ? -1 : 0;
-  }
+  return geometry_impl::det_sign(bx, by, cx, cy);
 }
 
 /// @brief std::pair 座標からも同じ厳密な向き判定を利用する。
