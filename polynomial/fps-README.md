@@ -54,3 +54,15 @@ sqrt は最初の非零係数の小さい平方根を選び、決まらない上
 
 `test/formal-power-series-test.cpp` は乱択した積・指数・逆元・対数・累乗・
 平方根・除算を直接計算と比較する。Library Checker 用コードは verify/ に置く。
+
+## 多項式の応用演算
+
+`polynomial/polynomial-tools.hpp`:
+- `taylor_shift(f,c)`: f(x+c)。階乗と畳み込みによる O(N log N)。
+- `multipoint_evaluation(f,xs)`: 全評価点でのfの値（重複可）。
+- `polynomial_interpolation(xs,ys)`: 相異なる点での補間。点数分の係数を返す。
+- `PolynomialProductTree<Mint> tree(xs)`: 同一の評価点を再利用する。
+  product(), evaluate(f), interpolate(ys) を提供する。
+  K点の積木構築・補間は O(K log² K)、評価は次数と点数に応じた O((N+K)log(N+K)+K log² K)。
+
+検証：Taylor Shift、Multipoint Evaluation、Polynomial Interpolation の Library Checker 用コード。
