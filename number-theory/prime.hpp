@@ -4,9 +4,9 @@
 #include <utility>
 #include <vector>
 
-#include "prime/osa_k.hpp"
-#include "prime/pollard_rho.hpp"
-#include "prime/miller_rabin.hpp"
+#include "number-theory/osa_k.hpp"
+#include "number-theory/pollard_rho.hpp"
+#include "number-theory/miller_rabin.hpp"
 
 /** @brief Osa-K と Pollard's Rho を自動で使い分ける。 */
 template <std::size_t Threshold = 100000000>

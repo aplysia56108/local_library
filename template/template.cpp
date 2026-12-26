@@ -94,7 +94,7 @@ inline const long long inf = (1LL << 30) + (1LL << 61) - 1;
 inline const LL Linf = (LL{1} << 30) + (LL{1} << 61) + (LL{1} << 125) - 1;
 inline const double eps = 1e-9;
 ////////////////////////////////////////////////////////////////////////////////
-#include "prime/prime.hpp"
+#include "number-theory/prime.hpp"
 Prime prime_manager;
 // i番目参照可能なset
 // #include "data-structure/btree/bplustree-set.hpp"

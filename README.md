@@ -16,6 +16,8 @@
 
 - [Wavelet Matrix](data-structure/wavelet-matrix/README.md)
 
+- [数論（Number Theory）](number-theory/README.md) — 素数判定・素因数分解・素数計数・離散対数。
+
 - [Mo's Algorithm](algorithm/mo.md) — 静的な区間クエリのオフライン処理。
 
 ## License
