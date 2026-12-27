@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cassert>
 #include <optional>
+#include <type_traits>
 #include <utility>
 #include <vector>
 
@@ -29,6 +30,7 @@ inline std::vector<Mint> fps_ntt_convolution(std::vector<Mint> a,
  * inv/log/exp/pow/sqrt は指定精度 n の係数をちょうど n 個返す。
  * 既定の積は ACL convolution（短い場合は直接計算）。
  * NTT の必要長が mod-1 を割り切ることが前提。
+ * 標準ポリシーでは inv/exp に ACL の butterfly を利用した専用経路を使う。
  * 任意mod向けの畳み込み関数を指定した場合はその制約に従う。
  * 積以外の field 演算は素数 mod を前提とする。
  * 積の計算量を M(n) = O(n log(n+2)) とする。
@@ -45,6 +47,95 @@ class FormalPowerSeries : public std::vector<Mint> {
   }
 
   Mint constant() const { return this->empty() ? Mint{} : (*this)[0]; }
+
+  // ACL の標準ポリシーだけを専用 NTT 経路に入れる。
+  // 別の畳み込み関数や dynamic_modint には従来通り汎用演算を使う。
+  static constexpr bool use_ntt = [] {
+    if constexpr (atcoder::internal::is_static_modint<Mint>::value &&
+                  std::is_same_v<decltype(Convolution), decltype(&fps_ntt_convolution<Mint>)>)
+      return Convolution == &fps_ntt_convolution<Mint>;
+    else
+      return false;
+  }();
+
+  static bool ntt_supported(long long len) {
+    return (Mint::mod() - 1) % len == 0;
+  }
+
+  // ACL butterfly_inv は正規化しない。長さ 2k の巡回畳み込みを使う。
+  // f*g の次数 >= k には折り返しの影響がなく、g の変換を再利用できる。
+  void inv_ntt_step(Self& g, long long m) const {
+    const long long k = g.size(), len = 2*k, tail = m-k;
+    const long long available = std::min(m, static_cast<long long>(this->size()));
+    Base a(len), b(len);
+    std::copy_n(this->begin(), available, a.begin());
+    std::copy(g.begin(), g.end(), b.begin());
+    atcoder::internal::butterfly(a);
+    atcoder::internal::butterfly(b);
+    for (long long i = 0; i < len; ++i) a[i] *= b[i];
+    atcoder::internal::butterfly_inv(a);
+    // 逆変換の正規化を最後の -1/len^2 としてまとめる。
+    for (long long i = 0; i < tail; ++i) a[i] = a[k+i];
+    std::fill(a.begin()+tail, a.end(), Mint(0));
+    atcoder::internal::butterfly(a);
+    for (long long i = 0; i < len; ++i) a[i] *= b[i];
+    atcoder::internal::butterfly_inv(a);
+    const Mint scale = Mint(len).inv();
+    const Mint factor = -scale*scale;
+    g.resize(m);
+    for (long long i = 0; i < tail; ++i) g[k+i] = a[i]*factor;
+  }
+
+  // g = exp(f) mod x^k, h = 1/g mod x^k を同時に精度倍増。
+  // f' g - g' は x^(k-1) で割り切れるため、高次側だけ求めればよい。
+  // delta = integral((f' g-g')*h) の x^k 以上を用い、
+  // g_new = g*(1+delta), h_new = h_old_extended*(1-delta)。
+  void exp_ntt_step(Self& g, Self& h, const Base& inverse,
+                    long long m, bool last) const {
+    const long long k = g.size(), len = 2*k, tail = m-k;
+    const long long available = std::min(m, static_cast<long long>(this->size()));
+    const Mint scale = Mint(len).inv(), scale2 = scale*scale;
+    Base a(len), b(len), w(len);
+    std::copy(g.begin(), g.end(), a.begin());
+    std::copy(h.begin(), h.end(), b.begin());
+    for (long long i = 1; i < available; ++i) w[i-1] = (*this)[i]*Mint(i);
+    atcoder::internal::butterfly(a);
+    atcoder::internal::butterfly(b);
+    atcoder::internal::butterfly(w);
+    for (long long i = 0; i < len; ++i) w[i] *= a[i];
+    atcoder::internal::butterfly_inv(w);
+    // g' の次数は k-2 以下。巡回畳み込みの折り返しも k-2 以下。
+    for (long long i = 0; i < tail; ++i) w[i] = w[k-1+i];
+    std::fill(w.begin()+tail, w.end(), Mint(0));
+    atcoder::internal::butterfly(w);
+    for (long long i = 0; i < len; ++i) w[i] *= b[i];
+    atcoder::internal::butterfly_inv(w);
+    Base delta(last ? 0 : tail);
+    for (long long i = 0; i < tail; ++i) {
+      w[i] *= scale2*inverse[k+i];
+      if (!last) delta[i] = w[i];
+    }
+    std::fill(w.begin()+tail, w.end(), Mint(0));
+    atcoder::internal::butterfly(w);
+    for (long long i = 0; i < len; ++i) w[i] *= a[i];
+    atcoder::internal::butterfly_inv(w);
+    g.resize(m);
+    for (long long i = 0; i < tail; ++i) g[k+i] = w[i]*scale;
+    if (last) return;
+
+    // h_new の補正は -h*((g*h-1)/x^k + delta/x^k)。
+    // g, h の変換を再利用し、逆元を最初から計算し直さない。
+    for (long long i = 0; i < len; ++i) a[i] *= b[i];
+    atcoder::internal::butterfly_inv(a);
+    for (long long i = 0; i < tail; ++i) a[i] = a[k+i]*scale+delta[i];
+    std::fill(a.begin()+tail, a.end(), Mint(0));
+    atcoder::internal::butterfly(a);
+    for (long long i = 0; i < len; ++i) a[i] *= b[i];
+    atcoder::internal::butterfly_inv(a);
+    h.resize(m);
+    for (long long i = 0; i < tail; ++i) h[k+i] = -a[i]*scale;
+  }
+
 
  public:
   using Base::Base;
@@ -193,6 +284,24 @@ class FormalPowerSeries : public std::vector<Mint> {
     Self g{constant().inv()};
     while (static_cast<long long>(g.size()) < n) {
       const long long k = g.size(), m = std::min(n, k + k);
+      if constexpr (use_ntt) {
+        // 小さな端数は直接漸化式で求める（最後の倍増を避ける）。
+        if (k >= 64 && m-k <= 8) {
+          const Mint inv0 = g[0];
+          g.resize(m);
+          for (long long i = k; i < m; ++i) {
+            Mint x = 0;
+            const long long last = std::min(i, static_cast<long long>(this->size())-1);
+            for (long long j = 1; j <= last; ++j) x += (*this)[j]*g[i-j];
+            g[i] = -x*inv0;
+          }
+          continue;
+        }
+        if (k >= 64 && this->size() > 60 && ntt_supported(2*k)) {
+          inv_ntt_step(g,m);
+          continue;
+        }
+      }
       // f*g == 1 mod x^k。誤差の高次側だけを使って補正する。
       auto error = mul_trunc(g, m).shift_right(k);
       const auto correction = g.mul_trunc(error, m - k);
@@ -215,6 +324,35 @@ class FormalPowerSeries : public std::vector<Mint> {
     n = precision(n);
     if (n == 0) return {};
     assert(constant() == Mint{} && n <= Mint::mod());
+    if constexpr (use_ntt) {
+      // 専用経路はすべての倍増に必要な変換長を満たす場合のみ。
+      long long len = 1;
+      while (len < n) len *= 2;
+      if (n >= 128 && (ntt_supported(len) ||
+                       (n-len/2 <= 8 && ntt_supported(len/2)))) {
+        Self g = exp(64), h = g.inv(64);
+        Base inverse(n);
+        inverse[1] = 1;
+        const long long p = Mint::mod();
+        for (long long i = 2; i < n; ++i)
+          inverse[i] = -Mint(p/i)*inverse[p%i];
+        while (static_cast<long long>(g.size()) < n) {
+          const long long k = g.size(), m = std::min(n, 2*k);
+          if (m-k <= 8) {
+            g.resize(m);
+            for (long long i = k; i < m; ++i) {
+              Mint x = 0;
+              const long long last = std::min(i, static_cast<long long>(this->size())-1);
+              for (long long j = 1; j <= last; ++j) x += Mint(j)*(*this)[j]*g[i-j];
+              g[i] = x*inverse[i];
+            }
+          } else {
+            exp_ntt_step(g,h,inverse,m,m==n);
+          }
+        }
+        return g;
+      }
+    }
     Self g{Mint(1)};
     while (static_cast<long long>(g.size()) < n) {
       const long long m = std::min(n, 2 * static_cast<long long>(g.size()));

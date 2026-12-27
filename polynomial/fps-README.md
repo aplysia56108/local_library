@@ -123,3 +123,49 @@ GCD は通常の Euclid 法。いずれも大規模制約向けの高速合成�
 
 いずれも n+1 個の係数。Bernoulli は n+1<mod、他は n<mod。
 畳み込みポリシーは第2テンプレート引数で指定可能。
+
+## 標準 NTT の inv / exp 高速化
+
+標準の `fps_ntt_convolution<Mint>`（ACL static_modint）を指定した場合のみ、
+十分大きい精度で ACL の `internal::butterfly` / `butterfly_inv` を
+直接使う。変換長を 2k に抑え、巡回畳み込みのうち折り返しのない高次側を使う。
+inv は逆元の変換結果を再利用し、exp は exp(f) とその逆元を同時に精度倍増する。
+時間 O(M(n))、空間 O(n) は従来と同じ。
+小規模では従来の汎用計算、末尾の少数係数では直接漸化式を使う。
+必要な変換長を満たさない場合は汎用経路の制約に従う。
+ACL の内部 API に依存するため ACL 更新時にはテストが必要。
+
+独自畳み込みポリシーや任意mod・dynamic_modint の経路は従来通り。
+以下のように ACL 畳み込みをラップすれば従来の汎用版と比較できる。
+
+```cpp
+template<class M>
+inline std::vector<M> generic_convolution(std::vector<M> a, std::vector<M> b) {
+  return atcoder::convolution(std::move(a),std::move(b));
+}
+using Generic = FPS<mint, generic_convolution<mint>>;
+using Fast = FPS<mint>;
+```
+
+手元比較用プログラム: `polynomial/benchmark/fps-ntt-benchmark.cpp`。
+同じバイナリで同じ固定乱数入力について順序を交互に計測し、中央値を比較。
+各回の出力一致も検査する。例（ACL のパスは環境に合わせる）:
+
+```sh
+g++ -std=c++23 -O3 -DNDEBUG -I. -I/path/to/ac-library \
+  polynomial/benchmark/fps-ntt-benchmark.cpp -o fps-bench
+./fps-bench 9 262144
+```
+
+参考値（共有実行環境、AMD EPYC 9V74、GCC 14.2、9回中央値、ms）:
+
+| N | inv 汎用 | inv 専用 | exp 汎用 | exp 専用 |
+|---:|---:|---:|---:|---:|
+| 1024 | 0.177 | 0.093 | 0.526 | 0.196 |
+| 16384 | 5.310 | 3.386 | 16.319 | 5.088 |
+| 65536 | 23.487 | 12.733 | 76.662 | 25.620 |
+| 200000 | 105.767 | 57.597 | 352.232 | 110.010 |
+| 262144 | 118.323 | 66.027 | 293.252 | 106.703 |
+
+短い入力（入力8、出力65536）の inv は専用経路に入らない。
+測定時の負荷変動があるため、個々の倍率は参考値。
