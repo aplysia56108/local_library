@@ -1,5 +1,7 @@
 # 幾何ライブラリ (Geometry)
 
+最近点対・最遠点対と厳密な距離比較は [専用ドキュメント](point-pair-README.md) を参照。
+
 ## Point
 
 `#include "geometry/point.hpp"`
