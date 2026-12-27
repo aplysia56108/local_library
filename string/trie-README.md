@@ -66,3 +66,5 @@ O(M+L) 時間・O(M) 追加空間（ID 指定時はさらに O(ids.size())）。
 既定では新たに読み込んだ文字の位置で終わる一致だけを数える。
 空文字列の全 L+1 境界や開始状態での一致を含めるときは
 `include_initial=true` を指定する。分割処理では最初のチャンクだけ true にする。
+
+検証例: [ABC362 G - Count Substring Query](verify/abc362-g.cpp)（[問題](https://atcoder.jp/contests/abc362/tasks/abc362_g)）。
