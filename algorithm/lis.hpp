@@ -19,6 +19,12 @@ struct LISResult {
  * @note 復元される部分列の辞書順最小性は保証しない。
  * ### 計算量
  * O(N log(N+2)) 時間、O(N) 空間
+ *
+ * @par ユースケース
+ * 数列から順序を保って最大個数を選ぶ問題や、並べ替えた点列の増加チェーンに使う。
+ * 長さだけでなく LISResult の indices で復元できる。等値を許す非減少列は strict=false。
+ *
+ * 実装例（Verify）: `algorithm/verify/lc-longest-increasing-subsequence.cpp`。
  */
 template <class T, class Compare = std::less<T>>
 inline LISResult lis(const std::vector<T>& a, bool strict = true,

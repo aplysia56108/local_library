@@ -34,6 +34,12 @@ inline std::vector<Mint> fps_ntt_convolution(std::vector<Mint> a,
  * 任意mod向けの畳み込み関数を指定した場合はその制約に従う。
  * 積以外の field 演算は素数 mod を前提とする。
  * 積の計算量を M(n) = O(n log(n+2)) とする。
+ *
+ * @par ユースケース
+ * 組合せDPを母関数に置き換え、係数を高速に求める。例えば硬貨の選び方を積や逆元で、ラベル付き構造を指数関数で表す。
+ * 例えば A(x)=1-x-x^2 の A.inv(n) から Fibonacci 型の漸化式の先頭 n 項を得る。mul_trunc/log/exp/pow/sqrt は定数項・精度 n・mod の条件を確認する。
+ *
+ * 実装例（Verify）: `polynomial/verify/lc-inv-of-formal-power-series.cpp`、`polynomial/verify/lc-exp-of-formal-power-series.cpp`。
  */
 template <class Mint = atcoder::modint998244353,
           auto Convolution = fps_ntt_convolution<Mint>>

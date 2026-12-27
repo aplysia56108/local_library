@@ -13,6 +13,12 @@
  * ### 計算量
  * O(log^2(p)) 回の剰余乗算 + 二次非剰余の探索。
  * p == 3 (mod 4) では O(log(p))。
+ *
+ * @par ユースケース
+ * 素数法で二次方程式を解いたり、形式的冪級数の定数項の平方根を求めるときに使う。
+ * mod_sqrt(a,p) は解がなければ -1。もう一方の根は p-x を法 p で正規化して得られる。
+ *
+ * 実装例（Verify）: `number-theory/verify/lc-sqrt_mod.cpp`。
  */
 inline long long mod_sqrt(long long a, long long p) {
   assert(p >= 2 && MillerRabin::is_prime(p));

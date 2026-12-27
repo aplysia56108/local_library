@@ -1,5 +1,12 @@
 #pragma once
 
+/**
+ * @file
+ * @par ユースケース
+ * デバッグ・汎用入出力で型に応じた処理をコンパイル時に分岐する場合の補助。
+ * コンテナ、tuple、optional、variant、ACL のデータ構造などを識別する。通常の問題解答では utility/io.hpp や debug/debug.hpp を利用する。
+ */
+
 #include <atcoder/all>
 #include <concepts>
 #include <iostream>

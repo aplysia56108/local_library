@@ -19,6 +19,12 @@ struct GF2Solution {
  *
  * R行C列、W=ceil(C/64) とする。
  * 行列保持領域 O(RW)。set/get は O(1)。
+ *
+ * @par ユースケース
+ * スイッチのオンオフ・XOR 制約など、係数が 0/1 で加算が XOR の連立方程式を解く。
+ * rank で独立本数を、solve で解の有無・特解・零空間の基底を求める。通常の実数行列ではなく GF(2) 専用。
+ *
+ * 実装例（Verify）: `linear-algebra/verify/lc-rank-of-matrix-mod-2.cpp`。
  */
 class GF2Matrix {
   using U = std::uint64_t;

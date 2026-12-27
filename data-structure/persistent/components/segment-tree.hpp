@@ -1,5 +1,12 @@
 #pragma once
 
+/**
+ * @file
+ * @par ユースケース
+ * 内部実装。固定長の永続セグメント木と永続遅延セグメント木の共通実装。
+ * 過去の版からの分岐や境界探索には公開の PersistentSegtree / PersistentLazySegtree を使う。
+ */
+
 #include <cassert>
 #include <memory>
 #include <optional>

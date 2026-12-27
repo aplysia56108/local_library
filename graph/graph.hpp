@@ -32,6 +32,10 @@ struct edge {
 /**
  * @brief 汎用グラフ構造体（隣接リスト形式）
  * @tparam T 辺の重み（コスト）の型 (デフォルト: long long)
+ *
+ * @par ユースケース
+ * 重み付き・重みなしの有向/無向グラフを共通の隣接リストと辺IDで管理し、最短路・木・連結成分の機能へ渡す。
+ * 無向辺は add_edge の is_bidirected=true、辺を明示せず生成できる巨大な状態グラフは implicit-bfs.hpp を検討する。
  */
 template <typename T = long long>
 struct Graph {

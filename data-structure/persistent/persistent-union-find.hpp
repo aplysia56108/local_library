@@ -13,6 +13,12 @@
  * 構築 O(N + B log_B(N+1))、leader/same/size(p)/merge は
  * 償却 O((1 + log N) (1 + log_B N) + B log_B N) 以下（B は分岐数）。
  * merge による追加空間は O(1 + B log_B N)。
+ *
+ * @par ユースケース
+ * グラフの辺追加履歴について、現在だけでなく過去の任意の版から連結成分を作り直す問題に使う。
+ * merge の戻り値から新しい版を得て、same/size を各版に問い合わせる。通常のオンライン辺追加のみなら非永続 Union Find の方が単純。
+ *
+ * 実装例（Verify）: `data-structure/persistent/verify/lc_persistent_unionfind.cpp`。
  */
 template <std::size_t Branching = 8>
 class PersistentUnionFind {

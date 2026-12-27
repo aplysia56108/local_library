@@ -1,5 +1,12 @@
 #pragma once
 
+/**
+ * @file
+ * @par ユースケース
+ * 区間和・最小値・最大値・GCD・関数合成をセグメント木やダブリングなどで共通化したいときに使う。
+ * 独自の結合演算は Monoid<T,Op,E>、自然な単位元がないときは MonoidWithoutE<T,Op>。後者の空区間は実値として取り出せない。
+ */
+
 #include <algorithm>
 #include <numeric>
 

@@ -38,6 +38,12 @@
  * - ダイクストラ法: O(V + S + (V + E) log(V + E + 1)) 時間、
  *   O(V + E) 追加空間（多重辺も考慮したヒープの上界）
  * - 距離・到達可能性の取得: O(1)、経路復元: 経路の長さに比例
+ *
+ * @par ユースケース
+ * 非負の移動コストがあるグラフで、1地点または複数地点から全頂点までの最短距離・経路を求める。
+ * 等重み・0/定数重みは自動で BFS/0-1 BFS に切り替わる。グリッド等で辺を保存したくない場合は implicit-bfs.hpp。
+ *
+ * 実装例（Verify）: `graph/verify/abc022-c.cpp`、`graph/verify/codequeen2025-final-g.cpp`。
  */
 template <typename T = long long, T Inf = T{library_inf}, T Zero = T{}>
 struct Dijkstra {

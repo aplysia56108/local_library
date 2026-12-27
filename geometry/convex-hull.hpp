@@ -63,6 +63,12 @@ inline std::vector<P> build(std::vector<P> points, bool include_collinear) {
  *
  * ### 計算量
  * 時間 O(N log N)、空間 O(N)
+ *
+ * @par ユースケース
+ * 平面上の点集合の外周だけを残したいとき、例えば包囲多角形の面積や最遠点対の前処理に使う。
+ * 凸包順の頂点列を凸多角形の内外判定や rotating calipers に渡すときは、辺上の中間点を除く既定の設定を使う。
+ *
+ * 実装例（Verify）: `geometry/verify/aoj_cgl_4_a.cpp`、`geometry/verify/lc_static_convex_hull.cpp`。
  */
 template <geometry_impl::Coordinate T>
 inline std::vector<std::pair<T, T>> convex_hull(

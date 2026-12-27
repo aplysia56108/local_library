@@ -1,5 +1,14 @@
 #pragma once
 
+/**
+ * @file
+ * @par ユースケース
+ * 既知の線形漸化式の非常に大きな k 番目の項を高速に求める、または有限列から漸化式を推定する。
+ * 有理母関数 P/Q の係数には bostan_mori、未知の漸化式の推定には berlekamp_massey を使う。推定は与えた項の範囲での適合。
+ *
+ * 実装例（Verify）: `polynomial/verify/lc-find-linear-recurrence.cpp`、`polynomial/verify/lc-kth-term-of-linearly-recurrent-sequence.cpp`。
+ */
+
 #include <algorithm>
 #include <cassert>
 #include <utility>

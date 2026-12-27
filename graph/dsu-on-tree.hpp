@@ -15,6 +15,12 @@
  * ### 計算量
  * O(N log(N+2)) 回の add/erase、O(N) 回の answer、O(N) 追加空間。
  * コールバック自体の計算量を除く。再帰は使わない。
+ *
+ * @par ユースケース
+ * 各頂点の部分木について、色の種類数・最多頻度の色など、単純なモノイド合成では扱いにくい集計を行う。
+ * add/erase で集合を保ち answer(v) で部分木の答えを記録する。任意のパスごとの静的クエリは TreeMo と使い分ける。
+ *
+ * 実装例（Verify）: `graph/verify/cf600e.cpp`。
  */
 template <class T, class Add, class Erase, class Answer>
 inline void dsu_on_tree(const Graph<T>& g, const HLD<T>& hld, Add&& add,

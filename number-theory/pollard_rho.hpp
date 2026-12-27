@@ -1,3 +1,10 @@
+/**
+ * @file
+ * @par ユースケース
+ * 巨大な long long の整数の素因数分解や、そこからの約数列挙に使う。
+ * 篩の上限を巨大な入力値に合わせて確保できない場合に向く。小さい値を大量に処理するなら OsaK。
+ */
+
 #pragma once
 #include <algorithm>
 #include <cassert>
