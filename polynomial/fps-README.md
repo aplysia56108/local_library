@@ -99,8 +99,39 @@ dynamic_modint も差し替え関数を指定すれば使える（値の生存�
 - `polynomial_extgcd(a,b)`: (g,s,t)、g=s*a+t*b。
 - `polynomial_inv_mod(a,m)`: 逆元（optional）。
 
-合成は baby-step giant-step と逐次線形結合を使うため最悪二乗時間。
-GCD は通常の Euclid 法。いずれも大規模制約向けの高速合成・half-GCD ではない。
+合成は小規模・有効次数が小さい場合には baby-step giant-step を用い、
+大規模では二変数 Bostan-Mori による power projection の転置を利用する。
+標準 ACL NTT では巡回畳み込みによる middle product も利用。
+高速経路は O(M(n) log(n+2)) 時間、O(n log(n+2)) 空間。
+標準 ACL の変換長上限を超える場合は従来経路に戻すが、その経路にも
+畳み込みの変換長制約がある。独自畳み込みポリシーではその制約に従う。
+合成逆元は Newton 法で、補正に必要な導関数の合成・逆元を半分の精度に制限。
+高速経路で O(M(n) log(n+2)) 時間、O(n log(n+2)) 空間（合成と同じ）。
+
+多項式 GCD・拡張 GCD・mod m の逆元は、大規模では half-GCD の変換行列を利用。
+O(M(N) log(N+2)) 時間、O(N) 空間。小規模と短い商には直接 Euclid 除算を使う。
+既存 API は変更なし。素数 mod を前提とする。
+
+比較用: `polynomial/benchmark/polynomial-fast-benchmark.cpp`。
+同一ビルド・乱数入力・交互順・全結果一致を確認して中央値を出力する。
+
+```sh
+g++ -std=c++23 -O3 -DNDEBUG -I. -I/path/to/ac-library \
+  polynomial/benchmark/polynomial-fast-benchmark.cpp -o polynomial-bench
+./polynomial-bench 3 16384
+```
+
+#114 の FPS 本体、GCC 14.2、共有 AMD EPYC 実行環境での参考値（ms）:
+
+| N | 合成 旧→新 | 合成逆元 旧→新 | GCD 旧→新 |
+|---:|---:|---:|---:|
+| 2048 | 31.365→12.433 | 81.036→39.281 | 21.059→10.874 |
+| 4096 | 105.963→29.049 | 276.224→84.771 | 60.478→23.234 |
+| 8192 | 308.625→64.553 | 823.842→151.341 | 294.795→66.164 |
+| 16384 | 900.013→147.712 | 2659.958→353.322 | 1195.903→177.388 |
+
+標準 ACL NTT の middle product は ACL 内部 API に依存する。
+任意mod用畳み込みなどのカスタムポリシーでは通常の畳み込みを利用する。
 
 ## 等間隔の評価点
 
