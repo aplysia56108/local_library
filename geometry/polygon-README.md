@@ -47,6 +47,10 @@ N: 頂点数、C: 座標差の最大値。すべて補助空間 O(1)。
 
 `PointLocation` は scoped enum。数値は `Outside=0, Boundary=1, Inside=2`。
 
+## 面積・重心の合成
+
+[面積と一次モーメントの加減算・多角形の重心](area-moments-README.md) を参照。
+
 ## 凸多角形の内外判定
 
 `#include "geometry/convex-polygon.hpp"`
