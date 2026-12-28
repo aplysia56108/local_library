@@ -16,6 +16,12 @@
  * `scc[u] < scc[v]` が成り立つ。
  *
  * @tparam T 辺の重みの型
+ *
+ * @par ユースケース
+ * 有向グラフで相互に到達可能な頂点をまとめ、閉路を潰した DAG 上で DP や到達性の議論を行う。
+ * groups で成分内の頂点、build で縮約グラフを取得する。依存関係が最初から DAG なら topological-sort.hpp。
+ *
+ * 実装例（Verify）: `graph/verify/lc-scc.cpp`。
  */
 template <typename T = long long>
 class SCC {

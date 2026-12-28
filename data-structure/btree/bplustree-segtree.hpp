@@ -19,6 +19,12 @@
  * 区間積・境界探索・点更新は O(NodeCapacity * 木の高さ)
  * （モノイド演算・述語は O(1) を仮定）。
  * 全体積と全体 reverse は O(1)。
+ *
+ * @par ユースケース
+ * 列の途中に要素を追加・削除しながら区間和・最小値・関数合成などを求める。
+ * 単点更新・prod(l,r)・split/merge と reverse が必要ならこの型を使う。区間一括更新も必要なら bplustree-lazysegtree.hpp。
+ *
+ * 実装例（Verify）: `graph/verify/abc294-g.cpp`、`graph/verify/lc-vertex_set_path_composite.cpp`。
  */
 template <class Monoid, std::size_t NodeCapacity = 64>
 class Bplustree_Segtree

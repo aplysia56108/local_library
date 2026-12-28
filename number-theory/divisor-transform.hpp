@@ -1,5 +1,14 @@
 #pragma once
 
+/**
+ * @file
+ * @par ユースケース
+ * 各整数の約数・倍数に関する寄与を一括集計し、GCD や LCM が指定値になる組の重み・個数を求める。
+ * 添字は正整数で0番は対象外。gcd_convolution / lcm_convolution は値域が小さい頻度列から全結果を求めるのに向く。
+ *
+ * 実装例（Verify）: `number-theory/verify/lc-gcd_convolution.cpp`、`number-theory/verify/lc-lcm_convolution.cpp`。
+ */
+
 #include <cassert>
 #include <cstddef>
 #include <utility>

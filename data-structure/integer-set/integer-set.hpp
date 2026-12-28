@@ -26,6 +26,12 @@
  * 探索・順位取得・挿入・削除は O(W)（挿入の Pool 拡張は償却）。
  * 走査の ++ / -- は O(1)。使用ノード数は最大 2D-1、Pool の容量は
  * 過去の最大 D に依存する。削除済み ID は再利用する。
+ *
+ * @par ユースケース
+ * 整数キーの動的集合で、順位・k 番目の値・近傍検索に加えて XOR が最小/最大になる格納キーを求める。
+ * 一般の比較器付きキーや構造的な分割・結合が必要な場合は B+tree Set と使い分ける。
+ *
+ * 実装例（Verify）: `data-structure/integer-set/verify/lc_predecessor_problem.cpp`、`data-structure/integer-set/verify/lc_set_xor_min.cpp`。
  */
 template <std::integral Key = long long, bool Multi = false>
   requires (!std::same_as<Key, bool> && std::same_as<Key, std::remove_cv_t<Key>> &&

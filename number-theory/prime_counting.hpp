@@ -12,6 +12,12 @@
  *
  * 素数表は count(n) に応じて遅延構築し、必要に応じて拡張する。
  * 引数は非負整数とする。同一インスタンスの同時呼び出しは非対応。
+ *
+ * @par ユースケース
+ * 巨大整数 n 以下の素数の個数だけを求め、n までの全素数を列挙したくないときに使う。
+ * 区間 [l,r] 内の素数数は count(r)-count(l-1)（l>=1）。篩の前処理とキャッシュを共有するため同一インスタンスで問い合わせる。
+ *
+ * 実装例（Verify）: `number-theory/verify/lc-counting_primes.cpp`。
  */
 struct PrimeCounting {
   std::vector<long long> primes;

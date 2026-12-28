@@ -15,6 +15,12 @@
  * @note 負辺、多重辺、自己ループ、非連結に対応する。
  * ### 計算量
  * O(V + E log(E+2)) 時間、O(V+E) 空間
+ *
+ * @par ユースケース
+ * 辺の選択コストの総和を最小にして全頂点を結ぶ、または全連結成分の最小全域森を求める。
+ * 採用辺から解を復元できる。入力が非連結でも森を返すため、1本の全域木が必要なら is_connected を確認する。
+ *
+ * 実装例（Verify）: `graph/verify/lc-minimum-spanning-tree.cpp`。
  */
 template <class T = long long>
 struct Kruskal {

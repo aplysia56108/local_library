@@ -18,6 +18,12 @@
  * ### 計算量
  * ノード数 M に対して構築 O(M Sigma) 時間・空間。
  * 1 文字遷移・終端判定 O(1)。
+ *
+ * @par ユースケース
+ * 多数の既知パターンがテキストに何回現れるか、ある文字列に禁止語が含まれるかを判定する。
+ * ABC362 G 型の出現回数クエリは Trie::insert の ID を保存し、auto [cnt,state] = ac.match(s,ids) で集計する。禁止語を避けるDPなら step/is_terminal、出現総数だけなら move。
+ *
+ * 実装例（Verify）: `string/verify/abc362-g.cpp`。
  */
 template <long long Sigma = 26, char Base = 'a'>
 class AhoCorasick {

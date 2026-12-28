@@ -1,5 +1,12 @@
 #pragma once
 
+/**
+ * @file
+ * @par ユースケース
+ * 乱択テストの入力生成、ランダムな並び替え・抽出、探索アルゴリズムの乱数、ローカルの経過時間計測に使う。
+ * 再現可能なテストには固定 seed、整数乱数の範囲は [a,b) にする。
+ */
+
 #include <algorithm>
 #include <array>
 #include <cassert>

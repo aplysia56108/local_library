@@ -14,6 +14,12 @@
  * ### 計算量
  * 長さ L の挿入・検索 O(L+1)（Sigma を定数とする）。
  * ノード数 M に対して O(M Sigma) 空間。
+ *
+ * @par ユースケース
+ * 入力文字列を追加しながら、同じ接頭辞を持つ文字列の個数や完全一致の登録数を求める。
+ * ABC353 E の共通接頭辞集計では各ノードの pass を使う。また insert の戻り値は AhoCorasick の状態IDとしても利用できる。
+ *
+ * 実装例（Verify）: `string/verify/abc353-e.cpp`。
  */
 template <long long Sigma = 26, char Base = 'a'>
 class Trie {

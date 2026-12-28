@@ -25,6 +25,12 @@
  * 直線追加・点クエリは O(L)、線分追加は O(L^2)。
  * 直線追加1回あたり高々1ノード、線分追加1回あたり O(L) ノードを追加する。
  * ノード確保は償却計算量。
+ *
+ * @par ユースケース
+ * DP の遷移が min/max(a_j*x+b_j) と変形でき、直線の追加順もクエリ座標の順も単調でない場合に使う。
+ * 有効期間が x の区間に限られる候補は add_segment(l,r,a,b)、全域の候補は add_line(a,b)。挿入のみで削除はできず、整数の管理範囲を先に決める。
+ *
+ * 実装例（Verify）: `data-structure/cht/verify/lc_line_add_get_min.cpp`、`data-structure/cht/verify/lc_segment_add_get_min.cpp`。
  */
 template <class T = long long, bool Min = true>
 class DynamicLiChaoTree {

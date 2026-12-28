@@ -14,6 +14,12 @@
  * 最長共通部分文字列を扱う。末尾追加に対応する。
  * ### 計算量
  * 構築 O(N Sigma) 時間・空間、Sigma が定数なら O(N)。
+ *
+ * @par ユースケース
+ * テキストを先に固定（または末尾追加）し、未知の多数の文字列の部分文字列存在判定・出現回数、異なる部分文字列数を求める。
+ * パターン集合を先に登録して1つのテキストを走査する場合は AhoCorasick。共通部分文字列長の取得にも使える。
+ *
+ * 実装例（Verify）: `string/verify/lc-number-of-substrings.cpp`。
  */
 template <long long Sigma=26,char Base='a'>
 class SuffixAutomaton {

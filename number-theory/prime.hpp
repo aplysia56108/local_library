@@ -8,7 +8,15 @@
 #include "number-theory/pollard_rho.hpp"
 #include "number-theory/miller_rabin.hpp"
 
-/** @brief Osa-K と Pollard's Rho を自動で使い分ける。 */
+/**
+ * @brief Osa-K と Pollard's Rho を自動で使い分ける。
+ *
+ * @par ユースケース
+ * 入力の大きさがばらばらで、素数判定・素因数分解・約数列挙の手法を自動で切り替えたい場合に使う。
+ * Prime の Threshold で篩を使う上限を調整できる。既定値で必要になった篩のメモリ量にも注意する。
+ *
+ * 実装例（Verify）: `number-theory/verify/lc-primality_test.cpp`、`number-theory/verify/lc-factorize.cpp`。
+ */
 template <std::size_t Threshold = 100000000>
 struct Prime {
   static constexpr long long kThreshold = Threshold;

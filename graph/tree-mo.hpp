@@ -18,6 +18,12 @@
  * ### 計算量
  * 構築 O(V+E) 時間・O(V) 空間。クエリ追加 O(log V)。
  * 実行は長さ2VのMoと同じ端点移動回数に O(Q) のLCA反転を加える。
+ *
+ * @par ユースケース
+ * 木の静的なパスについて、色の種類数・頻度集計など向きに依存しない集合の情報を大量に問い合わせる。
+ * add_query(u,v,edges) で頂点/辺を選び、add・erase・answer コールバックで処理する。順序を持つモノイド積やオンライン更新は HLD を検討する。
+ *
+ * 実装例（Verify）: `graph/verify/spoj-cot2.cpp`。
  */
 template <MoOrder Order = MoOrder::Auto, class T = long long>
 class TreeMo {

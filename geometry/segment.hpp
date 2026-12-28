@@ -1,5 +1,14 @@
 #pragma once
 
+/**
+ * @file
+ * @par ユースケース
+ * 線分同士が接触・交差するか、障害物を横切るか、線分までの最短距離を求める。
+ * 単に交差の有無なら intersects、端点接触・重なり・非交差の区別は intersection_kind、正の長さの共通部分は overlap_segment を使う。
+ *
+ * 実装例（Verify）: `geometry/verify/aoj_cgl_2_b.cpp`、`geometry/verify/aoj_cgl_2_c.cpp`。
+ */
+
 #include <algorithm>
 #include <cassert>
 #include <istream>

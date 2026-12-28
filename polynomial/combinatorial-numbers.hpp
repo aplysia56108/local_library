@@ -1,5 +1,14 @@
 #pragma once
 
+/**
+ * @file
+ * @par ユースケース
+ * 集合の分割・置換の巡回置換の個数や、べき和公式などで Stirling 数・Bell 数・Bernoulli 数をまとめて求める。
+ * 必要な一行・係数列を一括取得できる。階乗の逆元が必要なため、各関数の素数法と n の前提を確認する。
+ *
+ * 実装例（Verify）: `polynomial/verify/lc-bell-number.cpp`、`polynomial/verify/lc-bernoulli-number.cpp`。
+ */
+
 #include <cassert>
 #include <utility>
 #include <vector>

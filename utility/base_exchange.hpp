@@ -1,5 +1,12 @@
 #pragma once
 
+/**
+ * @file
+ * @par ユースケース
+ * 整数を2〜36進数の文字列に変換・逆変換したり、ビット列を表示する問題に使う。
+ * to_baseB / to_base10 と bin を使い分け、変換値が戻り値の型の範囲内か確認する。
+ */
+
 #include <algorithm>
 #include <string>
 #include <numeric>

@@ -12,6 +12,12 @@
  * 値・添字・順位・半開区間の仕様は WaveletMatrix と同じ。
  * 値の大小関係を保ったまま [0, K) に圧縮する。K は異なる値の数。
  * クエリに渡す値と返す値は、いずれも圧縮前の long long。
+ *
+ * @par ユースケース
+ * 更新のない配列で、区間の k 番目の値や値域内の個数を求める。
+ * 値の種類数 K に応じて座標圧縮し、元の値でクエリできる。重み和も必要なら WeightedWaveletMatrix、更新ありなら動的版。
+ *
+ * 実装例（Verify）: `data-structure/wavelet-matrix/verify/lc_range_kth_smallest_compressed.cpp`、`data-structure/wavelet-matrix/verify/lc_static_range_frequency_compressed.cpp`。
  */
 class CompressedWaveletMatrix {
   template <class Weight>

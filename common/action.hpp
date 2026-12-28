@@ -8,6 +8,10 @@
  * @tparam Composition composition(f,g) を実装する callable。
  * @details Composition(f,g) は g の後に f を実行する。
  * Mapping は長さ size の区間積を正しく写像する必要がある。
+ *
+ * @par ユースケース
+ * 遅延セグメント木で、区間加算・区間代入・アフィン変換などを自作するときの共通インターフェース。
+ * 区間和への加算なら mapping(f,x,size)=x+f*size。composition(f,g) は g の後に f を適用するので非可換な作用では順序に注意する。
  */
 template <class T, class F, auto Mapping, auto Composition>
 struct Action {

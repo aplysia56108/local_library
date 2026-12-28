@@ -22,6 +22,10 @@
  * 区間作用・区間積・境界探索は O(NodeCapacity * 木の高さ)
  * （モノイド演算・作用・述語は O(1) を仮定）。
  * all_prod / all_reverse_prod と全体 reverse は O(1)。
+ *
+ * @par ユースケース
+ * 区間作用と区間集約に加えて、要素の挿入・削除・並べ替えが必要な可変長列を扱う。
+ * 区間加算＋和なら AddSumLazySegtree、区間代入＋最小値なら ChangeMinLazySegtree、アフィン変換＋和なら AffineSumLazySegtree。固定長で構造変更が不要なら ACL の lazy_segtree も候補。
  */
 template <class Monoid, class Action, bool ReverseInvariant = false,
           std::size_t NodeCapacity = 15>

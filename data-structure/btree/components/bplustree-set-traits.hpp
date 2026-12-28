@@ -1,5 +1,12 @@
 #pragma once
 
+/**
+ * @file
+ * @par ユースケース
+ * 内部実装。Set/Multiset でキー探索に使う部分木の最小キー情報を B+tree に持たせる。
+ * 比較器順の探索結果や構造変更後のキー情報を調査する場合に参照する。
+ */
+
 #include <cstddef>
 
 #include "data-structure/btree/components/bplustree-base.hpp"

@@ -18,6 +18,12 @@
  *
  * ### 計算量
  * 期待時間 O(sqrt(m))、空間 O(sqrt(m))（ハッシュテーブルを使用）。
+ *
+ * @par ユースケース
+ * 合同式 a^x≡b (mod m) を満たす最小の非負指数を探す問題に使う。
+ * 乗法位数が未知の周期問題や、繰り返し乗算で目標状態へ到達する時刻を求める用途。法と時間・メモリ制約を確認する。
+ *
+ * 実装例（Verify）: `number-theory/verify/lc-discrete_logarithm_mod.cpp`。
  */
 inline long long discrete_logarithm(long long a, long long b, long long m) {
   assert(m > 0);

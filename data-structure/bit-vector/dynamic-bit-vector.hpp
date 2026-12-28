@@ -33,6 +33,10 @@
  * 構築 O(N)、各操作 O(log(N+1))（固定サイズの Leaf / Internal、
  * Pool 拡張は償却）。使用中のノードのメモリ O(N+1) ビット。
  * Pool の確保容量は過去の最大ノード数にも依存する。
+ *
+ * @par ユースケース
+ * 途中へのビット挿入・削除と、prefix の 1 の個数（rank）、k 番目のビットの位置（select）を同時に扱う。
+ * 動的 Wavelet Matrix の構成部品のほか、0/1 の可変長列を順位で検索する問題に使える。更新しない列なら静的な累積和で十分な場合もある。
  */
 template <long long PrefixBits = 32>
 class DynamicBitVector {

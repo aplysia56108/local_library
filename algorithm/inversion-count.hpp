@@ -14,6 +14,12 @@
  * 転倒数が long long で表現可能であること。
  * ### 計算量
  * O(N log(N+2)) 時間、O(N) 空間
+ *
+ * @par ユースケース
+ * 隣接交換で整列する最小回数や、順位列の逆転の個数を求めるときに使う。
+ * 例えば列 {3,1,2} の転倒数は 2。等しい要素同士は数えない。
+ *
+ * 実装例（Verify）: `algorithm/verify/abc261-f.cpp`。
  */
 template <class T>
 inline long long inversion_count(const std::vector<T>& a) {

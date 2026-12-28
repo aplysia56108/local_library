@@ -32,6 +32,10 @@ concept Has_Action_mapping = requires(const F& f, const value_type& x) {
  * operator=(value) / 複合代入 / 前置 ++/-- は Setter の値を返す。
  * 後置 ++/-- は更新前の value_type を返す。
  * ただし prod / prod_right / prod_left / apply は void の更新操作。
+ *
+ * @par ユースケース
+ * 点更新時に直接参照を書き換えず、祖先の集約値も更新する Proxy を提供する。
+ * 公開コンテナの tree(i)=x や setter.val()、モノイド演算の左右適用を使う。消去された要素の Proxy は使わない。
  */
 template <class Tree>
 class Setter {

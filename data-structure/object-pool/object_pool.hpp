@@ -15,6 +15,10 @@
  * @tparam NullId 有効な ID と重複しない番兵値。
  * @details erase() した ID は後続の emplace() で再利用され得る。Pool の
  * vector が再確保されると参照・ポインタは失効するが、生存中要素の ID は保つ。
+ *
+ * @par ユースケース
+ * 木・グラフなどのノードを頻繁に生成・破棄し、ポインタの代わりに安定した整数 ID で管理したいときに使う。
+ * erase 後の ID は再利用され得る。また、ID は再確保後も使えるが参照は無効になり得るため、頻繁な追加前には reserve を利用する。
  */
 template <class T,
           std::uint32_t MaxId = std::numeric_limits<std::uint32_t>::max() - 1,
