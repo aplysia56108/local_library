@@ -146,6 +146,8 @@ auto d = distance(s, p);               // 3
 
 Andrew の monotone chain により静的な点集合の凸包を構築する。
 
+点が追加される場合は [動的凸包 (Dynamic Convex Hull)](dynamic-convex-hull-README.md) を参照。
+
 ```cpp
 using P = std::pair<long long, long long>;
 std::vector<P> points{{0, 0}, {2, 0}, {2, 2}, {0, 2}, {1, 0}, {1, 1}};
