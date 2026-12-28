@@ -130,6 +130,50 @@ inline long double difference_real(Squared a, Squared b) {
          static_cast<long double>(a.second - b.second);
 }
 
+// 2 ワードの非負数の加算。半径・中心間距離の二乗の範囲で用いる。
+inline constexpr Squared add_squared(Squared a, Squared b) {
+  const U lo = a.second + b.second;
+  return {a.first + b.first + (lo < a.second), lo};
+}
+
+inline long double signed_difference_real(Squared a, Squared b) {
+  return a >= b ? difference_real(a, b) : -difference_real(b, a);
+}
+
+// 2 円の共通弦までの各中心からの符号付き距離と、弦の半分の長さ。
+// 整数版では d^2 + r^2 - s^2 を整数のまま求め、巨大な円同士でも
+// 共通弦の位置を求める際の桁落ちを抑える。
+struct ChordParameters {
+  long double first, second, height;
+};
+
+template <geometry_impl::Coordinate T>
+inline ChordParameters chord_parameters(const Circle<T>& a, const Circle<T>& b,
+                                        long double d, bool secant) {
+  const long double r = a.r, s = b.r;
+  if constexpr (std::integral<T>) {
+    const U rr = a.r, ss = b.r;
+    const auto dd = squared_distance(a.center, b.center);
+    const auto r2 = square_radius(rr), s2 = square_radius(ss);
+    const auto t = signed_difference_real(add_squared(dd, r2), s2) / (2 * d);
+    const auto u = signed_difference_real(add_squared(dd, s2), r2) / (2 * d);
+    if (!secant) return {t, u, 0};
+    const auto sum = square_radius(rr + ss);
+    const auto diff = square_radius(rr >= ss ? rr - ss : ss - rr);
+    const auto h = std::sqrt(difference_real(sum, dd)) *
+                   (std::sqrt(difference_real(dd, diff)) / (2 * d));
+    return {t, u, h};
+  } else {
+    const auto k = ((r - s) / d) * (r + s);
+    const auto t = (d + k) / 2, u = (d - k) / 2;
+    if (!secant) return {t, u, 0};
+    const auto diff = std::abs(r - s);
+    const auto h = std::sqrt(std::max(0.0L, (r + s - d) * (r + s + d))) *
+                   (std::sqrt(std::max(0.0L, (d - diff) * (d + diff))) / (2 * d));
+    return {t, u, h};
+  }
+}
+
 template <geometry_impl::Coordinate T>
 inline constexpr auto line_products(const Circle<T>& c, const Line<T>& l)
   requires std::integral<T>
@@ -319,25 +363,10 @@ inline std::vector<Point<long double>> intersection_points(const Circle<T>& a,
   const auto delta = circle_impl::real_vector(geometry_impl::delta(b.center, a.center));
   const auto d = norm(delta);
   const auto u = delta / d;
-  const long double r = a.r, s = b.r;
-  const auto t = (d + ((r - s) / d) * (r + s)) / 2;
-  const auto mid = o + u * t;
+  const auto chord = circle_impl::chord_parameters(a, b, d, rel == Intersecting);
+  const auto mid = o + u * chord.first;
   if (rel != Intersecting) return {mid};
-  long double h;
-  if constexpr (std::integral<T>) {
-    using U = circle_impl::U;
-    const U r0 = a.r, s0 = b.r;
-    const auto dd = circle_impl::squared_distance(a.center, b.center);
-    const auto sum = circle_impl::square_radius(r0 + s0);
-    const auto diff = circle_impl::square_radius(r0 >= s0 ? r0 - s0 : s0 - r0);
-    h = std::sqrt(circle_impl::difference_real(sum, dd)) *
-        (std::sqrt(circle_impl::difference_real(dd, diff)) / (2 * d));
-  } else {
-    h = std::sqrt(std::max(0.0L, (r + s - d) * (r + s + d))) *
-        (std::sqrt(std::max(0.0L, (d - std::abs(r - s)) *
-                                 (d + std::abs(r - s)))) / (2 * d));
-  }
-  const auto offset = rotate90(u) * h;
+  const auto offset = rotate90(u) * chord.height;
   return {mid - offset, mid + offset};
 }
 
