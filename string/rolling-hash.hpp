@@ -17,6 +17,10 @@
  * - prod: O(1)
  * - same: O(1)
  * - 空間: O(N)
+ *
+ * @par ユースケース
+ * 固定された文字列・数列で、任意の2区間が等しいか、接頭辞の一致長を高速に調べる。
+ * prod(l,r) の比較を利用し、末尾の push_back/pop_back にも対応する。途中更新・挿入は RollingHashSegtree を選び、衝突の可能性に注意する。
  */
 template <class T = char>
 class RollingHash {

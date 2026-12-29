@@ -13,6 +13,12 @@
  *
  * ### 計算量
  * O(log(n + 1) + 1) 回の整数演算、O(1) 空間。
+ *
+ * @par ユースケース
+ * 完全 k 乗数の個数を数えたり、巨大整数が k 乗数か判定するときに使う。
+ * 浮動小数点の pow や sqrt の丸めを避け、kth_root_integer(n,k) で床を取得する。
+ *
+ * 実装例（Verify）: `number-theory/verify/lc-kth_root_integer.cpp`。
  */
 template <class T>
 inline T kth_root_integer(T n, long long k) {

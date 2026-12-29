@@ -16,6 +16,12 @@ struct MatrixArithmetic {
 /**
  * @brief 正方行列の積、累乗、列ベクトルへの作用。
  * @tparam Ops zero/one/add/mul を提供する半環。通常の算術が既定。
+ *
+ * @par ユースケース
+ * DP が一定の線形遷移を持ち、非常に大きなステップ数 K の状態や経路数を求める。
+ * Matrix の pow(K) を初期の列ベクトルへ apply する。通常の環以外の遷移は Ops の zero/one/add/mul を定義する。
+ *
+ * 実装例（Verify）: `linear-algebra/verify/abc009-d.cpp`。
  */
 template <class T, class Ops = MatrixArithmetic<T>>
 class Matrix {

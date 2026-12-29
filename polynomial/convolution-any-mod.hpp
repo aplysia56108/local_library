@@ -1,5 +1,14 @@
 #pragma once
 
+/**
+ * @file
+ * @par ユースケース
+ * 998244353 以外の modint（例 1000000007）や合成数法で多項式積・DPの畳み込みを高速化する。
+ * NTT が直接使える法なら標準 FPS 畳み込みの方が簡単。任意法版では対応する結果長・係数上界の制約を確認する。
+ *
+ * 実装例（Verify）: `polynomial/verify/lc-convolution-mod-1000000007.cpp`。
+ */
+
 #include <algorithm>
 #include <cassert>
 #include <cstdint>

@@ -1,5 +1,14 @@
 #pragma once
 
+/**
+ * @file
+ * @par ユースケース
+ * 単純な多角形の面積、頂点の向き、凸性、点の内外判定、整数格子点の個数を求める。
+ * 格子多角形の Pick の定理には格子点数の関数を用いる。凸多角形への多数の内外クエリなら convex-polygon.hpp。
+ *
+ * 実装例（Verify）: `geometry/verify/aoj_cgl_3_a.cpp`、`geometry/verify/aoj_cgl_3_b.cpp`。
+ */
+
 #include <algorithm>
 #include <cmath>
 #include <concepts>

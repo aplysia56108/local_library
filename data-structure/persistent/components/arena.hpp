@@ -1,5 +1,12 @@
 #pragma once
 
+/**
+ * @file
+ * @par ユースケース
+ * 内部実装。永続配列・永続セグメント木で複数バージョンが不変のノードを共有するための追記専用プール。
+ * ノード参照が再確保で無効になっても ID は変わらない。append 前後に参照を保持しない設計にする。
+ */
+
 #include <cstdint>
 #include <limits>
 #include <stdexcept>

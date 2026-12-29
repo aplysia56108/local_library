@@ -26,6 +26,12 @@ constexpr long long Interval_Inf = library_inf;
  * @tparam T 座標の型
  * @tparam INTERVAL_MIN 管理範囲の下限
  * @tparam INTERVAL_MAX 管理範囲の上限
+ *
+ * @par ユースケース
+ * 座標範囲が巨大で、塗られた区間・空き区間の上書きや反転を管理したいときに使う。
+ * 長さを座標1個ずつ展開せず、get_interval_state で点を含む最大単色区間を得る。整数区間への変換では開閉端点を意識する。
+ *
+ * 実装例（Verify）: `data-structure/other/verify/abc480-c.cpp`。
  */
 template <class T = long long, T INTERVAL_MIN = static_cast<T>(-Interval_Inf),
           T INTERVAL_MAX = static_cast<T>(Interval_Inf)>

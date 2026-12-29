@@ -1,5 +1,12 @@
 #pragma once
 
+/**
+ * @file
+ * @par ユースケース
+ * 競技コードの半開区間ループ、逆方向ループ、範囲forや構造化束縛を短く記述する。
+ * rep(i,n)、rep(i,l,r)、rrep、fore の形を使い分ける。マクロなので名前の衝突や副作用のある式に注意する。
+ */
+
 // 汎用 overload マクロ
 #define overload4(a, b, c, d, e, ...) e
 

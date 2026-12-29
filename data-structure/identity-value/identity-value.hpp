@@ -1,5 +1,12 @@
 #pragma once
 
+/**
+ * @file
+ * @par ユースケース
+ * 最小値・最大値などで都合のよい単位元を実値型に用意できない場合、空という状態を追加する。
+ * MonoidWithoutE がこれを使う。空区間などは has_value() で確認してから val() を呼ぶ。
+ */
+
 #include <optional>
 
 template <class T>

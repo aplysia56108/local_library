@@ -14,6 +14,12 @@
  * @brief 非零係数が少ない形式的冪級数。結果は密な係数列として返す。
  * @tparam Mint 素数 mod の modint。
  * 同次数の項は加算し、零係数を除去する。
+ *
+ * @par ユースケース
+ * f(x)=1-x^a-x^b のように非零係数の個数 K が小さい母関数の逆元・除算・累乗などを求める。
+ * SparseFPS は (次数,係数) の列を受け取り、結果は密な係数列。K が小さければ密な FFT/NTT より有利な場合がある。
+ *
+ * 実装例（Verify）: `polynomial/verify/lc-inv-of-formal-power-series-sparse.cpp`、`polynomial/verify/lc-pow-of-formal-power-series-sparse.cpp`。
  */
 template <class Mint = atcoder::modint998244353>
 class SparseFPS {

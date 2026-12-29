@@ -11,6 +11,12 @@
  * 文字列以外のランダムアクセス可能な列にも使用できる。
  * ### 計算量
  * O(N) 時間・空間
+ *
+ * @par ユースケース
+ * 各位置/文字間を中心とする最長回文や、静的文字列の区間が回文かを大量に判定する。
+ * Manacher(s) を構築後、is_palindrome(l,r) に半開区間を渡せば O(1) で判定できる。文字更新がある場合は別手法を検討する。
+ *
+ * 実装例（Verify）: `string/verify/lc-enumerate-palindromes-manacher.cpp`。
  */
 struct Manacher {
   std::vector<long long> odd, even;

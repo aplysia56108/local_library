@@ -1,5 +1,14 @@
 #pragma once
 
+/**
+ * @file
+ * @par ユースケース
+ * 次数が分かる多項式の f(0),...,f(N-1) を使って巨大な x での値を求める。例えばべき和の補間。
+ * 1点なら lagrange_evaluate、多数の連続点 f(c)...f(c+m-1) をまとめて得るなら shift_sample_points。
+ *
+ * 実装例（Verify）: `polynomial/verify/lc-shift-of-sampling-points-of-polynomial.cpp`。
+ */
+
 #include <algorithm>
 #include <cassert>
 #include <vector>

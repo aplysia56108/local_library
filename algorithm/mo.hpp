@@ -76,6 +76,12 @@ Key hilbert_key(std::uint64_t x, std::uint64_t y, long long bits) {
  * クエリは半開区間 [l, r) で登録する。区間の両端を1要素ずつ
  * 移動させる処理と、回答を記録する処理をコールバックとして指定する。
  * 点更新を含むクエリには対応しない。
+ *
+ * @par ユースケース
+ * 更新のない配列で、区間内の異なる値の数・頻度の二乗和・転倒数などを大量に求める。
+ * add_query(l,r) で半開区間を登録し、run のコールバックで端点移動と回答を実装する。転倒数のように左右で更新が異なる場合は4種類のコールバックを使う。
+ *
+ * 実装例（Verify）: `algorithm/verify/abc293-g.cpp`。
  */
 template <MoOrder Order = MoOrder::Auto>
 class Mo {

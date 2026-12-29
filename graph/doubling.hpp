@@ -1,5 +1,12 @@
 #pragma once
 
+/**
+ * @file
+ * @par ユースケース
+ * 要素ごとに「次の状態」が定まる系で、K回後の状態や途中で得る値を大量に問い合わせる。
+ * 遷移先のみなら Doubling::query(s,k)、経路の集約も必要なら DoublingMonoid::prod(s,k)。単調条件が限界になる歩数には max_right を利用する。
+ */
+
 #include <cassert>
 #include <limits>
 #include <vector>

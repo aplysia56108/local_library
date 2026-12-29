@@ -1,5 +1,14 @@
 #pragma once
 
+/**
+ * @file
+ * @par ユースケース
+ * 集合をビットマスクで表せる小さな N の集合DPで、全ての部分集合・上位集合の寄与をまとめる。
+ * subset_zeta は「T ⊆ S」の総和、superset_zeta は逆向き。OR/AND 畳み込みは2集合の合成結果ごとの個数や重みの集計に使う。
+ *
+ * 実装例（Verify）: `algorithm/verify/lc-bitwise-or-convolution.cpp`。
+ */
+
 #include <bit>
 #include <cassert>
 #include <cstddef>

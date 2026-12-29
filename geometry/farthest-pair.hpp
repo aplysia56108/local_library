@@ -124,6 +124,12 @@ farthest_pair_on_hull(const std::vector<std::pair<T, T>>& hull) {
  * 入力は変更しない。座標型・精度条件は farthest_pair_on_hull と同じ。
  * ### 計算量
  * 時間 O(N log N)、空間 O(N)
+ *
+ * @par ユースケース
+ * 点集合内で距離が最大の2点を探す問題に使う。全組の比較を凸包＋Rotating Calipers に置き換える。
+ * 既に厳密な凸包を持つ場合は farthest_pair_on_hull で重複する前処理を省く。
+ *
+ * 実装例（Verify）: `geometry/verify/lc_furthest_pair.cpp`。
  */
 template <geometry_impl::Coordinate T>
 inline std::optional<std::pair<long long, long long>>

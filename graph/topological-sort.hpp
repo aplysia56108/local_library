@@ -14,6 +14,10 @@
  *
  * ### 計算量
  * $O(V + E)$
+ *
+ * @par ユースケース
+ * 依存関係や有向グラフの順序を決め、その順序で DP・処理順の復元を行う。
+ * 順序の有無と頂点列を受け取り、閉路がある場合は DAG を前提にした処理を実行しない。
  */
 inline std::pair<bool, std::vector<long long>> topological_sort(
     const Graph<long long>& graph) {

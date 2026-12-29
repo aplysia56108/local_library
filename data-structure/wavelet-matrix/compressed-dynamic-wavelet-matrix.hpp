@@ -23,6 +23,12 @@
  * 構築 O(M log(M+2)+N(B+1))（M = universe の入力長）、
  * クエリ・更新 O((B+1) log(N+2)) 償却（値から順位への変換を含む上界）。
  * 使用中のメモリ O(K) ワード + O((N+1)B+1) ビット。
+ *
+ * @par ユースケース
+ * 更新で登場し得る値が事前に分かる可変長列で、区間順位・頻度・閾値検索を行う。
+ * 初期値だけでなく全更新値を universe へ登録する。値域が広くても圧縮できるが、未知の値が後から来るなら非圧縮の DynamicWaveletMatrix。
+ *
+ * 実装例（Verify）: `data-structure/wavelet-matrix/verify/lc_point_set_range_frequency_compressed.cpp`。
  */
 template <dynamic_wavelet_matrix_detail::DomainInteger Value = long long,
           long long PrefixBits = 32>
