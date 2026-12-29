@@ -1,5 +1,12 @@
 #pragma once
 
+/**
+ * @file
+ * @par ユースケース
+ * 篩を構築できないほど大きい整数の素数判定を個別に行う。
+ * 素因数そのものも必要なら PollardRho、上限の小さい多数の整数を判定するなら OsaK または Prime。
+ */
+
 #include <cstdint>
 #include <initializer_list>
 

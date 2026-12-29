@@ -16,6 +16,12 @@
  * 区間は半開区間 [l, r)。構築後の要素の変更はできない。
  * 最小値からの差を符号なし整数で保持し、必要なビット数 B
  * (0 <= B <= 64) だけ階層を構築する。
+ *
+ * @par ユースケース
+ * 静的な整数列から、任意の半開区間の k 番目に小さい値・出現回数・値域内の要素数を求める。
+ * 区間中央値は kth(l,r,(r-l)/2) など、閾値未満の個数は less(l,r,x) を利用する。値の種類が少ないなら座標圧縮版、更新ありなら動的版。
+ *
+ * 実装例（Verify）: `data-structure/wavelet-matrix/verify/abc489_e.cpp`、`data-structure/wavelet-matrix/verify/lc_range_kth_smallest.cpp`。
  */
 class WaveletMatrix {
   template <class Weight>

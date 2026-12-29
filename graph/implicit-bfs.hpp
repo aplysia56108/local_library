@@ -1,5 +1,14 @@
 #pragma once
 
+/**
+ * @file
+ * @par ユースケース
+ * グリッド、盤面、ビットマスクなど、隣接状態をその場で列挙できる大きな状態空間の最短路に使う。
+ * expand の emit に遷移を渡すため隣接リストが不要。移動コストが0または1なら0-1 BFS版、すべて1なら通常版を選ぶ。
+ *
+ * 実装例（Verify）: `graph/verify/abc339-d.cpp`。
+ */
+
 #include <algorithm>
 #include <cassert>
 #include <deque>

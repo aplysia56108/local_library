@@ -1,3 +1,10 @@
+/**
+ * @file
+ * @par ユースケース
+ * 競技用テンプレートで頻出の探索・座標圧縮・入出力・mod・乱数・ループ等のユーティリティをまとめて読み込む。
+ * 個別のライブラリを単独で組み込む場合は必要なヘッダを直接指定する。
+ */
+
 #include "utility/algorithm.hpp"
 #include "utility/base_exchange.hpp"
 #include "utility/cc.hpp"

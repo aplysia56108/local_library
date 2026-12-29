@@ -1,5 +1,14 @@
 #pragma once
 
+/**
+ * @file
+ * @par ユースケース
+ * 無限直線同士の交差、平行・直交、点の射影・反射・直線までの距離を計算する。
+ * 2点が同一なら有効な直線ではない。端点で範囲が限られる対象は segment.hpp を使い、整数で交差有無だけなら交点座標の浮動小数点比較は不要。
+ *
+ * 実装例（Verify）: `geometry/verify/aoj_cgl_1_a.cpp`、`geometry/verify/aoj_cgl_1_b.cpp`。
+ */
+
 #include <cassert>
 #include <cmath>
 #include <concepts>

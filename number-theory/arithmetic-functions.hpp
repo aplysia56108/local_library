@@ -1,5 +1,12 @@
 #pragma once
 
+/**
+ * @file
+ * @par ユースケース
+ * 互いに素な整数の個数や、包除・約数上の Möbius 反転で φ(n), μ(n) が必要なときに使う。
+ * 少数の n なら単発版、多数の小さい n についてまとめて計算するなら table 版を選ぶ。
+ */
+
 #include <cassert>
 #include <cstddef>
 #include <vector>

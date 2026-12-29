@@ -1,5 +1,12 @@
 #pragma once
 
+/**
+ * @file
+ * @par ユースケース
+ * 内部実装。B+tree の位置管理にモノイド積・逆方向積・遅延作用を組み合わせる層。
+ * 問題からは bplustree-segtree.hpp または bplustree-lazysegtree.hpp を利用し、集約の拡張・調査時にこの層を見る。
+ */
+
 #include <algorithm>
 #include <cassert>
 #include <concepts>

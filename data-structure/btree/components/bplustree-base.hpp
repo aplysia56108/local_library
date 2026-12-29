@@ -1,5 +1,12 @@
 #pragma once
 
+/**
+ * @file
+ * @par ユースケース
+ * 内部実装。Vector・Set・Segtree 系が共通で使う挿入・削除・反転・分割・結合と番兵の管理。
+ * 公開コンテナの位置操作や iterator の所属・番兵の不変条件を調査するときの入口。
+ */
+
 #include <algorithm>
 #include <array>
 #include <limits>

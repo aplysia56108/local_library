@@ -1,5 +1,14 @@
 #pragma once
 
+/**
+ * @file
+ * @par ユースケース
+ * ある点を中心に平面上のベクトルを偏角順に並べ、角度区間の走査や同方向の分類を行う。
+ * polar_sort の中心を指定でき、Signed / Unsigned で角度範囲を選び、同方向の距離順が必要なら NearFirst=true。
+ *
+ * 実装例（Verify）: `geometry/verify/lc_sort_points_by_argument.cpp`。
+ */
+
 #include <algorithm>
 #include <cmath>
 #include <concepts>

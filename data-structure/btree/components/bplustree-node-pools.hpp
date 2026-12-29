@@ -1,5 +1,12 @@
 #pragma once
 
+/**
+ * @file
+ * @par ユースケース
+ * 内部実装。Leaf・BottomNode・UpperNode の領域確保、タグ付きIDからのアクセス、再利用を管理する。
+ * ノード操作が保持する参照を再確保で無効化しないため、構造変更前の reserve の設計を確認するときに参照する。
+ */
+
 #include <cassert>
 #include <cstddef>
 #include <cstdint>

@@ -1,5 +1,12 @@
 #pragma once
 
+/**
+ * @file
+ * @par ユースケース
+ * 問題解答で頻出する64bit整数・128bit整数・pair・多次元vector・優先度付きキューなどの型を短く記述する。
+ * 例えば vi/vvi は long long の一次元/二次元列、pqg は小さい値を先に取り出す優先度付きキュー。
+ */
+
 #include <cctype>
 #include <map>
 #include <queue>

@@ -1,5 +1,14 @@
 #pragma once
 
+/**
+ * @file
+ * @par ユースケース
+ * 母関数の変数の置換、合成逆関数、多項式同士の最大公約数・剰余環での逆元が必要な問題に使う。
+ * 単なる積・通常の FPS 逆元なら formal-power-series.hpp。合成逆元には f(0)=0、一次係数非零が基本条件。
+ *
+ * 実装例（Verify）: `polynomial/verify/lc-composition-of-formal-power-series.cpp`、`polynomial/verify/lc-inv-of-polynomials.cpp`。
+ */
+
 #include <algorithm>
 #include <cassert>
 #include <cmath>

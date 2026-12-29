@@ -15,6 +15,12 @@
  * Inf 未満を有限距離として扱い、Inf 以上の経路長は INF に丸める。
  * run() 前の add_edge は初期辺の登録、run() 後は最短距離の更新。
  * 辺の削除・値上げには対応しない。
+ *
+ * @par ユースケース
+ * 頂点数が小さい非負コストのグラフで全点対の最短距離を求め、後で辺を追加する問題に使う。
+ * 最初の run 後も add_edge で距離を更新できる。中継頂点を順に許可する途中状態が欲しければ run のコールバックを使う。
+ *
+ * 実装例（Verify）: `graph/verify/abc208-d.cpp`。
  */
 template <typename T = long long, T Inf = T{library_inf}>
 class WarshallFloyd {

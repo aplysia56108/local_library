@@ -1,5 +1,12 @@
 #pragma once
 
+/**
+ * @file
+ * @par ユースケース
+ * 競プロの入力・出力時にコンテナ・pair・tuple・modint などをまとめて読み書きする。
+ * 必要なサイズのコンテナを用意して入力し、out / out_without_endl で出力する。独自型の出力は io_via_val と val() を使う（入力の自動生成はしない）。
+ */
+
 #include <atcoder/all>
 #include <concepts>
 #include <cstring>

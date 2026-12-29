@@ -1,5 +1,12 @@
 #pragma once
 
+/**
+ * @file
+ * @par ユースケース
+ * 頻度集計、数列生成、コンテナの和・最小最大値、座標ペア演算など頻出の前後処理を短く記述する。
+ * 値域が小さい非負整数は count_freq、一般の値の頻度は count_map、連続整数列なら make_iota を選ぶ。
+ */
+
 #include <algorithm>
 #include <cassert>
 #include <iostream>

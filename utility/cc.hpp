@@ -11,6 +11,10 @@
  * @details
  * (T x): 値 x が何番目か (0-indexed) を取得
  * [int i]: i 番目に大きい元の値を取得
+ *
+ * @par ユースケース
+ * 座標や値が大きく疎な入力を順序・同値関係を保って 0 始まりの添字に変換し、Fenwick Tree 等で管理する。
+ * 全ての変換対象を add して init、圧縮した添字で問い合わせる。元の距離の差は圧縮後の添字差と同じではない。
  */
 template <typename T = int>
 struct CC {

@@ -1,5 +1,12 @@
 #pragma once
 
+/**
+ * @file
+ * @par ユースケース
+ * ローカル実行時に配列、map、タプル、modint、ACL のデータ構造などの内部状態を可視化する。
+ * 標準出力に解答を書く処理と分離し、デバッグ用途にはこのヘッダ、解答の入出力には utility/io.hpp を使う。
+ */
+
 #include <atcoder/all>
 #include <concepts>
 #include <cstring>

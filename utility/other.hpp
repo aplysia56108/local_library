@@ -1,3 +1,10 @@
+/**
+ * @file
+ * @par ユースケース
+ * ループ・条件分岐の短縮記法、コンテナ全範囲、ビット列の列挙、yes/no などの出力補助を競技用テンプレートで使う。
+ * 高速 I/O と非 LOCAL 時の最適化設定も含むため、一般用途のヘッダとして無条件に取り込む必要はない。
+ */
+
 #include <algorithm>
 #include <iomanip>
 #include <iostream>

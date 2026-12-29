@@ -20,6 +20,10 @@
  * ### 計算量
  * 位置操作・分割・結合は概ね O(NodeCapacity * 木の高さ)。
  * 全体 reverse は O(1)。
+ *
+ * @par ユースケース
+ * 通常の vector では途中挿入・削除が O(N) になる可変長列や、区間反転・分割・連結を繰り返す問題に使う。
+ * 順序による要素管理を行う。区間積も必要なら Bplustree_Segtree、区間作用も必要なら Bplustree_LazySegtree を選ぶ。
  */
 template <class T = long long, std::size_t NodeCapacity = 64>
 class Bplustree_Vector

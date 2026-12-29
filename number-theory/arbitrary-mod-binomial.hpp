@@ -14,6 +14,12 @@
  * 法を素数冪 q = p^e に分解し、p の因子を除いた階乗と中国剰余定理を用いる。
  * q が max_table_size 以下なら前計算を行い、大きい素数冪については
  * min(k, n-k) 項の直接計算にフォールバックする。
+ *
+ * @par ユースケース
+ * 法が合成数、または n が法以上で通常の階乗と逆元をそのまま使えない二項係数問題に使う。
+ * 同じ法で多数回 C(n,k) を問い合わせる。大きな素数冪で前計算しない場合は min(k,n-k) に比例する処理があるので制約を確認する。
+ *
+ * 実装例（Verify）: `number-theory/verify/lc-binomial_coefficient.cpp`。
  */
 class ArbitraryModBinomial {
   struct PrimePower {

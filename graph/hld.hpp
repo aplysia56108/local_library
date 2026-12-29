@@ -22,6 +22,12 @@
  * 森にも対応し、各連結成分の最小番号の頂点を根とする。
  *
  * @tparam T 辺の重みの型
+ *
+ * @par ユースケース
+ * 固定された木・森で、頂点/辺の値を更新しながらパスや部分木の集約を行う。
+ * 部分木なら subtree_range で1区間へ、同一成分内のパスなら path_nodes/path_edges で区間列へ分解する。非可換演算では reversed も確認する。
+ *
+ * 実装例（Verify）: `graph/verify/abc294-g.cpp`、`graph/verify/lc-vertex_set_path_composite.cpp`。
  */
 template <typename T = long long>
 class HLD {

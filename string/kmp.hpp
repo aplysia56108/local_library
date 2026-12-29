@@ -1,5 +1,14 @@
 #pragma once
 
+/**
+ * @file
+ * @par ユースケース
+ * 1つのパターンがテキストに出現する全開始位置（重なり込み）や、接頭辞の周期性を求める。
+ * kmp_search で一致位置、prefix_function で最長の真の共通接頭辞・接尾辞長を取得する。多数のパターンは AhoCorasick が向く。
+ *
+ * 実装例（Verify）: `string/verify/aoj-alds1-14-b.cpp`。
+ */
+
 #include <vector>
 
 /**

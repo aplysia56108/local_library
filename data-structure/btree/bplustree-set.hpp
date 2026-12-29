@@ -27,6 +27,10 @@ enum class SetType { Set, MultiSet };
  * lower_bound / upper_bound: 各ノード内を二分探索し、最悪 O(NodeCapacity * 木の高さ)
  * （隣接 iterator の移動を含む）。
  * insert / erase: 上記探索と Base の構造変更。
+ *
+ * @par ユースケース
+ * 順位付きの順序集合を管理する。例えば最小値を取り出すだけでなく、nth(k) で k 番目のキーを選び、split/merge でキー順に集合を分割・結合する。
+ * 同値キーの複数登録が必要なら Multiset、整数キーに特化した XOR 検索が必要なら integer-set.hpp を検討する。
  */
 template <class Key = long long, SetType Type = SetType::Set,
           class Compare = std::less<Key>, std::size_t NodeCapacity = 64>

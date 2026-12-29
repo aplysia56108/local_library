@@ -39,6 +39,10 @@ enum class WeightedUnionFindConflictPolicy {
  * ### 計算量
  *
  * 構築は O(N)、各操作は償却 O(α(N))。α は逆 Ackermann 関数。
+ *
+ * @par ユースケース
+ * 「pot[y]-pot[x]=w」の差分制約を追加するたびに、連結性・相対値・矛盾の有無を調べる。
+ * 座標差や順位差の制約などに使える。diff を呼ぶ前に same(x,y) と、Record モードでは consistent(x) を確認する。
  */
 template <typename T = long long>
 class WeightedUnionFind {

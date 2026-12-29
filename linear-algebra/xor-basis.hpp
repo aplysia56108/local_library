@@ -9,6 +9,12 @@
  * @brief GF(2) 上の XOR 線形基底。
  * @tparam U 符号なし整数型
  * @tparam Bits 基底に挿入する値のビット幅（1..Uのビット数）
+ *
+ * @par ユースケース
+ * 部分集合の XOR で作れる値の判定、異なる XOR 値の個数、任意の値との XOR の最大/最小化を行う。
+ * insert で基底を増やし、contains/max_xor/min_xor を使う。表現可能値の個数は 2^rank（整数型のオーバーフローに注意）。
+ *
+ * 実装例（Verify）: `linear-algebra/verify/abc283-g.cpp`。
  */
 template <class U = unsigned long long,
           long long Bits = std::numeric_limits<U>::digits>

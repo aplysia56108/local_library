@@ -1,5 +1,12 @@
 #pragma once
 
+/**
+ * @file
+ * @par ユースケース
+ * 内部実装。子の分割・移動・統合、部分木サイズ・反転フラグと親内位置を維持する。
+ * B+tree の構造変更を修正する場合に参照し、問題の解答からは Vector/Set/Segtree 系を使う。
+ */
+
 #include <algorithm>
 #include <array>
 #include <cassert>

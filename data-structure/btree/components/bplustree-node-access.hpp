@@ -1,5 +1,12 @@
 #pragma once
 
+/**
+ * @file
+ * @par ユースケース
+ * 内部実装。ノード種類の判定をまとめ、構造操作後に祖先へサイズ差分やメタデータを反映する。
+ * Base/Iterator の更新経路を追加する場合に使い、利用者は公開コンテナを経由する。
+ */
+
 #include <cassert>
 #include <cstddef>
 #include <utility>
