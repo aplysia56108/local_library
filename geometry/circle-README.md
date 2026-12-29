@@ -74,6 +74,37 @@ bool ok = contains(a, Point<>{3, 4}); // true
   丸めによって同じ座標を持つ可能性がある。実数型のほぼ接する円・直線の判定も
   丸め誤差に注意すること。
 
+## 共通部分の面積
+
+`#include "geometry/circle-intersection-area.hpp"`
+
+```cpp
+Circle<> a{{0, 0}, 2}, b{{2, 0}, 2};
+auto lens = intersection_area(a, b);
+std::vector<Point<>> p{{0, -3}, {3, -3}, {3, 3}, {0, 3}};
+auto half = intersection_area(a, p); // 2*pi
+```
+
+| 関数 | 計算量 | 補助空間 |
+| --- | --- | --- |
+| `intersection_area(a,b)` (2 円板) | O(1) | O(1) |
+| `intersection_area(c,p)` (円板と多角形) | O(N) | O(1) |
+
+多角形は `vector<Point<T>>` または `vector<pair<T,T>>`。
+`intersection_area(p,c)` でも同じ面積を取得できる。
+円と他方の入力の座標型は同じとする。
+
+- 円同士では、離れているか外接していれば 0、内包・内接なら小さい円の面積。
+  部分的に重なる場合は共通弦で区切られた 2 つの弓形の面積を合計する。
+- 円と多角形では、各辺を円周との交点で分け、内部区間は三角形、外部区間は
+  扇形の符号付き面積を合計する。凸・凹多角形、時計回り・反時計回りを問わない。
+  自己交差・穴のない単純多角形を前提とする。3 点未満・半径 0 は面積 0。
+- 整数の位置判定と共通弦の平方差は厳密に計算する。
+  面積は long double の近似値。小さな角度では Taylor 展開を使い、
+  多角形の外に中心がある場合は円内区間の扇形と三角形の差だけを求めて
+  桁落ちを抑える。補償和も利用する。極端に薄い重なりや実数のほぼ退化した
+  配置では丸め誤差が残る。入力と途中計算が有限であること。
+
 ## 最小包含円 (Minimum Enclosing Circle)
 
 `#include "geometry/minimum-enclosing-circle.hpp"`
@@ -106,3 +137,5 @@ if (c) {
 - [AOJ CGL_7_F: Tangent to a Circle](https://onlinejudge.u-aizu.ac.jp/problems/CGL_7_F)
 - [AOJ CGL_7_G: Common Tangent](https://onlinejudge.u-aizu.ac.jp/problems/CGL_7_G)
 - [ABC151 F: Enclose All](https://atcoder.jp/contests/abc151/tasks/abc151_f)
+- [AOJ CGL_7_H: Intersection of a Circle and a Polygon](https://onlinejudge.u-aizu.ac.jp/problems/CGL_7_H)
+- [AOJ CGL_7_I: Area of Intersection between Two Circles](https://onlinejudge.u-aizu.ac.jp/problems/CGL_7_I)
