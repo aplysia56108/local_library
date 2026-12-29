@@ -195,6 +195,10 @@ N 点に対して時間 O(N log N)、空間 O(N)。
 
 [凸多角形の切断・共通部分のドキュメント](convex-cut-README.md) を参照。
 
+## Minkowski 和
+
+[凸多角形の Minkowski 和のドキュメント](minkowski-sum-README.md) を参照。
+
 ## 偏角ソート (Polar Sort)
 
 `#include "geometry/polar-sort.hpp"`

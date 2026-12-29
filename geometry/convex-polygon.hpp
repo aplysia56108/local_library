@@ -1,10 +1,54 @@
 #pragma once
 
+#include <algorithm>
 #include <cassert>
 #include <cstddef>
 #include <vector>
 
 #include "geometry/polygon.hpp"
+
+namespace convex_polygon_impl {
+
+template <geometry_impl::Coordinate T>
+inline std::vector<Point<T>> extremes(const std::vector<Point<T>>& p) {
+  if (p.empty()) return {};
+  const auto [lo, hi] = std::minmax_element(p.begin(), p.end());
+  if (*lo == *hi) return {*lo};
+  return {*lo, *hi};
+}
+
+// 凸多角形の巡回順を正規化する。隣接重複点・辺上の中間点を除き、
+// 辞書順最小頂点から反時計回りに並べる。共線の場合は両端点。
+template <polygon_impl::PointLike P>
+inline auto normalize(const std::vector<P>& points) {
+  using T = polygon_impl::Coord<P>;
+  std::vector<Point<T>> p;
+  p.reserve(points.size());
+  for (const auto& q : points) {
+    const auto& v = polygon_impl::as_point(q);
+    if (p.empty() || p.back() != v) p.push_back(v);
+  }
+  if (p.size() >= 2 && p.front() == p.back()) p.pop_back();
+  if (p.size() <= 2) return extremes(p);
+
+  std::vector<Point<T>> h;
+  h.reserve(p.size());
+  const auto n = p.size();
+  long long sign = 0;
+  for (std::size_t i = 0; i < n; ++i) {
+    const auto s = orientation(p[i == 0 ? n - 1 : i - 1], p[i],
+                               p[i + 1 == n ? 0 : i + 1]);
+    if (s == 0) continue;
+    if (sign == 0) sign = s;
+    h.push_back(p[i]);
+  }
+  if (h.size() <= 2) return extremes(p);
+  if (sign < 0) std::reverse(h.begin(), h.end());
+  std::rotate(h.begin(), std::min_element(h.begin(), h.end()), h.end());
+  return h;
+}
+
+}  // namespace convex_polygon_impl
 
 /**
  * @brief 凸多角形に対する点の内外判定（境界を含む）。
