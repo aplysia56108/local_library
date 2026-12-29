@@ -10,7 +10,7 @@
 #include <utility>
 #include <vector>
 
-#include "geometry/circle.hpp"
+#include "geometry/triangle.hpp"
 
 namespace circle_impl {
 
@@ -30,27 +30,6 @@ inline RealCircle diameter_circle(const RealPoint& a, const RealPoint& b) {
   return {center, std::max(distance(center, a), distance(center, b))};
 }
 
-// 3 点を通る円。共線なら nullopt。原点を a に取り、さらにスケールを
-// 正規化してから外積と二乗を評価する。
-inline std::optional<RealCircle> circumcircle(const RealPoint& a,
-                                                const RealPoint& b,
-                                                const RealPoint& c) {
-  auto u = b - a, v = c - a;
-  const auto scale = std::max({std::abs(u.x), std::abs(u.y),
-                               std::abs(v.x), std::abs(v.y)});
-  if (scale == 0) return std::nullopt;
-  u /= scale;
-  v /= scale;
-  const auto det = cross(u, v);
-  if (det == 0) return std::nullopt;
-  const auto uu = norm2(u), vv = norm2(v);
-  const RealPoint offset{(v.y * uu - u.y * vv) / (2 * det),
-                         (u.x * vv - v.x * uu) / (2 * det)};
-  const auto center = a + offset * scale;
-  return RealCircle{center, std::max({distance(center, a), distance(center, b),
-                                     distance(center, c)})};
-}
-
 // p, q を境界に固定し、先頭 count 点を覆う最小円。
 // pq の左右それぞれで、中心が最も離れる候補を選ぶ。
 inline RealCircle two_boundary_circle(const std::vector<RealPoint>& points,
@@ -65,8 +44,12 @@ inline RealCircle two_boundary_circle(const std::vector<RealPoint>& points,
     if (mec_contains(base, r)) continue;
     const auto side = cross(d, r - p);
     if (side == 0) continue;
-    const auto candidate = circumcircle(p, q, r);
+    auto candidate = ::circumcircle(p, q, r);
     if (!candidate) continue;
+    // 最小包含円では丸め後の中心が境界点を覆う半径に補正する。
+    candidate->r = std::max({distance(candidate->center, p),
+                             distance(candidate->center, q),
+                             distance(candidate->center, r)});
     const auto center_side = cross(d, candidate->center - p);
     if (side > 0 && (!left || center_side > left_side)) {
       left = candidate;

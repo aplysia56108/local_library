@@ -73,6 +73,10 @@ a == b の場合は c == a なら 0、それ以外は -2 とする。
 浮動小数点座標は有限値・途中計算がオーバーフローしないことを前提とし、
 EPS は使用せず、ほぼ共線の場合は丸め誤差があり得る。
 
+## 三角形 (Triangle)
+
+外心・内心・垂心・重心・外接円・内接円は [三角形のドキュメント](triangle-README.md) を参照。
+
 ## 直線・線分 (Line / Segment)
 
 `#include "geometry/line.hpp"` / `#include "geometry/segment.hpp"`
