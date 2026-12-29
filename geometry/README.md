@@ -244,3 +244,8 @@ EPS は使用しない。
 ### Verify
 
 - [Library Checker: Sort Points by Argument](https://judge.yosupo.jp/problem/sort_points_by_argument)
+
+## 円 (Circle)
+
+円の位置関係・交点・接線・共通接線、および最小包含円は
+[円のドキュメント](circle-README.md) を参照。
