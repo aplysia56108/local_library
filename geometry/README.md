@@ -191,6 +191,10 @@ N 点に対して時間 O(N log N)、空間 O(N)。
 - [Library Checker: Static Convex Hull](https://judge.yosupo.jp/problem/static_convex_hull)
 - [AOJ: Convex Hull](https://onlinejudge.u-aizu.ac.jp/problems/CGL_4_A)
 
+## 凸多角形の切断・共通部分
+
+[凸多角形の切断・共通部分のドキュメント](convex-cut-README.md) を参照。
+
 ## 偏角ソート (Polar Sort)
 
 `#include "geometry/polar-sort.hpp"`
