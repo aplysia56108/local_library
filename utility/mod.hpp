@@ -1,5 +1,12 @@
 #pragma once
 
+/**
+ * @file
+ * @par ユースケース
+ * 素数法の二項係数・階乗・逆元を何度も問い合わせる、同じ底の累乗を繰り返し取得する。
+ * Binomial は必要に応じた拡張ができる。n が法以上・合成数法の二項係数なら ArbitraryModBinomial を検討する。
+ */
+
 #include <atcoder/all>
 #include <cassert>
 #include <iostream>

@@ -1,5 +1,14 @@
 #pragma once
 
+/**
+ * @file
+ * @par ユースケース
+ * 1本の多項式を多数の点で評価する、値から係数を復元する、変数を x+c に平行移動する。
+ * PolynomialProductTree を複数の多項式の評価に再利用できる。補間点は相異なる必要があり、等間隔の点には equispaced.hpp も検討する。
+ *
+ * 実装例（Verify）: `polynomial/verify/lc-multipoint-evaluation.cpp`、`polynomial/verify/lc-polynomial-interpolation.cpp`。
+ */
+
 #include <cassert>
 #include <utility>
 #include <vector>

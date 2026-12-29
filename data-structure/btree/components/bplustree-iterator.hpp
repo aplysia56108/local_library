@@ -1,5 +1,12 @@
 #pragma once
 
+/**
+ * @file
+ * @par ユースケース
+ * 内部実装。要素を指す Leaf ID と世代管理を使い、反転や遅延作用後の走査・値参照を成立させる。
+ * 公開コンテナの iterator を利用する。位置・値の検証コストや無効化条件を調べるときはこの層を見る。
+ */
+
 #include <iterator>
 #include <cassert>
 #include <compare>

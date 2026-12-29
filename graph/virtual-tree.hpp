@@ -16,6 +16,12 @@
  * ### 計算量
  * K を入力頂点数、V を元の森の頂点数として、
  * O(K log(K+2) + K log(V+2)) 時間、O(K) 空間。
+ *
+ * @par ユースケース
+ * クエリごとに木の少数の頂点だけが重要で、全 N 頂点の探索を避けたいときに使う。
+ * HLD と選択頂点から LCA を含む補助木を作り、parent と distance（圧縮パスの辺数）を使って DP や距離集約する。
+ *
+ * 実装例（Verify）: `graph/verify/abc359-g.cpp`。
  */
 struct VirtualTree {
   std::vector<long long> vertices; ///< 補助頂点 ID -> 元の頂点

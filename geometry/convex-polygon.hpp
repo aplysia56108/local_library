@@ -58,6 +58,12 @@ inline auto normalize(const std::vector<P>& points) {
  * 整数座標は全値域で厳密。実数では EPS を使用しない。
  * ### 計算量
  * O(log N) 時間、O(1) 補助空間。凸性・巡回順の検証はしない。
+ *
+ * @par ユースケース
+ * 凸多角形が固定され、数万〜数十万個の点が内部・境界・外部のどこかを繰り返し判定する。
+ * 凸包の頂点列（辺上の中間点を含まない）に対して O(log N) で判定する。凹多角形や未検証の頂点列は point_in_polygon を使う。
+ *
+ * 実装例（Verify）: `geometry/verify/abc296_g.cpp`。
  */
 template <polygon_impl::PointLike P>
 inline PointLocation point_in_convex_polygon(const std::vector<P>& p,

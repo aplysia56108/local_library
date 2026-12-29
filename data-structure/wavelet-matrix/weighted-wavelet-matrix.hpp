@@ -12,6 +12,12 @@
  * 重みの途中の累積和・差が Weight で表現可能であること。
  * 指定した値の大小で並べ、同値の場合は元の添字順を保つ。
  * 通常の Wavelet Matrix に追加の保持メモリは課さない。
+ *
+ * @par ユースケース
+ * 添字範囲と値の大小・範囲を同時に条件にした重み和、区間内の小さい方から k 個の和を求める。
+ * 例えば x 座標順に点を並べて値を y 座標、重みを点の重さとすれば静的な矩形和クエリとして使える。
+ *
+ * 実装例（Verify）: `data-structure/wavelet-matrix/verify/abc339-g.cpp`。
  */
 template <class Weight = long long>
 class WeightedWaveletMatrix : private CompressedWaveletMatrix {

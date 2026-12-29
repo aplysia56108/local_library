@@ -52,6 +52,10 @@ inline constexpr long long det_sign(W ax, W ay, W bx, W by) {
  *
  * ### 計算量
  * 各操作 O(1)
+ *
+ * @par ユースケース
+ * 座標・ベクトル演算、向き判定、面積や角度、2点間距離など幾何問題の基本型として使う。
+ * 3点の曲がる方向は orientation、距離の大小だけなら compare_distance2（distance-compare.hpp）を選ぶ。座標型を超える中間値に注意する。
  */
 template <geometry_impl::Coordinate T = long long>
 struct Point {

@@ -90,6 +90,12 @@ constexpr bool integer_less(A a, B b) {
  * 構築 O(N(B+1))、各クエリ・更新 O(1+B log(N+2))（Pool 拡張は償却）。
  * 使用中のノードのメモリ O((N+1)B+1) ビット、一時メモリ O(N) ワード。
  * 各層の Pool の容量は過去の最大ノード数にも依存する。
+ *
+ * @par ユースケース
+ * 途中挿入・削除・点更新と、区間内の k 番目・特定値の出現回数・閾値検索を同時に処理する。
+ * 更新値が未知でも指定した整数値域内なら扱える。将来の全値が事前に分かるなら座標圧縮版も検討する。
+ *
+ * 実装例（Verify）: `data-structure/wavelet-matrix/verify/lc_point_set_range_frequency.cpp`。
  */
 template <dynamic_wavelet_matrix_detail::DomainInteger Value = long long,
           long long PrefixBits = 32>

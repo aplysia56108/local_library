@@ -21,6 +21,10 @@
  * ### 計算量
  * 構築 O(N + B log_B(N+1))、get O(1 + log_B N)、
  * set は償却 O(1 + B log_B N)、追加空間も同じ（B=Branching）。
+ *
+ * @par ユースケース
+ * 過去時点の配列を残したまま任意の版の1要素だけを変更する、分岐する履歴を管理する。
+ * set が返した新バージョンを保存して各版の get を呼ぶ。区間集約が必要なら永続セグメント木を選ぶ。
  */
 template <class T, std::size_t Branching = 8>
 class PersistentArray {

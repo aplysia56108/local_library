@@ -1,5 +1,14 @@
 #pragma once
 
+/**
+ * @file
+ * @par ユースケース
+ * 剰余上の繰り返し乗算の周期や原始根が必要な問題に使う。
+ * multiplicative_order は a^k=1 になる最小正整数 k、primitive_root は素数法の生成元の取得用。
+ *
+ * 実装例（Verify）: `number-theory/verify/lc-primitive_root.cpp`。
+ */
+
 #include <cassert>
 #include <numeric>
 

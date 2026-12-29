@@ -1,3 +1,10 @@
+/**
+ * @file
+ * @par ユースケース
+ * 答えの単調性を使う二分探索、凸関数の極値探索、ソート順位、区間和・矩形和、整数の丸め演算などの定番処理を使う。
+ * 半開区間の和を求める累積和には acc1、元の添字で prefix の値を扱うなら acc0。二分探索は ok/ng の不変条件を維持する。
+ */
+
 #include <algorithm>
 #include <cassert>
 #include <cmath>

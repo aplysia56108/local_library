@@ -1,1 +1,8 @@
+/**
+ * @file
+ * @par ユースケース
+ * ローカル検証で競技用テンプレートから #include <debug> として読み込むための入口。
+ * 実体は debug.hpp。解答の標準出力と混ぜず、提出時はテンプレートの LOCAL 条件に従う。
+ */
+
 #include <debug.hpp>

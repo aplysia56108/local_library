@@ -11,6 +11,12 @@
  *
  * ### 計算量
  * 構築 O(N) 時間・空間
+ *
+ * @par ユースケース
+ * 全頂点の遷移先が1個のグラフで、閉路への流入距離・到達可能頂点数・最終的に入る閉路を調べる。
+ * K回遷移後の特定の頂点だけが必要なら Doubling と組み合わせる。一般の有向グラフには SCC を使う。
+ *
+ * 実装例（Verify）: `graph/verify/abc357-e.cpp`。
  */
 struct FunctionalGraph {
   std::vector<std::vector<long long>> cycles; ///< 各閉路の頂点列（遷移順）

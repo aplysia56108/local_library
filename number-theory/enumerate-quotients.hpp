@@ -1,5 +1,14 @@
 #pragma once
 
+/**
+ * @file
+ * @par ユースケース
+ * floor(n/i) の値が一定の i の区間にまとめて、巨大な n の和や個数を計算する。
+ * for_each_quotient_range は区間ごとの処理、enumerate_quotients は異なる商の一覧が欲しい場合に使う。
+ *
+ * 実装例（Verify）: `number-theory/verify/lc-enumerate_quotients.cpp`。
+ */
+
 #include <algorithm>
 #include <cassert>
 #include <vector>

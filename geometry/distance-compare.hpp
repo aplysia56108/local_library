@@ -69,6 +69,10 @@ inline constexpr std::pair<long long, long long> ordered_pair(long long a,
  * 前提とし、丸め誤差があり得る。
  * ### 計算量
  * O(1)
+ *
+ * @par ユースケース
+ * 整数座標の2組の距離を順序比較するだけなら、平方根を取らず compare_distance2 を使う。
+ * 64bit 全域の座標では距離二乗が128bitを超え得るので、最近・最遠候補の更新や同距離判定に特に有効。
  */
 template <geometry_impl::Coordinate T>
 inline constexpr long long compare_distance2(const Point<T>& a, const Point<T>& b,

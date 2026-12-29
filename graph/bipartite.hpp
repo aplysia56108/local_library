@@ -12,6 +12,12 @@
  * 非二部成分でも探索を最後まで行う（色は探索木上の色）。
  * ### 計算量
  * O(V+E) 時間、O(V) 空間
+ *
+ * @par ユースケース
+ * 無向グラフで隣接頂点を異なる2色に塗れるか、各成分の二色の割当が必要な問題に使う。
+ * 二部グラフ判定だけでなく、成分ごとの色の選択肢を数えるときにも color と component を利用できる。
+ *
+ * 実装例（Verify）: `graph/verify/abc282-d.cpp`。
  */
 struct Bipartite {
   bool is_bipartite = true;

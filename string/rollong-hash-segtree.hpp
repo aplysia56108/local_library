@@ -1,5 +1,12 @@
 #pragma once
 
+/**
+ * @file
+ * @par ユースケース
+ * 文字列の途中を変更・挿入・削除しつつ部分文字列の等価判定などを行う。
+ * B+tree Segtree を使う動的版。固定列では単純な RollingHash が候補。ハッシュ値の比較は確率的である。
+ */
+
 #include <concepts>
 #include <iterator>
 #include <string>

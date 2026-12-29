@@ -29,6 +29,12 @@
  *
  * ### 計算量
  * 時間 O(N)、追加空間 O(N)（各演算・値のコピーが O(1) の場合）。
+ *
+ * @par ユースケース
+ * 全頂点を根とした場合の最遠距離・部分木DPなど、根を全て試すと O(N^2) になる木DPに使う。
+ * 隣接部分木の集約をモノイドにし、頂点の追加を add_vertex、辺を通す変換を add_edge として指定する。
+ *
+ * 実装例（Verify）: `graph/verify/abc220-f.cpp`、`graph/verify/dp-v.cpp`。
  */
 template <class M, class T, class AddVertex, class AddEdge>
 inline auto rerooting(const Graph<T>& g, AddVertex add_vertex,

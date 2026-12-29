@@ -91,6 +91,12 @@ inline std::optional<std::pair<long long, long long>> solve(const std::vector<P>
  *
  * ### 計算量
  * 時間 O(N log N)、空間 O(N)
+ *
+ * @par ユースケース
+ * 多数の点から距離が最小の異なる2点を探す。全組を比較すると O(N^2) になる場合の選択肢。
+ * closest_pair は元の添字を返すため、求めた点対から距離や元の属性を取得できる。重複座標の点も別添字なら候補になる。
+ *
+ * 実装例（Verify）: `geometry/verify/lc_closest_pair.cpp`。
  */
 template <geometry_impl::Coordinate T>
 inline std::optional<std::pair<long long, long long>>
